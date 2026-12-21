@@ -1,0 +1,36 @@
+{
+ "steps": [
+  {
+   "step": "channel 1 swing 0.25",
+   "outcome": "unknown",
+   "ok": false,
+   "code": "BRIDGE_REJECTED",
+   "verified": null,
+   "message": "BridgeError: FL Studio rejected 'channel.swing': ValueError: the swing mix of every channel must be readable before the write (a failed read cannot prove that other channels stay untouched); nothing was changed",
+   "summary": "unknown (BRIDGE_REJECTED): the write may or may not have reached FL; writes are latched",
+   "latch_id": "<masked>",
+   "bridge": {}
+  }
+ ],
+ "open": {
+  "outcome": "applied",
+  "ok": true,
+  "code": null,
+  "verified": null,
+  "signature_match": true,
+  "session_binding_recorded": true,
+  "message": null
+ },
+ "file": "acceptance8-a.flp",
+ "stopped": "Stop: unknown outcome or latch after channel 1 swing 0.25",
+ "write_mode_off": true,
+ "latch": {
+  "latch_id": "<masked>",
+  "created_at": "2026-11-19T18:44:25.646826Z",
+  "reason": "outcome unknown: the write may or may not have reached FL",
+  "operation": "fl.write.channel.swing",
+  "command": "channel.swing",
+  "outcome": "unknown",
+  "verified": null
+ }
+}

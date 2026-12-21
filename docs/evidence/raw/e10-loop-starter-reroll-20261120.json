@@ -1,0 +1,62 @@
+{
+ "file": "loop-starter-b.flp",
+ "steps": [
+  {
+   "channel": 0,
+   "outcome": "applied",
+   "code": null,
+   "verified": false,
+   "message": "",
+   "dispatched": false,
+   "warnings": [
+    "FL exposes no authoritative identity readback for the rerolled Loop Starter loop; the sound choice is not verified.",
+    "Loop Starter reroll dispatch outcome is unknown: Index out of range"
+   ],
+   "fingerprint_changed": false
+  }
+ ],
+ "project": {
+  "channel_count": 1,
+  "pattern_count": 0,
+  "tempo_bpm": 140.0,
+  "unsaved_changes": 0,
+  "playing": 0
+ },
+ "channels_before": [
+  {
+   "index": 0,
+   "type": 0,
+   "type_name": "sampler",
+   "name": "Sampler",
+   "plugin": "",
+   "selected": true,
+   "muted": false,
+   "volume": 0.78125,
+   "channel_fingerprint": "<masked>"
+  }
+ ],
+ "channels_after": [
+  {
+   "index": 0,
+   "type": 0,
+   "type_name": "sampler",
+   "name": "Sampler",
+   "plugin": "",
+   "selected": true,
+   "muted": false,
+   "volume": 0.78125,
+   "channel_fingerprint": "<masked>"
+  }
+ ],
+ "completed": true,
+ "write_mode_off": true,
+ "latch": {
+  "latch_id": "<masked>",
+  "created_at": "2026-11-20T17:57:04.433523Z",
+  "reason": "applied, but the independent read disagrees with the request",
+  "operation": "fl.write.channels.rerollLoopStarterLoop",
+  "command": "channels.rerollLoopStarterLoop",
+  "outcome": "applied",
+  "verified": false
+ }
+}

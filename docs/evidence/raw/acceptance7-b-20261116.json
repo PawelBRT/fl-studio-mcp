@@ -1,0 +1,248 @@
+{
+ "steps": [
+  {
+   "step": "main swing 0.375",
+   "outcome": "applied",
+   "ok": true,
+   "verified": true,
+   "verified_complete": true,
+   "summary": "applied; verified by an independent read",
+   "latch_id": null,
+   "bridge": {
+    "verified": true,
+    "getter_agrees": true,
+    "requested_raw": 48,
+    "before": {
+     "swing_raw": 0
+    },
+    "after": {
+     "swing_raw": 48,
+     "get_swing": 0.375
+    }
+   }
+  },
+  {
+   "step": "main swing stale expectation",
+   "outcome": "refused",
+   "ok": false,
+   "code": "STALE_EXPECTATION",
+   "verified": null,
+   "message": "swing_raw: expected 7, FL reports 48",
+   "summary": "refused (STALE_EXPECTATION): the write did not change FL",
+   "latch_id": null,
+   "bridge": {}
+  },
+  {
+   "step": "main swing restore",
+   "outcome": "applied",
+   "ok": true,
+   "verified": true,
+   "verified_complete": true,
+   "summary": "applied; verified by an independent read",
+   "latch_id": null,
+   "bridge": {
+    "verified": true,
+    "getter_agrees": true,
+    "requested_raw": 0,
+    "before": {
+     "swing_raw": 48
+    },
+    "after": {
+     "swing_raw": 0,
+     "get_swing": 0.0
+    }
+   }
+  },
+  {
+   "step": "channel 1 swing 0.25",
+   "outcome": "applied",
+   "ok": true,
+   "verified": true,
+   "verified_complete": true,
+   "summary": "applied; verified by an independent read",
+   "latch_id": null,
+   "bridge": {
+    "verified": true,
+    "other_channels_unchanged": true,
+    "requested_raw": 32,
+    "before": {
+     "swing_raw": 128
+    },
+    "after": {
+     "swing_raw": 32
+    }
+   }
+  },
+  {
+   "step": "channel 1 swing restore",
+   "outcome": "applied",
+   "ok": true,
+   "verified": true,
+   "verified_complete": true,
+   "summary": "applied; verified by an independent read",
+   "latch_id": null,
+   "bridge": {
+    "verified": true,
+    "other_channels_unchanged": true,
+    "requested_raw": 128,
+    "before": {
+     "swing_raw": 32
+    },
+    "after": {
+     "swing_raw": 128
+    }
+   }
+  },
+  {
+   "step": "move 7 -> 8 (distinguishable)",
+   "outcome": "applied",
+   "ok": true,
+   "verified": true,
+   "verified_complete": false,
+   "summary": "applied; partially verified: the checked part matches, not independently checked: pattern_order_among_identical_patterns",
+   "latch_id": null,
+   "bridge": {
+    "verified": true,
+    "moved_to": 8,
+    "after_current_pattern": 8,
+    "before": {
+     "pattern_count": 11,
+     "name": "Pattern 7"
+    },
+    "after": {
+     "pattern_count": 11
+    }
+   }
+  },
+  {
+   "step": "move 8 -> 7 (back)",
+   "outcome": "applied",
+   "ok": true,
+   "verified": true,
+   "verified_complete": false,
+   "summary": "applied; partially verified: the checked part matches, not independently checked: pattern_order_among_identical_patterns",
+   "latch_id": null,
+   "bridge": {
+    "verified": true,
+    "moved_to": 7,
+    "after_current_pattern": 7,
+    "before": {
+     "pattern_count": 11,
+     "name": "Pattern 8"
+    },
+    "after": {
+     "pattern_count": 11
+    }
+   }
+  },
+  {
+   "step": "move 2 -> 3 (indistinguishable)",
+   "outcome": "applied",
+   "ok": true,
+   "verified": null,
+   "verified_complete": null,
+   "summary": "applied; not independently verified (the read cannot prove the change (the rows involved look the same); not verified)",
+   "latch_id": null,
+   "bridge": {
+    "verified": null,
+    "moved_to": 3,
+    "after_current_pattern": 3,
+    "before": {
+     "pattern_count": 11,
+     "name": "Pattern 2"
+    },
+    "after": {
+     "pattern_count": 11
+    }
+   }
+  },
+  {
+   "step": "move 3 -> 2 (back)",
+   "outcome": "applied",
+   "ok": true,
+   "verified": null,
+   "verified_complete": null,
+   "summary": "applied; not independently verified (the read cannot prove the change (the rows involved look the same); not verified)",
+   "latch_id": null,
+   "bridge": {
+    "verified": null,
+    "moved_to": 2,
+    "after_current_pattern": 2,
+    "before": {
+     "pattern_count": 11,
+     "name": "Pattern 3"
+    },
+    "after": {
+     "pattern_count": 11
+    }
+   }
+  },
+  {
+   "step": "trigger note channel 0",
+   "outcome": "refused",
+   "ok": false,
+   "code": "GUARD_MISSING",
+   "verified": null,
+   "message": "expected_before: the observed before-state is mandatory for this operation",
+   "summary": "refused (GUARD_MISSING): the write did not change FL",
+   "latch_id": null,
+   "bridge": {}
+  },
+  {
+   "step": "save with another file (must refuse)",
+   "outcome": "refused",
+   "ok": false,
+   "code": "SESSION_NOT_BOUND",
+   "verified": null,
+   "message": "no proof that the one running FL shows this file: exactly one FL64.exe must run and a window title must start with the file name (an untitled project shows none); nothing was saved",
+   "summary": "refused (SESSION_NOT_BOUND): nothing was saved",
+   "bridge": {}
+  },
+  {
+   "step": "save the scratch copy",
+   "outcome": "applied",
+   "ok": true,
+   "verified": true,
+   "verified_complete": true,
+   "summary": "applied; verified by an independent read",
+   "latch_id": null,
+   "file_changed": true,
+   "binding_before_save": {
+    "one_fl_process": true,
+    "window_title_names_file": true
+   },
+   "binding_after_save": {
+    "one_fl_process": true,
+    "window_title_names_file": true
+   },
+   "signature_after_save": {
+    "signature_match": true
+   },
+   "bridge": {
+    "verified": true
+   }
+  },
+  {
+   "step": "move 1 down (out of range)",
+   "outcome": "unknown",
+   "code": "BRIDGE_REJECTED",
+   "message": "BridgeError: FL Studio rejected 'pattern.move': ValueError: pattern 1 cannot move by -1: the existing patterns are 1..11; nothing was changed",
+   "state_unchanged": true,
+   "acknowledged": true
+  }
+ ],
+ "file": "acceptance7-b.flp",
+ "main_after": [
+  48,
+  0.375
+ ],
+ "channel_swing_after": {
+  "0": 128,
+  "1": 32,
+  "4": 128
+ },
+ "unsaved_after_save": 0,
+ "completed": true,
+ "write_mode_off": true,
+ "latch": null
+}

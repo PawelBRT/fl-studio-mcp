@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fl-studio-mcp-suite"
+# Kept in sync with fl_studio/__init__.py (__version__ = "0.2.0").
+version = "0.2.0"
+description = "MCP server for FL Studio: FLP files, rendering, measurement and the knowledge base."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+# Direct third-party imports of fl_studio (including the vendored PostFader code). requirements.txt pins
+# the exact tested versions. python-rtmidi is used by fl_studio.bridge.client (the real MIDI transport).
+dependencies = [
+    "mcp",
+    "anyio",
+    "jsonschema",
+    "numpy",
+    "scipy",
+    "soundfile",
+    "pyloudnorm",
+    "pydantic>=2.12",
+    "python-rtmidi",
+]
+
+[project.scripts]
+fl-studio-mcp = "fl_studio.server:main"
+
+[tool.setuptools]
+packages = [
+    "fl_studio",
+    "fl_studio.data",
+    "fl_studio.bank",
+    "fl_studio.bridge",
+    "fl_studio.render",
+    "fl_studio.audio",
+    "fl_studio.flp",
+    "fl_studio.music",
+    "fl_studio.providers",
+]
+
+[tool.setuptools.package-data]
+fl_studio = ["data/*.json", "templates/*.json", "bridge/fl_script/*.py", "providers/*.ps1", "bridge/LICENSE-POSTFADER", "bridge/NOTICE-POSTFADER"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

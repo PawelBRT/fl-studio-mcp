@@ -1,0 +1,22 @@
+{
+ "steps": [
+  {
+   "step": "trigger note channel 0",
+   "outcome": "applied",
+   "ok": true,
+   "verified": null,
+   "verified_complete": null,
+   "summary": "applied; not independently verified (no independent read exists for a live audition; the bridge reports an activity trace (activity_before, activity_peak, activity_rose from channels.getActivityLevel, observed inside the handler; live 16.11.2026: 0.0 -> 0.5) that is NOT an independent read, so verified stays null)",
+   "latch_id": null,
+   "bridge": {
+    "activity_before": 0.0,
+    "activity_peak": 0.5,
+    "activity_rose": true
+   }
+  }
+ ],
+ "file": "acceptance7-c.flp",
+ "completed": true,
+ "write_mode_off": true,
+ "latch": null
+}

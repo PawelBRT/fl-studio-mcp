@@ -1,0 +1,74 @@
+# ---- Python / tooling caches and environments ----
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# ---- Build / dependency output ----
+node_modules/
+dist/
+build/
+
+# ---- Local scratch / review output ----
+.codex-remote-attachments/
+.claude/settings.local.json
+
+# ---- Audio and binary media (keep MIDI) ----
+*.wav
+!tests/vendored/fixtures/**/*.wav
+*.mp3
+*.flac
+*.ogg
+*.aiff
+
+# ---- FL Studio projects (exceptions below) ----
+*.flp
+!docs/evidence/samples/*.flp
+
+# ---- Logs, backups, databases ----
+*.log
+*.bak*
+*.sqlite*
+*.db
+
+# ---- Secrets and credentials (by file name) ----
+.env*
+*token*
+*secret*
+*credential*
+
+# Generated capability dumps and raw observation logs (large, reproducible)
+capability-discovery*.json
+discovery*.json
+fl_studio/providers/_tmp/
+
+# Guarded-write latch and append-only write log (docs/WRITE-STACK.md)
+/state/
+
+# ---- projects/: the owner's music stays local; only the two reference studies' text files are versioned ----
+projects/**
+!projects/
+!projects/README.md
+!projects/m1-eight-bars/
+!projects/m1-eight-bars/**/
+!projects/m1-eight-bars/**/*.md
+!projects/m1-eight-bars/**/*.py
+!projects/m1-eight-bars/**/*.json
+!projects/m2-study-32/
+!projects/m2-study-32/**/
+!projects/m2-study-32/**/*.md
+!projects/m2-study-32/**/*.py
+!projects/m2-study-32/**/*.json
+
+# ---- Sound bank: previews, runs and listening sheets stay local (sounds/bank.json and sounds/README.md are tracked) ----
+projects/_bank/
+
+# ---- Local history: never versioned (scripts/archive_legacy.py) ----
+/archive/
+
+# ---- User template descriptors are personal ----
+/templates/*.template.json

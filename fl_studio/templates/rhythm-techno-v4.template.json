@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "id": "rhythm-techno-v4",
+  "flp": "projects/rhythm-techno-01/Rhythm-Techno-Extended-v4-hook-fixed.flp",
+  "sha256": "af7737c2b41a8c20f66efa03e3d3599b43b8d33b01c9f79fa4a359ef7aa8a165",
+  "bpm": 136.0, "ppq": 96, "time_signature": [4, 4],
+  "roles": {
+    "kick":  {"channel": 15, "channel_name": "Kick STCU091", "insert": 7, "insert_name": "",       "pattern_slot": 1, "track": 1, "kind": "drum",    "key": 60},
+    "clap":  {"channel": 1,  "channel_name": "808 Clap", "insert": 2, "insert_name": "Withoul Vocal 1",           "pattern_slot": 2, "track": 2, "kind": "drum",    "key": 60},
+    "hat":   {"channel": 2,  "channel_name": "808 HiHat", "insert": 3, "insert_name": "Withoul Vocal 2",          "pattern_slot": 3, "track": 3, "kind": "drum",    "key": 60},
+    "bass":  {"channel": 14, "channel_name": "Bass (BAS Dark SW)", "insert": 6, "insert_name": "", "pattern_slot": 4, "track": 4, "kind": "pitched", "key_min": 36, "key_max": 67},
+    "stabs": {"channel": 4,  "channel_name": "808 Astronomic", "insert": 5, "insert_name": "Lead Vocal Removed",     "pattern_slot": 5, "track": 5, "kind": "pitched", "key_min": 48, "key_max": 96},
+    "arp":   {"channel": 17, "channel_name": "Arp (Astronomic)", "insert": 8, "insert_name": "",   "pattern_slot": 6, "track": 6, "kind": "pitched", "key_min": 48, "key_max": 108}
+  }
+}

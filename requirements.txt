@@ -1,0 +1,10 @@
+# Exact versions taken from postfader/.venv (pip freeze), direct imports of fl_studio only.
+mcp==2.0.1
+anyio==4.15.1
+jsonschema==4.26.0
+numpy==2.5.3
+scipy==1.18.1
+soundfile==0.14.0
+pyloudnorm==0.2.0
+pydantic==2.13.5
+python-rtmidi==1.5.8

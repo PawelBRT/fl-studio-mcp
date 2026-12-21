@@ -1,0 +1,53 @@
+binding: launch proof {'one_fl_process': True, 'command_line_names_file': True, 'window_title_names_file': True}
+binding: content signature match = True
+CH 0 sampler  group_index= None sel= False
+CH 1 sampler  group_index= None sel= False
+CH 2 sampler  group_index= None sel= False
+CH 3 sampler  group_index= None sel= False
+CH 4 generator_plugin FLEX group_index= None sel= False
+CH 5 audio_clip  group_index= None sel= False
+CH 6 audio_clip  group_index= None sel= False
+CH 7 audio_clip  group_index= None sel= False
+CH 8 audio_clip  group_index= None sel= False
+CH 9 audio_clip  group_index= None sel= False
+CH 10 audio_clip  group_index= None sel= False
+CH 11 audio_clip  group_index= None sel= False
+CH 12 audio_clip  group_index= None sel= False
+CH 13 automation_clip  group_index= None sel= False
+CH 14 generator_plugin FLEX group_index= None sel= False
+CH 15 sampler  group_index= None sel= False
+CH 16 generator_plugin Surge XT group_index= None sel= False
+CH 17 generator_plugin FLEX group_index= None sel= False
+CH 18 generator_plugin FLEX group_index= None sel= True
+CH 19 sampler  group_index= None sel= False
+PASS enable write mode: ok=True outcome=applied code=None verified=True 
+== channel 5 audio_clip 
+   channel.select: unknown None BRIDGE_REJECTED -> ([18], 1, False)
+   latch -> inspected by the read above, ack: True
+   prepare: unknown None BRIDGE_REJECTED {"before_channel_indices": null, "after_channel_indices": null, "after_pattern_number": null, "piano_roll_visible_after": null} -> ([18], 1, False)
+   latch -> inspected by the read above, ack: True
+== channel 6 audio_clip 
+   channel.select: unknown None BRIDGE_REJECTED -> ([18], 1, False)
+   latch -> inspected by the read above, ack: True
+   prepare: unknown None BRIDGE_REJECTED {"before_channel_indices": null, "after_channel_indices": null, "after_pattern_number": null, "piano_roll_visible_after": null} -> ([18], 1, False)
+   latch -> inspected by the read above, ack: True
+== channel 13 automation_clip 
+   channel.select: unknown None BRIDGE_REJECTED -> ([18], 1, False)
+   latch -> inspected by the read above, ack: True
+   prepare: unknown None BRIDGE_REJECTED {"before_channel_indices": null, "after_channel_indices": null, "after_pattern_number": null, "piano_roll_visible_after": null} -> ([18], 1, False)
+   latch -> inspected by the read above, ack: True
+== channel 4 generator_plugin FLEX
+   channel.select: applied True None -> ([4], 1, False)
+   prepare: applied True None {"before_channel_indices": [4], "after_channel_indices": [4], "after_pattern_number": 1, "piano_roll_visible_after": true} -> ([4], 1, True)
+== channel 14 generator_plugin FLEX
+   channel.select: unknown None BRIDGE_REJECTED -> ([4], 1, True)
+   latch -> inspected by the read above, ack: True
+   prepare: unknown None BRIDGE_REJECTED {"before_channel_indices": null, "after_channel_indices": null, "after_pattern_number": null, "piano_roll_visible_after": null} -> ([4], 1, True)
+   latch -> inspected by the read above, ack: True
+== channel 0 sampler 
+   channel.select: applied True None -> ([0], 1, True)
+   prepare: applied True None {"before_channel_indices": [0], "after_channel_indices": [0], "after_pattern_number": 1, "piano_roll_visible_after": true} -> ([0], 1, True)
+== channel 1 sampler 
+   channel.select: applied True None -> ([1], 1, True)
+   prepare: applied True None {"before_channel_indices": [1], "after_channel_indices": [1], "after_pattern_number": 1, "piano_roll_visible_after": true} -> ([1], 1, True)
+final write mode off: True latch: None

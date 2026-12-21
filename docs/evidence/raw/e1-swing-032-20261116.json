@@ -1,0 +1,52 @@
+{
+ "experiment": "E1 main shuffle semantics",
+ "file": "swing-032.flp",
+ "file_event_11": [
+  32
+ ],
+ "bound": true,
+ "reads": {
+  "shuffle_rec": {
+   "ok": true,
+   "code": null,
+   "message": "",
+   "result": {
+    "raw_value": 32,
+    "from_midi_max": 1073741824,
+    "shuffle_normalized": 2.9802322387695312e-08,
+    "semantics_verified": false,
+    "observation_basis": "two_equal_REC_GetValue_reads",
+    "scope": "channel_rack_main_rec"
+   },
+   "same_session": true
+  },
+  "shuffle": {
+   "ok": false,
+   "code": "BRIDGE_REJECTED",
+   "message": "BridgeError: FL Studio rejected 'channels.main_shuffle': ValueError: channels.getShuffle is unavailable; nothing was changed",
+   "result": {
+    "raw_value": null,
+    "from_midi_max": null,
+    "shuffle_normalized": null,
+    "semantics_verified": null,
+    "observation_basis": null,
+    "scope": null
+   },
+   "same_session": false
+  },
+  "channel_swing": {
+   "ok": false,
+   "code": "INVALID_ARGUMENT",
+   "message": "args.channel: is required",
+   "result": {
+    "raw_value": null,
+    "from_midi_max": null,
+    "shuffle_normalized": null,
+    "semantics_verified": null,
+    "observation_basis": null,
+    "scope": null
+   },
+   "same_session": false
+  }
+ }
+}

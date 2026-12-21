@@ -1,0 +1,2999 @@
+{
+ "schema_version": "1.0",
+ "contracts_source_sha256": "6038340d7982d7c8cd9b127dd828d915f3f5dfa0c6749199ec0c773039df0a22",
+ "description": "Machine-usable write rules derived by hand from fl_studio/data/bridge_write_contracts.json and the bridge source it was extracted from. Keyed by bridge command. Fields: tool (the MCP tool that serves it), evidence (registry level), expected_before (null = the command does not accept one; otherwise allowed keys with a type each, keys that must be present, any_of groups of which one must be present, require_non_empty), args_override / args_drop / args_any_of / args_note (edits to the arg spec derived from the catalogue), cross (named cross-field rule), verify (independent read and comparison rules, or null with verify_null_reason). A check: path into the read result ('a.b[key=@arg].c'), kind (number | exact | bool | text | color24 | present | exclusive_true | step_updates), arg (the operation argument holding the requested value), tol or tol_arg+tol_default, optional (skip when the arg was not given). Every tolerance cites the catalogue or the bridge source line in verify.cite; none is invented. before_checks (optional): {cite, keys}: expected_before keys (or, with from=arg, an argument) that map with certainty onto a field of the independent read named in verify.read; each entry is a check (path, kind, tol/tol_arg/map) evaluated by write._before_mismatches against a fresh read BEFORE anything is sent; a mismatch is the local refusal STALE_EXPECTATION. Operations without the section skip the pre-check. proof (optional): {cite, requires: [row]}: the bridge result must carry these execution-proof keys; row kinds int_equals (value), int_in (values), true, null (absent or null), identity_matches (mixer identity equal to the expected_before key named in expected), equals_expected (equal to the expected_before key named in expected). A missing key is PROOF_MISSING, a contradicting one PROOF_MISMATCH; both make the outcome unknown. Phase-2 additions: verify.baseline (the verify read is also taken once before the send and handed to the checks; kinds count via from_baseline + add_len_of_arg, markers_added, pattern_moved), verify.unchecked_always (always listed as not independently checked) and the check kind singleton_list. Fork additions of 16.11.2026: an operation entry may carry short (the operation's short name when it should differ from the one derived from the command, e.g. general.main_swing for general.main_shuffle_set) and a check may carry scale (the expected value is round(arg * scale), for exact checks of native raw units); a structural check row may carry indeterminate (the read cannot prove the change: the verdict is null, never true).",
+ "excluded": {},
+ "operations": {
+  "mixer.set_volume": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "number"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "value",
+     "mixer_target"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "volume",
+      "kind": "number",
+      "arg": "value",
+      "tol": 0.0001
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read mixer.track; tolerance 1e-4 = MIXER_READBACK_TOLERANCE (bridge device_UniversalBridge.py L2771)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "value": {
+      "path": "volume",
+      "kind": "number",
+      "tol": 0.0001
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "mixer.set_pan": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "number"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "value",
+     "mixer_target"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "pan",
+      "kind": "number",
+      "arg": "value",
+      "tol": 0.0001
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read mixer.track; tolerance 1e-4 = MIXER_READBACK_TOLERANCE (bridge device_UniversalBridge.py L2771)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "value": {
+      "path": "pan",
+      "kind": "number",
+      "tol": 0.0001
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "mixer.set_mute": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "bool"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "value",
+     "mixer_target"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "muted",
+      "kind": "bool",
+      "arg": "muted"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read mixer.track; tolerance 1e-4 = MIXER_READBACK_TOLERANCE (bridge device_UniversalBridge.py L2771)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "value": {
+      "path": "muted",
+      "kind": "bool"
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "mixer.set_solo": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "bool"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "value",
+     "mixer_target"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "solo",
+      "kind": "bool",
+      "arg": "soloed"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read mixer.track; tolerance 1e-4 = MIXER_READBACK_TOLERANCE (bridge device_UniversalBridge.py L2771)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "value": {
+      "path": "solo",
+      "kind": "bool"
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "mixer.set_arm": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "bool"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "value",
+     "mixer_target"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "armed",
+      "kind": "bool",
+      "arg": "armed"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read mixer.track; tolerance 1e-4 = MIXER_READBACK_TOLERANCE (bridge device_UniversalBridge.py L2771)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "value": {
+      "path": "armed",
+      "kind": "bool"
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "mixer.set_color": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "int"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "value",
+     "mixer_target"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "color",
+      "kind": "color24",
+      "arg": "color"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue: 'RGB 24 bits exact' (mixer.set_color readback); independent_read mixer.track color, low 24 bits"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "value": {
+      "path": "color",
+      "kind": "color24"
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "mixer.set_name": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "str"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "value",
+     "mixer_target"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "name",
+      "kind": "text",
+      "arg": "name"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read mixer.track; tolerance 1e-4 = MIXER_READBACK_TOLERANCE (bridge device_UniversalBridge.py L2771)"
+   },
+   "args_override": {
+    "name": {
+     "type": "str",
+     "required": true,
+     "min_len": 1
+    }
+   },
+   "args_note": "empty name refused locally: the bridge treats '' as 'any non-empty answer counts' (catalogue readback detail), so no exact comparison exists",
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "value": {
+      "path": "name",
+      "kind": "text"
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "mixer.set_stereo_separation": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "number"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "value",
+     "mixer_target"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "stereo_sep",
+      "kind": "number",
+      "arg": "stereo_separation",
+      "tol": 0.0078135
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue readback tolerance 0.0078135 = STEREO_SEPARATION_READBACK_TOLERANCE 1/128+1e-6 (bridge device_UniversalBridge.py L2776)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "value": {
+      "path": "stereo_sep",
+      "kind": "number",
+      "tol": 0.0078135
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "mixer.set_send": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "bool"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     },
+     "mixer_destination_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "value",
+     "mixer_target",
+     "mixer_destination_target"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "routes[to=@to]",
+      "kind": "present",
+      "arg": "enabled"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read mixer.track routes[] (entry with to==dest present => active)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "value": {
+      "path": "routes[to=@to]",
+      "kind": "present"
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_destination_target"
+     }
+    ]
+   }
+  },
+  "mixer.set_send_level": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "number"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     },
+     "mixer_destination_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "value",
+     "mixer_target",
+     "mixer_destination_target"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "routes[to=@to].level",
+      "kind": "number",
+      "arg": "value",
+      "tol": 0.0001
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read mixer.track; tolerance 1e-4 = MIXER_READBACK_TOLERANCE (bridge device_UniversalBridge.py L2771)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "value": {
+      "path": "routes[to=@to].level",
+      "kind": "number",
+      "tol": 0.0001
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_destination_target"
+     }
+    ]
+   }
+  },
+  "mixer.set_volume_db": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "volume_normalized": {
+      "type": "number"
+     },
+     "volume_db": {
+      "type": "number"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "mixer_target"
+    ],
+    "any_of": [
+     "volume_normalized",
+     "volume_db"
+    ]
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "volume_db",
+      "kind": "number",
+      "arg": "volume_db",
+      "tol_arg": "tolerance_db",
+      "tol_default": 0.1
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue: verified = after_db finite and within tolerance_db (default 0.1, range 0.01..1.0) of volume_db"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "volume_normalized": {
+      "path": "volume",
+      "kind": "number",
+      "tol": 0.0001
+     },
+     "volume_db": {
+      "path": "volume_db",
+      "kind": "number",
+      "tol_arg": "tolerance_db",
+      "tol_default": 0.1
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "mixer.set_eq": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "gain_normalized": {
+      "type": "number"
+     },
+     "frequency_normalized": {
+      "type": "number"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "mixer_target"
+    ],
+    "any_of": [
+     "gain_normalized",
+     "frequency_normalized"
+    ]
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "eq.bands[band=@band].gain",
+      "kind": "number",
+      "arg": "gain",
+      "optional": true,
+      "tol": 0.0001
+     },
+     {
+      "path": "eq.bands[band=@band].freq",
+      "kind": "number",
+      "arg": "freq",
+      "optional": true,
+      "tol": 0.0001
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read mixer.track; tolerance 1e-4 = MIXER_READBACK_TOLERANCE (bridge device_UniversalBridge.py L2771)"
+   },
+   "args_any_of": [
+    [
+     "gain",
+     "freq"
+    ]
+   ],
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "gain_normalized": {
+      "path": "eq.bands[band=@band].gain",
+      "kind": "number",
+      "tol": 0.0001
+     },
+     "frequency_normalized": {
+      "path": "eq.bands[band=@band].freq",
+      "kind": "number",
+      "tol": 0.0001
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "mixer.select_track": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "int"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "value",
+     "mixer_target"
+    ],
+    "any_of": []
+   },
+   "verify": null,
+   "verify_null_reason": "catalogue doubt: mixer.track.selected reflects isTrackSelected, which may differ from the active track mixer.trackNumber() that the handler verifies; no certain independent read",
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "channel.set_mix": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "volume_normalized": {
+      "type": "number"
+     },
+     "pan": {
+      "type": "number"
+     },
+     "muted": {
+      "type": "bool"
+     },
+     "channel_fingerprint": {
+      "type": "str",
+      "regex": "[0-9a-f]{64}"
+     }
+    },
+    "required": [
+     "channel_fingerprint"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "channels.list",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "channels[index=@channel].volume",
+      "kind": "number",
+      "arg": "volume",
+      "optional": true,
+      "tol": 0.0001
+     },
+     {
+      "path": "channels[index=@channel].pan",
+      "kind": "number",
+      "arg": "pan",
+      "optional": true,
+      "tol": 0.0001
+     },
+     {
+      "path": "channels[index=@channel].muted",
+      "kind": "bool",
+      "arg": "muted",
+      "optional": true
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read channels.list (channels[index == channel]); tolerance 1e-4 (bridge device_UniversalBridge.py L5040/L5044/L5111)"
+   },
+   "args_any_of": [
+    [
+     "volume",
+     "pan",
+     "muted"
+    ]
+   ],
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "volume_normalized": {
+      "path": "channels[index=@channel].volume",
+      "kind": "number",
+      "tol": 0.0001
+     },
+     "pan": {
+      "path": "channels[index=@channel].pan",
+      "kind": "number",
+      "tol": 0.0001
+     },
+     "muted": {
+      "path": "channels[index=@channel].muted",
+      "kind": "bool"
+     },
+     "channel_fingerprint": {
+      "path": "channels[index=@channel].channel_fingerprint",
+      "kind": "text"
+     }
+    }
+   }
+  },
+  "channel.set_solo": {
+   "tool": "fl_set",
+   "evidence": "documented",
+   "expected_before": {
+    "keys": {
+     "soloed": {
+      "type": "bool"
+     },
+     "channel_fingerprint": {
+      "type": "str",
+      "regex": "[0-9a-f]{64}"
+     }
+    },
+    "required": [
+     "channel_fingerprint"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "channels.list",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "channels[index=@channel].solo",
+      "kind": "bool",
+      "arg": "soloed"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read channels.list (channels[index == channel]); tolerance 1e-4 (bridge device_UniversalBridge.py L5040/L5044/L5111)"
+   },
+   "evidence_reason": "live run 2026-11-14: un-soloing does not restore the previous mute state of other channels (channel 16 differed); not selectable until the side effect is handled",
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "soloed": {
+      "path": "channels[index=@channel].solo",
+      "kind": "bool"
+     },
+     "channel_fingerprint": {
+      "path": "channels[index=@channel].channel_fingerprint",
+      "kind": "text"
+     }
+    }
+   }
+  },
+  "channel.set_pitch": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "pitch_normalized": {
+      "type": "number"
+     },
+     "channel_fingerprint": {
+      "type": "str",
+      "regex": "[0-9a-f]{64}"
+     }
+    },
+    "required": [
+     "channel_fingerprint"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "channels.list",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "channels[index=@channel].pitch",
+      "kind": "number",
+      "arg": "pitch",
+      "tol": 0.0001
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read channels.list (channels[index == channel]); tolerance 1e-4 (bridge device_UniversalBridge.py L5040/L5044/L5111)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "pitch_normalized": {
+      "path": "channels[index=@channel].pitch",
+      "kind": "number",
+      "tol": 0.0001
+     },
+     "channel_fingerprint": {
+      "path": "channels[index=@channel].channel_fingerprint",
+      "kind": "text"
+     }
+    }
+   }
+  },
+  "channel.set_identity": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "name": {
+      "type": "str"
+     },
+     "color": {
+      "type": "int"
+     },
+     "channel_fingerprint": {
+      "type": "str",
+      "regex": "[0-9a-f]{64}"
+     }
+    },
+    "required": [
+     "channel_fingerprint"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "channels.list",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "channels[index=@channel].name",
+      "kind": "text",
+      "arg": "name",
+      "optional": true
+     },
+     {
+      "path": "channels[index=@channel].color",
+      "kind": "color24",
+      "arg": "color",
+      "optional": true
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read channels.list name / color; color compared on the low 24 bits as the catalogue states for expected_before.color (channel.set_identity)"
+   },
+   "args_any_of": [
+    [
+     "name",
+     "color"
+    ]
+   ],
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "name": {
+      "path": "channels[index=@channel].name",
+      "kind": "text"
+     },
+     "color": {
+      "path": "channels[index=@channel].color",
+      "kind": "color24"
+     },
+     "channel_fingerprint": {
+      "path": "channels[index=@channel].channel_fingerprint",
+      "kind": "text"
+     }
+    }
+   }
+  },
+  "channel.select": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "selected_channel_indices": {
+      "type": "sorted_int_list"
+     }
+    },
+    "required": [],
+    "any_of": [],
+    "require_non_empty": true
+   },
+   "verify": {
+    "read": {
+     "command": "channels.list",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "channels",
+      "kind": "exclusive_true",
+      "arg": "channel",
+      "key": "index",
+      "field": "selected"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read channels.list selected (set of true); handler verified = selected list == [channel]"
+   },
+   "args_note": "only channels in the channel group the Channel Rack displays can be selected: FL's selectOneChannel silently selects nothing for a channel outside it, so the handler refuses with CHANNEL_NOT_IN_DISPLAYED_GROUP before any change (show the group All in FL; the API cannot switch groups)"
+  },
+  "channel.route_to_mixer": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "mixer_destination": {
+      "type": "int"
+     },
+     "channel_fingerprint": {
+      "type": "str",
+      "regex": "[0-9a-f]{64}"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     }
+    },
+    "required": [
+     "channel_fingerprint",
+     "mixer_target"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "channels.list",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "channels[index=@channel].mixer_track",
+      "kind": "exact",
+      "arg": "destination"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read channels.list mixer_track (== mixer destination)"
+   },
+   "args_override": {
+    "destination": {
+     "type": "int",
+     "required": true,
+     "min": 0
+    }
+   },
+   "args_note": "destination -1 (unassign) is not offered: the bridge refuses a planned mixer_target for it ('unassigned routing has no mixer identity', L3270)",
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "mixer_destination": {
+      "path": "channels[index=@channel].mixer_track",
+      "kind": "exact"
+     },
+     "channel_fingerprint": {
+      "path": "channels[index=@channel].channel_fingerprint",
+      "kind": "text"
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "pattern.select": {
+   "tool": "fl_patterns",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "current_pattern_number": {
+      "type": "int"
+     }
+    },
+    "required": [],
+    "any_of": [],
+    "require_non_empty": true
+   },
+   "verify": {
+    "read": {
+     "command": "patterns.list",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "current_pattern",
+      "kind": "exact",
+      "arg": "pattern"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read patterns.list"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "current_pattern_number": {
+      "path": "current_pattern",
+      "kind": "exact"
+     }
+    }
+   }
+  },
+  "pattern.set_identity": {
+   "tool": "fl_patterns",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "name": {
+      "type": "str"
+     },
+     "color": {
+      "type": "int"
+     }
+    },
+    "required": [],
+    "any_of": [],
+    "require_non_empty": true
+   },
+   "verify": {
+    "read": {
+     "command": "patterns.list",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "patterns[pattern=@pattern].name",
+      "kind": "text",
+      "arg": "name",
+      "optional": true
+     }
+    ],
+    "unchecked": [
+     "color"
+    ],
+    "cite": "catalogue independent_read patterns.list; color NOT compared: the catalogue gives no comparison rule for pattern colours"
+   },
+   "args_any_of": [
+    [
+     "name",
+     "color"
+    ]
+   ],
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "name": {
+      "path": "patterns[pattern=@pattern].name",
+      "kind": "text"
+     }
+    }
+   }
+  },
+  "pattern.set_length": {
+   "tool": "fl_patterns",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "length_beats": {
+      "type": "int"
+     }
+    },
+    "required": [],
+    "any_of": [],
+    "require_non_empty": true
+   },
+   "verify": {
+    "read": {
+     "command": "patterns.list",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "patterns[pattern=@pattern].length",
+      "kind": "exact",
+      "arg": "length"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read patterns.list; handler compares getPatternLength == length in beats (L5360)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "length_beats": {
+      "path": "patterns[pattern=@pattern].length",
+      "kind": "exact"
+     }
+    }
+   }
+  },
+  "playlist.set_identity": {
+   "tool": "fl_patterns",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "name": {
+      "type": "str"
+     },
+     "color": {
+      "type": "int"
+     }
+    },
+    "required": [],
+    "any_of": [],
+    "require_non_empty": true
+   },
+   "verify": {
+    "read": {
+     "command": "playlist.list",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "tracks[track=@track].name",
+      "kind": "text",
+      "arg": "name",
+      "optional": true
+     }
+    ],
+    "unchecked": [
+     "color"
+    ],
+    "cite": "catalogue independent_read playlist.list; color NOT compared: no comparison rule in the catalogue"
+   },
+   "args_any_of": [
+    [
+     "name",
+     "color"
+    ]
+   ],
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "name": {
+      "path": "tracks[track=@track].name",
+      "kind": "text"
+     }
+    }
+   }
+  },
+  "playlist.set_state": {
+   "tool": "fl_patterns",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "muted": {
+      "type": "bool"
+     },
+     "soloed": {
+      "type": "bool"
+     },
+     "selected": {
+      "type": "bool"
+     }
+    },
+    "required": [],
+    "any_of": [],
+    "require_non_empty": true
+   },
+   "verify": {
+    "read": {
+     "command": "playlist.list",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "tracks[track=@track].muted",
+      "kind": "bool",
+      "arg": "muted",
+      "optional": true
+     },
+     {
+      "path": "tracks[track=@track].solo",
+      "kind": "bool",
+      "arg": "soloed",
+      "optional": true
+     },
+     {
+      "path": "tracks[track=@track].selected",
+      "kind": "bool",
+      "arg": "selected",
+      "optional": true
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read playlist.list tracks[].muted / solo / selected"
+   },
+   "args_any_of": [
+    [
+     "muted",
+     "soloed",
+     "selected"
+    ]
+   ],
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "muted": {
+      "path": "tracks[track=@track].muted",
+      "kind": "bool"
+     },
+     "soloed": {
+      "path": "tracks[track=@track].solo",
+      "kind": "bool"
+     },
+     "selected": {
+      "path": "tracks[track=@track].selected",
+      "kind": "bool"
+     }
+    }
+   }
+  },
+  "sequencer.set": {
+   "tool": "fl_patterns",
+   "evidence": "synthetic_test",
+   "expected_before": null,
+   "verify": {
+    "read": {
+     "command": "sequencer.get",
+     "args": {
+      "pattern": {
+       "arg": "pattern"
+      },
+      "channel": {
+       "arg": "channel"
+      },
+      "index_scope": {
+       "const": "global"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "cells",
+      "kind": "step_updates",
+      "arg": "updates"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read sequencer.get cells[] (index_scope='global', current pattern)"
+   },
+   "args_override": {
+    "updates": {
+     "type": "object_list",
+     "required": true,
+     "min": 1,
+     "max": 256,
+     "items": {
+      "step_index": {
+       "type": "int",
+       "min": 0
+      },
+      "enabled": {
+       "type": "bool"
+      }
+     }
+    },
+    "expected_digest": {
+     "type": "str",
+     "required": true,
+     "min_len": 1
+    }
+   },
+   "before_checks": {
+    "cite": "sequencer.get returns digest = _step_digest(pattern, channel, cells) (device_UniversalBridge.py L5561) and sequencer.set compares expected_digest with the same digest (L5662); the guard is an argument, not expected_before",
+    "keys": {
+     "expected_digest": {
+      "from": "arg",
+      "path": "digest",
+      "kind": "text"
+     }
+    }
+   }
+  },
+  "transport.set_playing": {
+   "tool": "fl_transport",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "playing": {
+      "type": "bool"
+     }
+    },
+    "required": [],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "project.info",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "playing",
+      "kind": "bool",
+      "arg": "playing"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read project.info"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "playing": {
+      "path": "playing",
+      "kind": "bool"
+     }
+    }
+   }
+  },
+  "transport.stop": {
+   "tool": "fl_transport",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "playing": {
+      "type": "bool"
+     },
+     "song_position_normalized": {
+      "type": "number"
+     }
+    },
+    "required": [],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "project.info",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "playing",
+      "kind": "bool",
+      "arg": "playing"
+     },
+     {
+      "path": "song_pos",
+      "kind": "number",
+      "arg": "position",
+      "tol": 0.0001
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read project.info; position tolerance 1e-4 (bridge device_UniversalBridge.py L4666)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "playing": {
+      "path": "playing",
+      "kind": "bool"
+     },
+     "song_position_normalized": {
+      "path": "song_pos",
+      "kind": "number",
+      "tol": 0.0001
+     }
+    }
+   }
+  },
+  "transport.set_song_position": {
+   "tool": "fl_transport",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "song_position_normalized": {
+      "type": "number"
+     }
+    },
+    "required": [],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "project.info",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "song_pos",
+      "kind": "number",
+      "arg": "position",
+      "tol_arg": "tolerance",
+      "tol_default": 0.0001
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read project.info; tolerance = the 'tolerance' argument, default 1e-4, range 0..0.05 (bridge device_UniversalBridge.py L4682)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "song_position_normalized": {
+      "path": "song_pos",
+      "kind": "number",
+      "tol": 0.0001
+     }
+    }
+   }
+  },
+  "transport.set_loop_mode": {
+   "tool": "fl_transport",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "loop_mode": {
+      "type": "str",
+      "enum": [
+       "pattern",
+       "song"
+      ]
+     }
+    },
+    "required": [],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "project.info",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "loop_mode",
+      "kind": "exact",
+      "arg": "loop_mode",
+      "map": {
+       "pattern": 0,
+       "song": 1
+      }
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read project.info; raw loop_mode 0=pattern, 1=song (catalogue, L4599)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "loop_mode": {
+      "path": "loop_mode",
+      "kind": "exact",
+      "map": {
+       "pattern": 0,
+       "song": 1
+      }
+     }
+    }
+   }
+  },
+  "transport.set_tempo": {
+   "tool": "fl_transport",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "tempo_bpm": {
+      "type": "number"
+     }
+    },
+    "required": [],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "project.info",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "tempo_bpm",
+      "kind": "number",
+      "arg": "tempo_bpm",
+      "tol": 0.001
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read project.info; tolerance 1e-3 = TEMPO_READBACK_TOLERANCE (bridge device_UniversalBridge.py L4530)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "tempo_bpm": {
+      "path": "tempo_bpm",
+      "kind": "number",
+      "tol": 0.001
+     }
+    }
+   }
+  },
+  "transport.set_recording": {
+   "tool": "fl_transport",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "recording": {
+      "type": "bool"
+     }
+    },
+    "required": [],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "project.info",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "recording",
+      "kind": "bool",
+      "arg": "recording"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read project.info"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "recording": {
+      "path": "recording",
+      "kind": "bool"
+     }
+    }
+   }
+  },
+  "transport.set_metronome": {
+   "tool": "fl_transport",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "enabled": {
+      "type": "bool"
+     }
+    },
+    "required": [],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "project.info",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "metronome",
+      "kind": "bool",
+      "arg": "enabled"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read project.info"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "enabled": {
+      "path": "metronome",
+      "kind": "bool"
+     }
+    }
+   }
+  },
+  "transport.set_precount": {
+   "tool": "fl_transport",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "enabled": {
+      "type": "bool"
+     }
+    },
+    "required": [],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "project.info",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "precount",
+      "kind": "bool",
+      "arg": "enabled"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read project.info"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "enabled": {
+      "path": "precount",
+      "kind": "bool"
+     }
+    }
+   }
+  },
+  "project.set_time_signature_numerator": {
+   "tool": "fl_transport",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "numerator": {
+      "type": "int"
+     }
+    },
+    "required": [],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "project.info",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "time_signature_numerator",
+      "kind": "exact",
+      "arg": "numerator"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read project.info"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "numerator": {
+      "path": "time_signature_numerator",
+      "kind": "exact"
+     }
+    }
+   }
+  },
+  "project.undo": {
+   "tool": "fl_transport",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "position": {
+      "type": "int"
+     },
+     "count": {
+      "type": "int"
+     },
+     "project_dirty_flag": {
+      "type": "int"
+     }
+    },
+    "required": [
+     "position"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "project.history",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "position",
+      "kind": "exact",
+      "from_expected_before": "position",
+      "add": -1
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read project.history position; handler target = before.position -1 (bridge device_UniversalBridge.py L4872-4894)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "position": {
+      "path": "position",
+      "kind": "exact"
+     },
+     "count": {
+      "path": "count",
+      "kind": "exact"
+     },
+     "project_dirty_flag": {
+      "path": "project_dirty_flag",
+      "kind": "exact"
+     }
+    }
+   }
+  },
+  "project.redo": {
+   "tool": "fl_transport",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "position": {
+      "type": "int"
+     },
+     "count": {
+      "type": "int"
+     },
+     "project_dirty_flag": {
+      "type": "int"
+     }
+    },
+    "required": [
+     "position"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "project.history",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "position",
+      "kind": "exact",
+      "from_expected_before": "position",
+      "add": 1
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read project.history position; handler target = before.position +1 (bridge device_UniversalBridge.py L4872-4894)"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "position": {
+      "path": "position",
+      "kind": "exact"
+     },
+     "count": {
+      "path": "count",
+      "kind": "exact"
+     },
+     "project_dirty_flag": {
+      "path": "project_dirty_flag",
+      "kind": "exact"
+     }
+    }
+   }
+  },
+  "plugin.set_param": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "normalized_value": {
+      "type": "number"
+     },
+     "display_text": {
+      "type": "str"
+     },
+     "target_fingerprint": {
+      "type": "str",
+      "regex": "[0-9a-f]{64}"
+     },
+     "parameter_name": {
+      "type": "str",
+      "min_len": 1
+     }
+    },
+    "required": [
+     "target_fingerprint",
+     "parameter_name"
+    ],
+    "any_of": []
+   },
+   "verify": null,
+   "verify_null_reason": "catalogue weak: the bridge may report verified on display_change_only, and getParamValue often keeps the old number after a write (bridge L630 docstring), so an independent value comparison could contradict a correct write; only the bridge's own verified flag is used",
+   "cross": "plugin_target",
+   "args_override": {
+    "target_kind": {
+     "type": "str",
+     "enum": [
+      "mixer_effect",
+      "channel_generator"
+     ]
+    },
+    "slot": {
+     "type": "int",
+     "min": -1,
+     "max": 9
+    },
+    "index_scope": {
+     "type": "str",
+     "enum": [
+      "global"
+     ]
+    }
+   },
+   "args_note": "target rules of bridge _plugin_target (L1190) enforced locally: mixer_effect needs track and slot 0..9 and no channel; channel_generator needs channel, use_global_index=true, index_scope='global', no track and slot -1 or absent",
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/parameter_identity.proof_metadata and studio_mcp/write_policy.parameter_proof_matches; result keys as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json (plugin.param) and live-trial3-20261114.json (plugin.param_display); bridge: _parameter_identity_guard proof() (L3128)",
+    "requires": [
+     {
+      "key": "plugin_parameter_identity_guard_version",
+      "kind": "int_equals",
+      "value": 1
+     },
+     {
+      "key": "parameter_identity_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "parameter_identity_stable",
+      "kind": "true"
+     },
+     {
+      "key": "parameter_target_fingerprint",
+      "kind": "equals_expected",
+      "expected": "target_fingerprint"
+     },
+     {
+      "key": "parameter_name_at_write",
+      "kind": "equals_expected",
+      "expected": "parameter_name"
+     }
+    ]
+   }
+  },
+  "plugin.set_param_display": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "normalized_value": {
+      "type": "number"
+     },
+     "display_text": {
+      "type": "str"
+     },
+     "target_fingerprint": {
+      "type": "str",
+      "regex": "[0-9a-f]{64}"
+     },
+     "parameter_name": {
+      "type": "str",
+      "min_len": 1
+     }
+    },
+    "required": [
+     "target_fingerprint",
+     "parameter_name"
+    ],
+    "any_of": []
+   },
+   "verify": null,
+   "verify_null_reason": "catalogue: verified compares the numeric part of the display text with a unit-dependent tolerance; parsing display text independently is not derivable with certainty; only the bridge's own verified flag is used",
+   "cross": "plugin_target",
+   "args_override": {
+    "target_kind": {
+     "type": "str",
+     "enum": [
+      "mixer_effect",
+      "channel_generator"
+     ]
+    },
+    "slot": {
+     "type": "int",
+     "min": -1,
+     "max": 9
+    },
+    "index_scope": {
+     "type": "str",
+     "enum": [
+      "global"
+     ]
+    }
+   },
+   "args_note": "target rules of bridge _plugin_target (L1190) enforced locally: mixer_effect needs track and slot 0..9 and no channel; channel_generator needs channel, use_global_index=true, index_scope='global', no track and slot -1 or absent",
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/parameter_identity.proof_metadata and studio_mcp/write_policy.parameter_proof_matches; result keys as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json (plugin.param) and live-trial3-20261114.json (plugin.param_display); bridge: _parameter_identity_guard proof() (L3128)",
+    "requires": [
+     {
+      "key": "plugin_parameter_identity_guard_version",
+      "kind": "int_equals",
+      "value": 1
+     },
+     {
+      "key": "parameter_identity_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "parameter_identity_stable",
+      "kind": "true"
+     },
+     {
+      "key": "parameter_target_fingerprint",
+      "kind": "equals_expected",
+      "expected": "target_fingerprint"
+     },
+     {
+      "key": "parameter_name_at_write",
+      "kind": "equals_expected",
+      "expected": "parameter_name"
+     }
+    ]
+   }
+  },
+  "plugin.set_param_option": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "normalized_value": {
+      "type": "number"
+     },
+     "display_text": {
+      "type": "str"
+     },
+     "target_fingerprint": {
+      "type": "str",
+      "regex": "[0-9a-f]{64}"
+     },
+     "parameter_name": {
+      "type": "str",
+      "min_len": 1
+     }
+    },
+    "required": [
+     "target_fingerprint",
+     "parameter_name",
+     "display_text"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "plugin.params",
+     "args": {
+      "target_kind": {
+       "arg": "target_kind"
+      },
+      "track": {
+       "arg": "track",
+       "optional": true
+      },
+      "slot": {
+       "arg": "slot",
+       "optional": true
+      },
+      "channel": {
+       "arg": "channel",
+       "optional": true
+      },
+      "use_global_index": {
+       "arg": "use_global_index",
+       "optional": true
+      },
+      "index_scope": {
+       "arg": "index_scope",
+       "optional": true
+      },
+      "offset": {
+       "arg": "param"
+      },
+      "limit": {
+       "const": 1
+      },
+      "skip_padding": {
+       "const": false
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "params[index=@param].display",
+      "kind": "text_ci",
+      "arg": "option"
+     },
+     {
+      "path": "target_fingerprint",
+      "kind": "text",
+      "from_expected_before": "target_fingerprint"
+     },
+     {
+      "path": "params[index=@param].name",
+      "kind": "text",
+      "from_expected_before": "parameter_name"
+     }
+    ],
+    "unchecked": [
+     "steps"
+    ],
+    "cite": "catalogue independent_read plugin.params (params[index == param].display); the handler's own verified is display (stripped, lowercase) == chosen option, so the independent rule is the same case-insensitive comparison; live 2026-11-15: docs/evidence/raw/live-trial5b2-20261115.json"
+   },
+   "before_checks": {
+    "cite": "the current display of the addressed parameter from the same plugin.params read the verify rule uses; the bridge's own expected_before.display_text is an exact string comparison (device_UniversalBridge.py _expect_plugin)",
+    "keys": {
+     "display_text": {
+      "path": "params[index=@param].display",
+      "kind": "text"
+     },
+     "target_fingerprint": {
+      "path": "target_fingerprint",
+      "kind": "text"
+     },
+     "parameter_name": {
+      "path": "params[index=@param].name",
+      "kind": "text"
+     }
+    }
+   },
+   "cross": "plugin_target",
+   "args_override": {
+    "param": {
+     "type": "int",
+     "required": true,
+     "min": 0
+    },
+    "target_kind": {
+     "type": "str",
+     "enum": [
+      "mixer_effect",
+      "channel_generator"
+     ]
+    },
+    "slot": {
+     "type": "int",
+     "min": -1,
+     "max": 9
+    },
+    "index_scope": {
+     "type": "str",
+     "enum": [
+      "global"
+     ]
+    }
+   },
+   "args_note": "target rules of bridge _plugin_target (L1190) enforced locally: mixer_effect needs track and slot 0..9 and no channel; channel_generator needs channel, use_global_index=true, index_scope='global', no track and slot -1 or absent",
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/parameter_identity.proof_metadata and studio_mcp/write_policy.parameter_proof_matches; result keys as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json (plugin.param) and live-trial3-20261114.json (plugin.param_display); plugin.param_option recorded live 2026-11-15 in docs/evidence/raw/live-trial5b2-20261115.json; bridge: _parameter_identity_guard proof() (L3128)",
+    "requires": [
+     {
+      "key": "plugin_parameter_identity_guard_version",
+      "kind": "int_equals",
+      "value": 1
+     },
+     {
+      "key": "parameter_identity_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "parameter_identity_stable",
+      "kind": "true"
+     },
+     {
+      "key": "parameter_target_fingerprint",
+      "kind": "equals_expected",
+      "expected": "target_fingerprint"
+     },
+     {
+      "key": "parameter_name_at_write",
+      "kind": "equals_expected",
+      "expected": "parameter_name"
+     }
+    ]
+   }
+  },
+  "plugin.select_preset": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "name": {
+      "type": "str",
+      "min_len": 1
+     },
+     "index": {
+      "type": "int",
+      "min": 0
+     },
+     "current_preset_name": {
+      "type": "str",
+      "min_len": 1
+     },
+     "current_preset_index": {
+      "type": "int",
+      "min": 0
+     }
+    },
+    "required": [],
+    "any_of": [],
+    "require_non_empty": true
+   },
+   "verify": {
+    "read": {
+     "command": "plugin.current_preset",
+     "args": {
+      "target_kind": {
+       "optional": true,
+       "arg": "target_kind"
+      },
+      "track": {
+       "optional": true,
+       "arg": "track"
+      },
+      "slot": {
+       "optional": true,
+       "arg": "slot"
+      },
+      "channel": {
+       "optional": true,
+       "arg": "channel"
+      },
+      "use_global_index": {
+       "optional": true,
+       "arg": "use_global_index"
+      },
+      "index_scope": {
+       "optional": true,
+       "arg": "index_scope"
+      },
+      "allow_master": {
+       "optional": true,
+       "arg": "allow_master"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "current_preset_name",
+      "kind": "text",
+      "arg": "preset_name",
+      "optional": true
+     }
+    ],
+    "unchecked": [
+     "preset_index"
+    ],
+    "cite": "catalogue independent_read plugin.current_preset current_preset_name (exact name equality); the index is NOT compared: duplicate names make a path-derived index ambiguous (catalogue)"
+   },
+   "cross": "plugin_target",
+   "args_any_of": [
+    [
+     "preset_name",
+     "preset_index"
+    ]
+   ],
+   "args_override": {
+    "target_kind": {
+     "type": "str",
+     "enum": [
+      "mixer_effect",
+      "channel_generator"
+     ]
+    },
+    "slot": {
+     "type": "int",
+     "min": -1,
+     "max": 9
+    },
+    "index_scope": {
+     "type": "str",
+     "enum": [
+      "global"
+     ]
+    },
+    "target_fingerprint": {
+     "type": "str",
+     "required": true,
+     "regex": "[0-9a-f]{64}"
+    },
+    "preset_name": {
+     "type": "str",
+     "min_len": 1,
+     "max_len": 256
+    },
+    "preset_index": {
+     "type": "int",
+     "min": 0
+    }
+   },
+   "args_drop": [
+    "expected_current"
+   ],
+   "args_note": "target rules of bridge _plugin_target (L1190) enforced locally: mixer_effect needs track and slot 0..9 and no channel; channel_generator needs channel, use_global_index=true, index_scope='global', no track and slot -1 or absent; expected_current is the bridge alias of expected_before and is not exposed",
+   "result_outcome_must_be": "verified",
+   "expected_before_bridge_arg": "expected_before",
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (device_UniversalBridge.py _expect_number L2876, _precondition_failure L4566, _mixer_operation L3226)",
+    "keys": {
+     "current_preset_name": {
+      "path": "current_preset_name",
+      "kind": "text"
+     }
+    }
+   }
+  },
+  "project.save_new_version": {
+   "tool": "fl_save_version",
+   "evidence": "synthetic_test",
+   "expected_before": null,
+   "verify": null,
+   "verify_null_reason": "catalogue doubt: no readback at the bridge and the title change is not confirmed; the saved file must be verified host side (fl_save_version content_verified)"
+  },
+  "session.set_write_mode": {
+   "tool": "fl_write_mode",
+   "evidence": "synthetic_test",
+   "expected_before": null,
+   "verify": {
+    "read": {
+     "command": "ping",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "verified_writes_enabled",
+      "kind": "bool",
+      "arg": "enabled"
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read ping verified_writes_enabled (second ping, not the command echo)"
+   },
+   "args_drop": [
+    "confirm_user_present"
+   ],
+   "special": "write_mode"
+  },
+  "arrangement.add_markers": {
+   "tool": "fl_patterns",
+   "evidence": "synthetic_test",
+   "expected_before": null,
+   "verify": {
+    "read": {
+     "command": "arrangement.markers",
+     "args": {}
+    },
+    "baseline": true,
+    "checks": [
+     {
+      "path": "count",
+      "kind": "exact",
+      "from_baseline": "count",
+      "add_len_of_arg": "markers"
+     },
+     {
+      "path": "names",
+      "kind": "markers_added"
+     }
+    ],
+    "unchecked": [],
+    "unchecked_always": [
+     "time_ticks"
+    ],
+    "cite": "arrangement.markers (arrangement.getMarkerName walk) read once before the send and once after: count grew by the number of markers added and the names after equal the names before plus the added ones (multiset: FL may order markers by time, so no position is assumed). Times have no getter: always reported as not independently checked"
+   },
+   "args_override": {
+    "markers": {
+     "type": "object_list",
+     "required": true,
+     "min": 1,
+     "max": 32,
+     "items": {
+      "time_ticks": {
+       "type": "int",
+       "min": 0,
+       "max": 2147483647
+      },
+      "name": {
+       "type": "str",
+       "min_len": 1,
+       "max_len": 64
+      }
+     }
+    }
+   },
+   "evidence_reason": "live run 2026-11-15 on a scratch copy (docs/evidence/raw/live-trial6c-20261115.json): two markers added, the independent arrangement.markers read confirmed count and names; marker times cannot be read back and stay listed as not independently checked (verified_complete false)",
+   "bridge_verified_ignored_when": {
+    "cite": "device_UniversalBridge.py cmd_arrangement_add_markers hard-codes verified=false (marker times cannot be read); its own names_verified readback is the proof that the names appeared",
+    "requires": [
+     {
+      "key": "names_verified",
+      "kind": "true"
+     }
+    ],
+    "unchecked": [
+     "time_ticks"
+    ]
+   }
+  },
+  "automation.record_value": {
+   "tool": "fl_set",
+   "evidence": "documented",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "number"
+     }
+    },
+    "required": [],
+    "any_of": []
+   },
+   "verify": null,
+   "verify_null_reason": "the handler hard-codes verified=false; the automation point is unobservable (catalogue doubt)",
+   "bridge_verified_ignored_when": {
+    "cite": "docs/evidence/raw/automation-record-20261115-ordered.json: the bridge answered verified=false although control_value_verified, capture_conditions_held and after_normalized proved the REC event moved the control; the handler hard-codes verified=false because FL has no automation-point getter (device_UniversalBridge.py cmd_automation_record_value)",
+    "requires": [
+     {
+      "key": "control_value_verified",
+      "kind": "true"
+     },
+     {
+      "key": "capture_conditions_held",
+      "kind": "true"
+     },
+     {
+      "key": "after_normalized",
+      "kind": "near_arg",
+      "arg": "value_normalized",
+      "tol": 0.003
+     }
+    ],
+    "unchecked": [
+     "automation_point"
+    ]
+   },
+   "args_override": {
+    "target_kind": {
+     "type": "str",
+     "required": true,
+     "enum": [
+      "mixer",
+      "channel"
+     ]
+    },
+    "property": {
+     "type": "str",
+     "required": true,
+     "enum": [
+      "volume",
+      "pan",
+      "stereo_separation"
+     ]
+    }
+   },
+   "bare_expected_before": true,
+   "evidence_reason": "live run 2026-11-15 (docs/evidence/LIVE-ACCEPTANCE-20261115.md, raw/automation-record-20261115*.json): the handler refuses unless FL is BOTH playing and in record mode ('automation capture requires active playback', then 'requires FL recording to be enabled'); with record mode on, starting playback through the bridge did not verify as playing (the precount countdown is the likely cause, unconfirmed) and the stack latched. The handler also hard-codes verified=false and the automation point is unobservable. Not proven; not selectable through any MCP tool. Update 2026-11-15 (raw/automation-record-20261115-ordered.json): with the order precount off, playing, recording on while playing, the call worked once; only fl_studio.composite (fl_set automation.record) may use it, with the narrow documented allowance, and ignores the hard-coded verified=false only when the proofs in bridge_verified_ignored_when hold"
+  },
+  "channel.trigger_note": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "channel_fingerprint": {
+      "type": "str",
+      "regex": "[0-9a-f]{64}"
+     }
+    },
+    "required": [],
+    "any_of": []
+   },
+   "verify": null,
+   "verify_null_reason": "no independent read exists for a live audition; the bridge reports an activity trace (activity_before, activity_peak, activity_rose from channels.getActivityLevel, observed inside the handler; live 16.11.2026: 0.0 -> 0.5) that is NOT an independent read, so verified stays null",
+   "evidence_reason": "live run 2026-11-16 on a scratch copy (docs/evidence/raw/acceptance7-c-trigger-20261116.json): applied through the guarded writer with the channel fingerprint; verified stays null by design (no independent read of the sound)"
+  },
+  "channels.rerollLoopStarterLoop": {
+   "tool": "fl_set",
+   "evidence": "documented",
+   "expected_before": {
+    "keys": {
+     "channel_fingerprint": {
+      "type": "str",
+      "regex": "[0-9a-f]{64}"
+     }
+    },
+    "required": [
+     "channel_fingerprint"
+    ],
+    "any_of": []
+   },
+   "verify": null,
+   "verify_null_reason": "the handler hard-codes verified=false; the sound identity is not observable (catalogue doubt)",
+   "evidence_reason": "live run 2026-11-20 on a copy of FL's factory template 'Launch Loop Starter.flp' (docs/evidence/raw/e10-loop-starter-reroll-20261120.json): the template holds one plain sampler and FL answers channels.rerollLoopStarterLoop(0, True) with 'Index out of range'; nothing changed. Loop Starter loops come into being only through the Loop Starter panel (no API creates or detects them), so the operation cannot be proven without manual setup in FL; non-selectable"
+  },
+  "pattern.clone": {
+   "tool": "fl_patterns",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "pattern_count": {
+      "type": "int"
+     },
+     "name": {
+      "type": "str"
+     }
+    },
+    "required": [
+     "pattern_count",
+     "name"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "patterns.list",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "pattern_count",
+      "kind": "exact",
+      "from_expected_before": "pattern_count",
+      "add": 1
+     }
+    ],
+    "unchecked": [],
+    "cite": "patterns.list pattern_count == expected_before.pattern_count + 1; the handler additionally checks that the old patterns kept their order (fork phase 2, cmd_pattern_clone). This proves only that an extra pattern exists, not that it is a copy of the source: 'clone content' is always reported as not independently checked",
+    "unchecked_always": [
+     "clone content"
+    ]
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (pattern/channel handlers of fork phase 2, device_UniversalBridge.py)",
+    "keys": {
+     "pattern_count": {
+      "path": "pattern_count",
+      "kind": "exact"
+     },
+     "name": {
+      "path": "patterns[pattern=@pattern].name",
+      "kind": "text"
+     }
+    }
+   },
+   "args_note": "ONE native call patterns.clonePattern(source) with the explicit source index; proven live 15.11.2026: one clonePattern(source) call inserts the clone after the source; positional default names shift; FL may move the current-pattern selection to the clone; the bridge compares rows with positional default names (Pattern N) treated as unnamed",
+   "evidence_reason": "live run 2026-11-15 on a scratch copy (docs/evidence/raw/live-trial6c-20261115.json): one clonePattern(source) call, pattern count 11 -> 12, the old patterns kept their order (positional default names ignored), FL moved the current pattern to the clone; the clone's content is never checked (verified_complete false)"
+  },
+  "pattern.move": {
+   "tool": "fl_patterns",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "pattern_count": {
+      "type": "int"
+     },
+     "name": {
+      "type": "str"
+     }
+    },
+    "required": [
+     "pattern_count",
+     "name"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "patterns.list",
+     "args": {}
+    },
+    "baseline": true,
+    "checks": [
+     {
+      "path": "patterns",
+      "kind": "pattern_moved"
+     }
+    ],
+    "unchecked": [],
+    "cite": "patterns.list read once before the send (baseline) and once after: the one-step move (destination = pattern + direction) swaps the two neighbouring rows by (name, colour, length); verified true only when the independent read shows exactly that swap and the two rows differ; when they do not differ the order cannot show the move and the result is null (never true); any other order is false"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); the expected_before key is the bridge handler's own before-state for that field (cmd_pattern_move, device_UniversalBridge.py)",
+    "keys": {
+     "pattern_count": {
+      "path": "pattern_count",
+      "kind": "exact"
+     },
+     "name": {
+      "path": "patterns[pattern=@pattern].name",
+      "kind": "text"
+     }
+    }
+   },
+   "args_note": "ONE native call patterns.movePattern(direction) after the bridge pinned the Picker selection to the pattern (deselectAll + selectPattern + one idle tick + undo point). Refused unless the pattern group All patterns is active in the Picker (numbers and movePattern follow the active group). The final check and movePattern run in ONE callback with no yield between them: the whole Picker domain 1..patternMax is read, the group must still be All patterns and the pattern count unchanged, otherwise the outcome is unknown and movePattern was NOT called; direction 1 = the pattern takes the next number, -1 = the previous one (proven live 16.11.2026); a target outside 1..pattern_count is refused before any change. SIDE EFFECTS (not restored): the Picker selection and FL's current pattern follow the moved pattern (the receipt reports previous_selection and previous_current_pattern); an undo point is created",
+   "evidence_reason": "live run 2026-11-16 on a scratch copy (docs/evidence/raw/acceptance7-b-20261116.json): 7->8 and back verified true by patterns.list (verified_complete false: order among identical patterns), 2->3 and back verified null (rows indistinguishable); an out-of-range target was refused by the bridge, reported by the host as unknown with a latch; the Picker selection and current pattern follow the pattern and are not restored; hardened 2026-11-19 after the Codex review (All patterns group required, whole-domain selection read in the move's own callback) and proven again on a scratch copy (docs/evidence/raw/acceptance8-c-20261119.json: both directions verified, session-bound run); the new guards are covered by synthetic tests only"
+  },
+  "channel.swing": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "swing_raw": {
+      "type": "int",
+      "min": 0,
+      "max": 128
+     }
+    },
+    "required": [],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "channel.swing_get",
+     "args": {
+      "channel": {
+       "arg": "channel"
+      },
+      "index_scope": {
+       "const": "global"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "raw_value",
+      "kind": "exact",
+      "arg": "swing",
+      "scale": 128
+     }
+    ],
+    "unchecked": [],
+    "cite": "channel.swing_get raw_value (the channel's swing mix read through general.processRECEvent with REC_GetValue only) must equal round(swing * 128), the same rounding the bridge uses (cmd_channel_swing, MAIN_SHUFFLE_NATIVE_MAX 128); other_channels_unchanged is reported by the bridge (its verified=false is honoured) and is not re-read by the host"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); swing_raw is the bridge handler's own before-state (the raw REC read of the channel's swing mix)",
+    "keys": {
+     "swing_raw": {
+      "path": "raw_value",
+      "kind": "exact"
+     }
+    }
+   },
+   "evidence_reason": "live run 2026-11-16 on a scratch copy (docs/evidence/raw/acceptance7-b-20261116.json): applied through the guarded writer, verified by the independent channel.swing_get read and restored; other channels unchanged (bridge-reported only); the unit is not checked against the UI; hardened 2026-11-19 after the Codex review (docs/evidence/raw/acceptance8-c-20261119.json: channel.swing through the guarded flow; docs/evidence/raw/e9-swing-global-20261119.json: a write on channel 15, outside the displayed channel group, changed only channel 15; docs/evidence/raw/e8-swing-survey-global-20261119.json: with the global flag all 20 channels are readable, e8-swing-survey-20261119.json: without it channels 9..19 give Index out of range)",
+   "args_note": "general.processRECEvent(channels.getRecEventId(channel, True) + REC_Chan_SwingMix, round(swing * 128), REC_UpdateValue | REC_UpdateControl) on ONE channel; the event comes from one resolver for the read and the write (REC_Chan_SwingMix must be 12, REC_InvalidID must exist, the base from getRecEventId(channel, True) must be valid; the global-index flag is required because without it FL counts inside the displayed channel group). Refused before any call unless the REC flag constants have the proven live values. Every channel's swing mix is read before the write; an unreadable channel is accepted only for audio clips and automation clips (types 4 and 5, listed in channels_without_swing), any other unreadable channel refuses the write with nothing changed; the target event and value are resolved again in the same callback as the write. expected_before is optional and has the single key swing_raw (int 0..128, the raw swing mix). SIDE EFFECTS: an undo point is created; every other channel's swing mix is read before and after (other_channels_unchanged false makes the result not verified); the unit is FL's native one and its meaning against the UI is not verified"
+  },
+  "general.main_shuffle_set": {
+   "tool": "fl_set",
+   "short": "general.main_swing",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "swing_raw": {
+      "type": "int",
+      "min": 0,
+      "max": 128
+     }
+    },
+    "required": [],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "general.main_shuffle_rec",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "raw_value",
+      "kind": "exact",
+      "arg": "swing",
+      "scale": 128
+     }
+    ],
+    "unchecked": [],
+    "cite": "general.main_shuffle_rec raw_value (REC_MainShuffle read with REC_GetValue only; equals FLP event 11, experiment E1 16.11.2026) must equal round(swing * 128); the bridge additionally compares channels.getSwing() (getter_agrees) and reports verified=false when the getter disagrees"
+   },
+   "before_checks": {
+    "cite": "same field the operation's verify rule reads (see verify.cite); swing_raw is the bridge handler's own before-state (the raw REC_MainShuffle read)",
+    "keys": {
+     "swing_raw": {
+      "path": "raw_value",
+      "kind": "exact"
+     }
+    }
+   },
+   "evidence_reason": "live run 2026-11-16 on a scratch copy (docs/evidence/raw/acceptance7-b-20261116.json): applied through the guarded writer and verified by general.main_shuffle_rec; a stale expected_before was refused with STALE_EXPECTATION; the unit is not checked against the UI",
+   "args_note": "Channel Rack main swing: general.processRECEvent(REC_MainShuffle, round(swing * 128), REC_UpdateValue | REC_UpdateControl); the operation name is general.main_swing, the bridge command general.main_shuffle_set. expected_before is optional and has the single key swing_raw (int 0..128). SIDE EFFECTS: an undo point is created; the project's main swing changes (it is saved in the FLP as event 11)"
+  },
+  "project.save": {
+   "tool": "fl_save_project",
+   "evidence": "documented",
+   "expected_before": null,
+   "verify": {
+    "read": {
+     "command": "project.info",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "unsaved_changes",
+      "kind": "bool",
+      "const": false
+     }
+    ],
+    "unchecked": [],
+    "cite": "project.info unsaved_changes (general.getChangedFlag) reads 0 after the save; the file on disk is checked by project_save.save_project (size or sha256 changed; a new mtime alone does not count)"
+   },
+   "args_override": {
+    "confirm_overwrite": {
+     "type": "bool",
+     "required": true,
+     "const": true
+    }
+   },
+   "args_note": "OVERWRITES the project file: only on an explicit user request, never on the owner's project to clear unexpected state (AGENTS.md rule 1). PERMANENTLY not selectable (documented; owner's decision 19.11.2026 after the second Codex review): the binding records the file the server opened, not the file FL has open now, so a manual Save as to a same-named file in another folder inside the session redirects the overwrite without a trace; use fl_save_version. Guards kept for in-process use only. Session binding (16.11.2026, tightened 19.11.2026, fl_studio/project_save.py, fl_studio/session_binding.py, tool fl_save_project): the project must have been opened with fl_open_project, which records the new session fingerprint and the resolved full path; the save is refused SESSION_NOT_BOUND unless project_flp resolves to exactly that path (a session started by hand, or a same-name copy in another folder, is never bound; after Save new version or Save as to another name the window-title proof fails); then, before the send, exactly one FL64.exe must run and a window title must start with the file name (an untitled project shows none), and the live project must match the file by content signature (identity_proof none: the title is what binds the file); after the send the proof must hold again for the same process and the SAVED file must match the live project by content signature, otherwise the outcome is unknown with a latch",
+   "evidence_reason": "permanently non-selectable (decision 2026-11-19 after the second Codex review): the binding records the file the server opened, not the file FL has open; a manual Save as inside the same session changes the target without a trace and FPT_Save would overwrite it; FL exposes no project path. Live runs on scratch copies (docs/evidence/raw/acceptance7-b-20261116.json, acceptance8-c-20261119.json) show the guards working for the cases they cover. Use fl_save_version."
+  },
+  "creative.prepare_piano_roll": {
+   "tool": "fl_patterns",
+   "evidence": "synthetic_test",
+   "expected_before": null,
+   "verify": {
+    "read": {
+     "command": "creative.piano_roll_target",
+     "args": {}
+    },
+    "checks": [
+     {
+      "path": "channel_indices",
+      "kind": "singleton_list",
+      "arg": "channel"
+     },
+     {
+      "path": "pattern_number",
+      "kind": "exact",
+      "arg": "pattern"
+     },
+     {
+      "path": "piano_roll_visible",
+      "kind": "bool",
+      "const": true
+     }
+    ],
+    "unchecked": [],
+    "cite": "catalogue independent_read creative.piano_roll_target (channel_indices, pattern_number, piano_roll_visible); BLOCKED-OPERATIONS-ANALYSIS.md section 7"
+   },
+   "args_override": {
+    "target_fingerprint": {
+     "type": "str",
+     "regex": "[0-9a-f]{64}"
+    }
+   },
+   "args_note": "navigation: moves the current pattern and channel selection and opens the Piano Roll; the writer still needs write mode ON (stricter than the bridge); the opening toggles in some builds; the REC event comes from channels.getRecEventId(channel, True) (explicit global index since 2026-11-19)",
+   "evidence_reason": "proved live on FL 26.1.7 on 15.11.2026 (scratch copy, control test, not a listening test; docs/evidence/raw/piano-roll-group-20261115.txt): for channels 0, 1 and 4 the selected channel equals the requested one, the pattern is selected and the Piano Roll is visible; limitation: only channels in the channel group the Channel Rack displays work (selectOneChannel selects nothing outside the group), the others (5, 6, 13, 14 of the test project) are refused with CHANNEL_NOT_IN_DISPLAYED_GROUP before any change; re-proven 2026-11-19 after the getRecEventId(channel, True) change (docs/evidence/raw/live-trial6-r-20261119.json: channel 4)"
+  }
+ }
+}

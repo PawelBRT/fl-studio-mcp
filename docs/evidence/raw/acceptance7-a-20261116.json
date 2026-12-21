@@ -1,0 +1,119 @@
+{
+ "steps": [
+  {
+   "step": "main swing 0.375",
+   "outcome": "refused",
+   "ok": false,
+   "code": "UNKNOWN_OPERATION",
+   "verified": null,
+   "message": "unknown write operation 'general.main_shuffle_set'",
+   "summary": "refused (UNKNOWN_OPERATION): the write did not change FL",
+   "latch_id": null,
+   "bridge": {}
+  },
+  {
+   "step": "main swing stale expectation",
+   "outcome": "refused",
+   "ok": false,
+   "code": "UNKNOWN_OPERATION",
+   "verified": null,
+   "message": "unknown write operation 'general.main_shuffle_set'",
+   "summary": "refused (UNKNOWN_OPERATION): the write did not change FL",
+   "latch_id": null,
+   "bridge": {}
+  },
+  {
+   "step": "main swing restore",
+   "outcome": "refused",
+   "ok": false,
+   "code": "UNKNOWN_OPERATION",
+   "verified": null,
+   "message": "unknown write operation 'general.main_shuffle_set'",
+   "summary": "refused (UNKNOWN_OPERATION): the write did not change FL",
+   "latch_id": null,
+   "bridge": {}
+  },
+  {
+   "step": "channel 1 swing 0.25",
+   "outcome": "applied",
+   "ok": true,
+   "verified": true,
+   "verified_complete": true,
+   "summary": "applied; verified by an independent read",
+   "latch_id": null,
+   "bridge": {
+    "verified": true,
+    "other_channels_unchanged": true,
+    "requested_raw": 32,
+    "before": {
+     "swing_raw": 128
+    },
+    "after": {
+     "swing_raw": 32
+    }
+   }
+  },
+  {
+   "step": "channel 1 swing restore",
+   "outcome": "applied",
+   "ok": true,
+   "verified": true,
+   "verified_complete": true,
+   "summary": "applied; verified by an independent read",
+   "latch_id": null,
+   "bridge": {
+    "verified": true,
+    "other_channels_unchanged": true,
+    "requested_raw": 128,
+    "before": {
+     "swing_raw": 32
+    },
+    "after": {
+     "swing_raw": 128
+    }
+   }
+  },
+  {
+   "step": "move 7 -> 8 (distinguishable)",
+   "outcome": "applied",
+   "ok": false,
+   "verified": false,
+   "verified_complete": false,
+   "summary": "applied, but the independent read DISAGREES with the request; writes are latched",
+   "latch_id": "<masked>",
+   "bridge": {
+    "verified": true,
+    "moved_to": 8,
+    "after_current_pattern": 8,
+    "before": {
+     "pattern_count": 11,
+     "name": "Pattern 7"
+    },
+    "after": {
+     "pattern_count": 11
+    }
+   }
+  }
+ ],
+ "file": "acceptance7-a.flp",
+ "main_after": [
+  0,
+  0.0
+ ],
+ "channel_swing_after": {
+  "0": 128,
+  "1": 32,
+  "4": 128
+ },
+ "stopped": "Stop: unknown outcome or latch after move 7 -> 8 (distinguishable)",
+ "write_mode_off": true,
+ "latch": {
+  "latch_id": "<masked>",
+  "created_at": "2026-11-16T07:43:41.420984Z",
+  "reason": "applied, but the independent read disagrees with the request",
+  "operation": "fl.write.pattern.move",
+  "command": "pattern.move",
+  "outcome": "applied",
+  "verified": false
+ }
+}

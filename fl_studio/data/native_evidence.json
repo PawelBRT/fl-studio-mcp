@@ -1,0 +1,507 @@
+{
+ "fl.write.mixer.volume_db": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.write.transport.tempo": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.write.channel.mix": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.write.session.write_mode": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.connection": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.project": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.history": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.selection": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.mixer": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.mixer_track": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.peaks": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.channels": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.patterns": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.empty_pattern": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.playlist": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.sequencer": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.piano_roll_target": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.state.api_candidates": {
+  "date": "2026-11-13",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261113.md"
+ },
+ "fl.write.channel.route_to_mixer": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.mixer.eq": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.mixer.mute": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.mixer.name": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.mixer.pan": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.mixer.send": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.mixer.send_level": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.mixer.stereo_separation": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.pattern.identity": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.pattern.length": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.pattern.select": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.plugin.param": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.plugin.select_preset": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.sequencer.set": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.transport.loop_mode": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.transport.metronome": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.transport.playing": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.transport.song_position": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.project.save_new_version": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.state.plugin_params": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.state.plugin_scan": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.state.preset_count": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.state.presets": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.state.current_preset": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.state.pad_map": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.channel.identity": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.channel.pitch": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.channel.select": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.mixer.volume": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.mixer.color": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.mixer.arm": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.mixer.solo": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.mixer.select_track": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.playlist.identity": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.playlist.state": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.plugin.param_display": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.transport.precount": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.transport.recording": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.transport.stop": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.project.time_signature_numerator": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.project.undo": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.write.project.redo": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.project.open": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.composite.channel.solo_safe": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "fl.project.edit_notes": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261115.md"
+ },
+ "fl.composite.automation.record": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261115.md"
+ },
+ "fl.write.plugin.param_option": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261115.md"
+ },
+ "gopher.status": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "gopher.ask": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/GOPHER-COVERAGE-20261114.md"
+ },
+ "gopher.reply": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/GOPHER-COVERAGE-20261114.md"
+ },
+ "gopher.approve": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/GOPHER-COVERAGE-20261114.md"
+ },
+ "gopher.open_panel": {
+  "date": "2026-11-14",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261114.md"
+ },
+ "gopher.deny": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261115.md"
+ },
+ "gopher.new_chat": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261115.md"
+ },
+ "gopher.resolve": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/LIVE-ACCEPTANCE-20261115.md"
+ },
+ "music.validate": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "music.measure": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "kb.search": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "kb.read": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "samples.find": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "samples.similar": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "samples.details": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "samples.tags": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "samples.stats": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "audio.prepare": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "audio.slice": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "audio.normalize": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "audio.bars": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "audio.loudness": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "audio.compare": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "audio.masking": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "audio.tempo_key": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "flp.inspect": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "flp.verify": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "flp.build": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "flp.scan_template": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "flp.list_donor_channels": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "flp.save_template": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "plan.preflight": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "plan.harmony": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "plan.structure": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "bank.list": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "bank.get": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "bank.audition": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "bank.verdict": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "bank.pick": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md",
+  "note": "File/analysis tool: exercised for real on real workspace data (m1/m2 renders and plans, the local Loopcloud catalogue, kb, sounds/bank.json, template FLPs), result compared with an independent computation or pinned value; no live FL needed. Not a listening test."
+ },
+ "fl.write.arrangement.add_markers": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/raw/live-trial6c-20261115.json",
+  "note": "verified through the independent marker read (count and names); times not checked"
+ },
+ "fl.write.pattern.clone": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/raw/live-trial6c-20261115.json",
+  "note": "count and order of the old patterns verified; the clone's content is not checked"
+ },
+ "fl.state.markers": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/raw/bridge-reads-20261115.json"
+ },
+ "fl.state.api_inventory": {
+  "date": "2026-11-15",
+  "source": "docs/evidence/raw/bridge-reads-20261115.json"
+ },
+ "fl.write.creative.prepare_piano_roll": {
+  "date": "2026-11-19",
+  "source": "docs/evidence/raw/live-trial6-r-20261119.json",
+  "note": "re-proven on a scratch copy after the change to channels.getRecEventId(channel, True): channel 4, selected channel, pattern and visible Piano Roll verified; first proof 2026-11-15 (docs/evidence/raw/piano-roll-group-20261115.txt: channels 0, 1 and 4 of the displayed group); channels outside the displayed channel group are refused (CHANNEL_NOT_IN_DISPLAYED_GROUP); control test, not a listening test"
+ },
+ "fl.write.channel.swing": {
+  "date": "2026-11-19",
+  "source": "docs/evidence/raw/acceptance8-c-20261119.json",
+  "note": "2026-11-19, after the Codex review: channel.swing through the guarded flow on a scratch copy (acceptance8-c; acceptance8-a/-b exposed channels with an unreadable swing mix, now accepted only for audio and automation clips); the explicit global index of getRecEventId(channel, True) is needed (e8-swing-survey-20261119.json without it: channels 9..19 Index out of range; e8-swing-survey-global-20261119.json with it: all 20 readable); a write on channel 15, outside the displayed group, changed only channel 15 (e9-swing-global-20261119.json). First proof 2026-11-16 (acceptance7-b-20261116.json): applied through the guarded writer on a scratch copy, verified by the independent channel.swing_get read (raw_value == round(swing*128)) and restored; other channels' swing unchanged (reported by the bridge, not re-read by the host); the unit is not checked against the UI"
+ },
+ "fl.write.general.main_swing": {
+  "date": "2026-11-16",
+  "source": "docs/evidence/raw/acceptance7-b-20261116.json",
+  "note": "applied through the guarded writer on a scratch copy and verified by the general.main_shuffle_rec read; a stale expected_before was refused with STALE_EXPECTATION, nothing sent; the unit is not checked against the UI"
+ },
+ "fl.write.pattern.move": {
+  "date": "2026-11-19",
+  "source": "docs/evidence/raw/acceptance8-c-20261119.json",
+  "note": "2026-11-19, after the Codex review (All patterns group required, whole-domain selection read in the move's own callback): moved both ways on a scratch copy in a session bound by fl_open_project (acceptance8-c); the new guards are covered by synthetic tests only. First proof 2026-11-16 (acceptance7-b-20261116.json): 7->8 and back verified true by the independent patterns.list read (verified_complete false: order among identical patterns not checked); 2->3 and back verified null (the two rows look the same); an out-of-range target was refused by the bridge with nothing changed, which the host reports as unknown with a latch (inspected and acknowledged); Picker selection and current pattern follow the pattern and are not restored"
+ },
+ "fl.write.channel.trigger_note": {
+  "date": "2026-11-16",
+  "source": "docs/evidence/raw/acceptance7-c-trigger-20261116.json",
+  "note": "applied through the guarded writer with the channel fingerprint; the bridge reported an activity trace; verified stays null by design (no independent read, nothing audible was judged)"
+ },
+ "fl.state.shuffle": {
+  "date": "2026-11-16",
+  "source": "docs/evidence/raw/e2-shuffle-096-final-20261116.json",
+  "note": "channels.getSwing() fallback (no getShuffle in FL 26.1.7) read 0.75 for file value 96 (see also the e1-swing-*-20261116.json files); the unit is not checked against the UI"
+ },
+ "fl.state.shuffle_rec": {
+  "date": "2026-11-16",
+  "source": "docs/evidence/raw/e2-shuffle-096-final-20261116.json",
+  "note": "raw_value equals FLP event 11 of the loaded file in three files (0, 32, 96; e1-swing-000/032/096-20261116.json) and in acceptance7-b-20261116.json; normalised = raw/128 without a clamp"
+ },
+ "fl.state.channel_swing": {
+  "date": "2026-11-16",
+  "source": "docs/evidence/raw/e2-shuffle-096-final-20261116.json",
+  "note": "raw_value 128 for a default channel and 32 after the guarded write (acceptance7-b-20261116.json); the unit is not checked against the UI"
+ }
+}

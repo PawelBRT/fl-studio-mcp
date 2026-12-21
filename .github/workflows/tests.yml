@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unittest:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install test dependencies
+        run: pip install -r requirements.txt
+
+      # The PostFader code the server needs is vendored under fl_studio/ (docs/VENDORED.md); no other checkout is needed.
+      # projects/ (the user's music) is not in git. Tests that need the template FLP or the m1 plan
+      # skip themselves with a reason (tests/_paths.py); the rest run on a clean checkout.
+      - name: Run unit tests
+        run: python -B -m unittest discover -s tests

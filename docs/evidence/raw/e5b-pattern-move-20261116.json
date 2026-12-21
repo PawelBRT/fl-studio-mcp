@@ -1,0 +1,270 @@
+{
+ "experiments": {
+  "e5b": {
+   "before": [
+    {
+     "n": 1,
+     "name": "Pattern 1",
+     "selected": 0,
+     "length": 64
+    },
+    {
+     "n": 2,
+     "name": "Pattern 2",
+     "selected": 0,
+     "length": 64
+    },
+    {
+     "n": 3,
+     "name": "Pattern 3",
+     "selected": 0,
+     "length": 64
+    },
+    {
+     "n": 4,
+     "name": "Pattern 4",
+     "selected": 0,
+     "length": 64
+    },
+    {
+     "n": 5,
+     "name": "Pattern 5",
+     "selected": 0,
+     "length": 64
+    },
+    {
+     "n": 6,
+     "name": "Pattern 6",
+     "selected": 0,
+     "length": 64
+    },
+    {
+     "n": 7,
+     "name": "Pattern 7",
+     "selected": 0,
+     "length": 64
+    },
+    {
+     "n": 8,
+     "name": "Pattern 8",
+     "selected": 0,
+     "length": 16
+    },
+    {
+     "n": 9,
+     "name": "Pattern 9",
+     "selected": 0,
+     "length": 64
+    },
+    {
+     "n": 10,
+     "name": "Pattern 10",
+     "selected": 0,
+     "length": 64
+    },
+    {
+     "n": 11,
+     "name": "Pattern 11",
+     "selected": 0,
+     "length": 64
+    }
+   ],
+   "refuse_first_down": {
+    "error": "BridgeError",
+    "code": "BRIDGE_REJECTED",
+    "outcome": "unknown",
+    "message": "BRIDGE_REJECTED: BridgeError: FL Studio rejected 'pattern.move': ValueError: pattern 1 cannot move by -1: the existing patterns are 1..11; nothing was changed"
+   },
+   "refuse_last_up": {
+    "error": "BridgeError",
+    "code": "BRIDGE_REJECTED",
+    "outcome": "unknown",
+    "message": "BRIDGE_REJECTED: BridgeError: FL Studio rejected 'pattern.move': ValueError: pattern 11 cannot move by 1: the existing patterns are 1..11; nothing was changed"
+   },
+   "after_refusals": true,
+   "move_1": {
+    "command": "pattern.move",
+    "pattern": 7,
+    "direction": 1,
+    "requested": {
+     "pattern": 7,
+     "direction": 1
+    },
+    "before": {
+     "pattern_count": 11,
+     "name": "Pattern 7"
+    },
+    "after": {
+     "pattern_count": 11
+    },
+    "moved_to": 8,
+    "previous_selection": [],
+    "after_selection": [
+     8
+    ],
+    "previous_current_pattern": 1,
+    "after_current_pattern": 8,
+    "order_unchanged": false,
+    "order_matches_one_step": true,
+    "rows_distinguishable": true,
+    "picker_selection_changed": true,
+    "verified": true,
+    "undo_point_created": true,
+    "session_fingerprint": "<masked>",
+    "session_precondition_applied": true,
+    "expected_before_applied": false
+   },
+   "after_1": [
+    [
+     1,
+     64,
+     0
+    ],
+    [
+     2,
+     64,
+     0
+    ],
+    [
+     3,
+     64,
+     0
+    ],
+    [
+     4,
+     64,
+     0
+    ],
+    [
+     5,
+     64,
+     0
+    ],
+    [
+     6,
+     64,
+     0
+    ],
+    [
+     7,
+     16,
+     0
+    ],
+    [
+     8,
+     64,
+     1
+    ],
+    [
+     9,
+     64,
+     0
+    ],
+    [
+     10,
+     64,
+     0
+    ],
+    [
+     11,
+     64,
+     0
+    ]
+   ],
+   "move_back": {
+    "command": "pattern.move",
+    "pattern": 8,
+    "direction": -1,
+    "requested": {
+     "pattern": 8,
+     "direction": -1
+    },
+    "before": {
+     "pattern_count": 11,
+     "name": "Pattern 8"
+    },
+    "after": {
+     "pattern_count": 11
+    },
+    "moved_to": 7,
+    "previous_selection": [
+     8
+    ],
+    "after_selection": [
+     7
+    ],
+    "previous_current_pattern": 8,
+    "after_current_pattern": 7,
+    "order_unchanged": false,
+    "order_matches_one_step": true,
+    "rows_distinguishable": true,
+    "picker_selection_changed": true,
+    "verified": true,
+    "undo_point_created": true,
+    "session_fingerprint": "<masked>",
+    "session_precondition_applied": true,
+    "expected_before_applied": false
+   },
+   "after_back": [
+    [
+     1,
+     64,
+     0
+    ],
+    [
+     2,
+     64,
+     0
+    ],
+    [
+     3,
+     64,
+     0
+    ],
+    [
+     4,
+     64,
+     0
+    ],
+    [
+     5,
+     64,
+     0
+    ],
+    [
+     6,
+     64,
+     0
+    ],
+    [
+     7,
+     64,
+     1
+    ],
+    [
+     8,
+     16,
+     0
+    ],
+    [
+     9,
+     64,
+     0
+    ],
+    [
+     10,
+     64,
+     0
+    ],
+    [
+     11,
+     64,
+     0
+    ]
+   ]
+  }
+ },
+ "file": "writes-lab-b.flp",
+ "write_mode_off": true,
+ "latch": null
+}

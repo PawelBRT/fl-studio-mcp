@@ -1,0 +1,142 @@
+[
+ {
+  "index": 0,
+  "type": 0,
+  "type_name": "sampler",
+  "swing_raw": 128,
+  "error": null
+ },
+ {
+  "index": 1,
+  "type": 0,
+  "type_name": "sampler",
+  "swing_raw": 128,
+  "error": null
+ },
+ {
+  "index": 2,
+  "type": 0,
+  "type_name": "sampler",
+  "swing_raw": 128,
+  "error": null
+ },
+ {
+  "index": 3,
+  "type": 0,
+  "type_name": "sampler",
+  "swing_raw": 128,
+  "error": null
+ },
+ {
+  "index": 4,
+  "type": 2,
+  "type_name": "generator_plugin",
+  "swing_raw": 128,
+  "error": null
+ },
+ {
+  "index": 5,
+  "type": 4,
+  "type_name": "audio_clip",
+  "swing_raw": 128,
+  "error": null
+ },
+ {
+  "index": 6,
+  "type": 4,
+  "type_name": "audio_clip",
+  "swing_raw": 128,
+  "error": null
+ },
+ {
+  "index": 7,
+  "type": 4,
+  "type_name": "audio_clip",
+  "swing_raw": 128,
+  "error": null
+ },
+ {
+  "index": 8,
+  "type": 4,
+  "type_name": "audio_clip",
+  "swing_raw": 128,
+  "error": null
+ },
+ {
+  "index": 9,
+  "type": 4,
+  "type_name": "audio_clip",
+  "swing_raw": null,
+  "error": "BridgeError: FL Studio rejected 'channel.swing_get': RuntimeError: Index out of range"
+ },
+ {
+  "index": 10,
+  "type": 4,
+  "type_name": "audio_clip",
+  "swing_raw": null,
+  "error": "BridgeError: FL Studio rejected 'channel.swing_get': RuntimeError: Index out of range"
+ },
+ {
+  "index": 11,
+  "type": 4,
+  "type_name": "audio_clip",
+  "swing_raw": null,
+  "error": "BridgeError: FL Studio rejected 'channel.swing_get': RuntimeError: Index out of range"
+ },
+ {
+  "index": 12,
+  "type": 4,
+  "type_name": "audio_clip",
+  "swing_raw": null,
+  "error": "BridgeError: FL Studio rejected 'channel.swing_get': RuntimeError: Index out of range"
+ },
+ {
+  "index": 13,
+  "type": 5,
+  "type_name": "automation_clip",
+  "swing_raw": null,
+  "error": "BridgeError: FL Studio rejected 'channel.swing_get': RuntimeError: Index out of range"
+ },
+ {
+  "index": 14,
+  "type": 2,
+  "type_name": "generator_plugin",
+  "swing_raw": null,
+  "error": "BridgeError: FL Studio rejected 'channel.swing_get': RuntimeError: Index out of range"
+ },
+ {
+  "index": 15,
+  "type": 0,
+  "type_name": "sampler",
+  "swing_raw": null,
+  "error": "BridgeError: FL Studio rejected 'channel.swing_get': RuntimeError: Index out of range"
+ },
+ {
+  "index": 16,
+  "type": 2,
+  "type_name": "generator_plugin",
+  "swing_raw": null,
+  "error": "BridgeError: FL Studio rejected 'channel.swing_get': RuntimeError: Index out of range"
+ },
+ {
+  "index": 17,
+  "type": 2,
+  "type_name": "generator_plugin",
+  "swing_raw": null,
+  "error": "BridgeError: FL Studio rejected 'channel.swing_get': RuntimeError: Index out of range"
+ },
+ {
+  "index": 18,
+  "type": 2,
+  "type_name": "generator_plugin",
+  "swing_raw": null,
+  "error": "BridgeError: FL Studio rejected 'channel.swing_get': RuntimeError: Index out of range"
+ },
+ {
+  "index": 19,
+  "type": 0,
+  "type_name": "sampler",
+  "swing_raw": null,
+  "error": "BridgeError: FL Studio rejected 'channel.swing_get': RuntimeError: Index out of range"
+ }
+]

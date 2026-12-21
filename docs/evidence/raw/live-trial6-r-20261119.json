@@ -1,0 +1,556 @@
+{
+ "started": "2026-11-19T18:52:30",
+ "steps": [
+  {
+   "step": "connect attempt 1",
+   "as_expected": true,
+   "code": null
+  },
+  {
+   "step": "start with write mode off",
+   "as_expected": true,
+   "result": {
+    "kind": "write_mode",
+    "time": "2026-11-19T18:52:38.203940Z",
+    "operation": "fl.write.session.write_mode",
+    "command": "session.set_write_mode",
+    "args": {
+     "enabled": false
+    },
+    "guards": {
+     "session_fingerprint": "<masked>",
+     "expected_before": null
+    },
+    "outcome": "applied",
+    "verified": true,
+    "latch_id": null,
+    "evidence": "native_test",
+    "preread": {
+     "session_fingerprint": "<masked>",
+     "bridge_source_sha256": "<masked>",
+     "verified_writes_enabled": false,
+     "write_mode_origin": "disabled",
+     "fl_version": "Producer Edition v26.1.7 [build 5654]"
+    },
+    "bridge_result": {
+     "command": "session.set_write_mode",
+     "requested_enabled": false,
+     "before_enabled": false,
+     "after_enabled": false,
+     "changed": false,
+     "bridge_mode": "read_only",
+     "write_mode_origin": "disabled",
+     "runtime_write_mode_control": true,
+     "confirmation_required": false,
+     "confirmation_applied": false,
+     "session_fingerprint": "<masked>",
+     "session_precondition_applied": true,
+     "session_only": true,
+     "startup_default_enabled": false,
+     "project_saved": false
+    },
+    "postread": {
+     "read": "ping",
+     "args": {},
+     "checks": [
+      {
+       "path": "verified_writes_enabled",
+       "kind": "bool",
+       "expected": false,
+       "actual": false,
+       "ok": true
+      }
+     ]
+    },
+    "ok": true,
+    "summary": "applied; verified by an independent read"
+   }
+  },
+  {
+   "step": "enable write mode",
+   "as_expected": true,
+   "result": {
+    "kind": "write_mode",
+    "time": "2026-11-19T18:52:48.755772Z",
+    "operation": "fl.write.session.write_mode",
+    "command": "session.set_write_mode",
+    "args": {
+     "enabled": true
+    },
+    "guards": {
+     "session_fingerprint": "<masked>",
+     "expected_before": null
+    },
+    "outcome": "applied",
+    "verified": true,
+    "latch_id": null,
+    "evidence": "native_test",
+    "preread": {
+     "session_fingerprint": "<masked>",
+     "bridge_source_sha256": "<masked>",
+     "verified_writes_enabled": false,
+     "write_mode_origin": "disabled",
+     "fl_version": "Producer Edition v26.1.7 [build 5654]"
+    },
+    "bridge_result": {
+     "command": "session.set_write_mode",
+     "requested_enabled": true,
+     "before_enabled": false,
+     "after_enabled": true,
+     "changed": true,
+     "bridge_mode": "write_test",
+     "write_mode_origin": "runtime_request",
+     "runtime_write_mode_control": true,
+     "confirmation_required": true,
+     "confirmation_applied": true,
+     "session_fingerprint": "<masked>",
+     "session_precondition_applied": true,
+     "session_only": true,
+     "startup_default_enabled": false,
+     "project_saved": false
+    },
+    "postread": {
+     "read": "ping",
+     "args": {},
+     "checks": [
+      {
+       "path": "verified_writes_enabled",
+       "kind": "bool",
+       "expected": true,
+       "actual": true,
+       "ok": true
+      }
+     ]
+    },
+    "ok": true,
+    "summary": "applied; verified by an independent read"
+   }
+  },
+  {
+   "step": "creative.prepare_piano_roll",
+   "as_expected": true,
+   "result": {
+    "kind": "write",
+    "time": "2026-11-19T18:52:50.609269Z",
+    "operation": "fl.write.creative.prepare_piano_roll",
+    "command": "creative.prepare_piano_roll",
+    "args": {
+     "channel": 4,
+     "index_scope": "global",
+     "pattern": 11
+    },
+    "guards": {
+     "session_fingerprint": "<masked>",
+     "expected_before": null
+    },
+    "outcome": "applied",
+    "verified": true,
+    "latch_id": null,
+    "evidence_floor": "documented",
+    "evidence": "native_test",
+    "preread": {
+     "session_fingerprint": "<masked>",
+     "bridge_source_sha256": "<masked>",
+     "verified_writes_enabled": true,
+     "write_mode_origin": "runtime_request",
+     "fl_version": "Producer Edition v26.1.7 [build 5654]"
+    },
+    "bridge_result": {
+     "command": "creative.prepare_piano_roll",
+     "channel_index": 4,
+     "displayed_group_checked": true,
+     "displayed_group_position": 4,
+     "target_fingerprint": null,
+     "pattern_number": 11,
+     "before_channel_indices": [
+      18
+     ],
+     "after_channel_indices": [
+      4
+     ],
+     "before_pattern_number": 1,
+     "after_pattern_number": 11,
+     "piano_roll_visible_before": false,
+     "piano_roll_visible_after": true,
+     "selected_target_verified": true,
+     "piano_roll_visibility_verified": true,
+     "session_fingerprint": "<masked>",
+     "session_precondition_applied": true,
+     "project_saved": false
+    },
+    "bridge_verified": null,
+    "postread": {
+     "read": "creative.piano_roll_target",
+     "args": {},
+     "checks": [
+      {
+       "path": "channel_indices",
+       "kind": "singleton_list",
+       "expected": 4,
+       "actual": [
+        4
+       ],
+       "ok": true
+      },
+      {
+       "path": "pattern_number",
+       "kind": "exact",
+       "expected": 11,
+       "actual": 11,
+       "ok": true
+      },
+      {
+       "path": "piano_roll_visible",
+       "kind": "bool",
+       "expected": true,
+       "actual": true,
+       "ok": true
+      }
+     ]
+    },
+    "verified_complete": true,
+    "ok": true,
+    "summary": "applied; verified by an independent read"
+   }
+  },
+  {
+   "step": "r_piano_roll: independent piano_roll_target read matches",
+   "as_expected": true,
+   "result": {
+    "target": {
+     "channel_indices": [
+      4
+     ],
+     "pattern_number": 11,
+     "piano_roll_visible": true,
+     "session_fingerprint": "<masked>"
+    },
+    "ok": true
+   }
+  },
+  {
+   "step": "r: pattern.select back",
+   "result": {
+    "kind": "write",
+    "time": "2026-11-19T18:52:53.457046Z",
+    "operation": "fl.write.pattern.select",
+    "command": "pattern.select",
+    "args": {
+     "pattern": 1
+    },
+    "guards": {
+     "session_fingerprint": "<masked>",
+     "expected_before": {
+      "current_pattern_number": 11
+     }
+    },
+    "outcome": "applied",
+    "verified": true,
+    "latch_id": null,
+    "evidence": "native_test",
+    "preread": {
+     "session_fingerprint": "<masked>",
+     "bridge_source_sha256": "<masked>",
+     "verified_writes_enabled": true,
+     "write_mode_origin": "runtime_request",
+     "fl_version": "Producer Edition v26.1.7 [build 5654]"
+    },
+    "before_check": {
+     "read": "patterns.list",
+     "checks": [
+      {
+       "key": "current_pattern_number",
+       "path": "current_pattern",
+       "expected": 11,
+       "actual": 11,
+       "readable": true,
+       "ok": true
+      }
+     ]
+    },
+    "bridge_result": {
+     "command": "pattern.select",
+     "requested": 1,
+     "before": 11,
+     "after": 1,
+     "verified": true,
+     "undo_point_created": null,
+     "session_fingerprint": "<masked>",
+     "session_precondition_applied": true,
+     "expected_before_applied": true
+    },
+    "bridge_verified": true,
+    "postread": {
+     "read": "patterns.list",
+     "args": {},
+     "checks": [
+      {
+       "path": "current_pattern",
+       "kind": "exact",
+       "expected": 1,
+       "actual": 1,
+       "ok": true
+      }
+     ]
+    },
+    "verified_complete": true,
+    "ok": true,
+    "summary": "applied; verified by an independent read"
+   }
+  },
+  {
+   "step": "r: channel.select back",
+   "result": {
+    "kind": "write",
+    "time": "2026-11-19T18:52:56.459456Z",
+    "operation": "fl.write.channel.select",
+    "command": "channel.select",
+    "args": {
+     "channel": 18,
+     "index_scope": "global",
+     "exclusive": true
+    },
+    "guards": {
+     "session_fingerprint": "<masked>",
+     "expected_before": {
+      "selected_channel_indices": [
+       5
+      ]
+     }
+    },
+    "outcome": "unknown",
+    "verified": null,
+    "latch_id": "<masked>",
+    "evidence": "native_test",
+    "preread": {
+     "session_fingerprint": "<masked>",
+     "bridge_source_sha256": "<masked>",
+     "verified_writes_enabled": true,
+     "write_mode_origin": "runtime_request",
+     "fl_version": "Producer Edition v26.1.7 [build 5654]"
+    },
+    "code": "BRIDGE_REJECTED",
+    "message": "BridgeError: FL Studio rejected 'channel.select': ValueError: CHANNEL_NOT_IN_DISPLAYED_GROUP: channel 18 is not in the channel group the Channel Rack shows, and FL cannot select it there (channel.select); nothing was changed. Show the group \"All\" in FL first",
+    "proof": "the handler rejected the call and gave no typed proof that it changed nothing",
+    "bridge_error": {},
+    "ok": false,
+    "summary": "unknown (BRIDGE_REJECTED): the write may or may not have reached FL; writes are latched"
+   }
+  },
+  {
+   "step": "final: disable write mode",
+   "result": {
+    "kind": "write_mode",
+    "time": "2026-11-19T18:52:58.357725Z",
+    "operation": "fl.write.session.write_mode",
+    "command": "session.set_write_mode",
+    "args": {
+     "enabled": false
+    },
+    "guards": {
+     "session_fingerprint": "<masked>",
+     "expected_before": null
+    },
+    "outcome": "applied",
+    "verified": true,
+    "latch_id": null,
+    "evidence": "native_test",
+    "preread": {
+     "session_fingerprint": "<masked>",
+     "bridge_source_sha256": "<masked>",
+     "verified_writes_enabled": true,
+     "write_mode_origin": "runtime_request",
+     "fl_version": "Producer Edition v26.1.7 [build 5654]"
+    },
+    "bridge_result": {
+     "command": "session.set_write_mode",
+     "requested_enabled": false,
+     "before_enabled": true,
+     "after_enabled": false,
+     "changed": true,
+     "bridge_mode": "read_only",
+     "write_mode_origin": "disabled",
+     "runtime_write_mode_control": true,
+     "confirmation_required": false,
+     "confirmation_applied": false,
+     "session_fingerprint": "<masked>",
+     "session_precondition_applied": true,
+     "session_only": true,
+     "startup_default_enabled": false,
+     "project_saved": false
+    },
+    "postread": {
+     "read": "ping",
+     "args": {},
+     "checks": [
+      {
+       "path": "verified_writes_enabled",
+       "kind": "bool",
+       "expected": false,
+       "actual": false,
+       "ok": true
+      }
+     ]
+    },
+    "ok": true,
+    "summary": "applied; verified by an independent read"
+   }
+  }
+ ],
+ "sections": {
+  "r_piano_roll": {
+   "before": {
+    "channel_indices": [
+     18
+    ],
+    "pattern_number": 1,
+    "piano_roll_visible": false,
+    "session_fingerprint": "<masked>"
+   },
+   "channel": 4,
+   "pattern": 11,
+   "receipt": {
+    "kind": "write",
+    "time": "2026-11-19T18:52:50.609269Z",
+    "operation": "fl.write.creative.prepare_piano_roll",
+    "command": "creative.prepare_piano_roll",
+    "args": {
+     "channel": 4,
+     "index_scope": "global",
+     "pattern": 11
+    },
+    "guards": {
+     "session_fingerprint": "<masked>",
+     "expected_before": null
+    },
+    "outcome": "applied",
+    "verified": true,
+    "latch_id": null,
+    "evidence_floor": "documented",
+    "evidence": "native_test",
+    "preread": {
+     "session_fingerprint": "<masked>",
+     "bridge_source_sha256": "<masked>",
+     "verified_writes_enabled": true,
+     "write_mode_origin": "runtime_request",
+     "fl_version": "Producer Edition v26.1.7 [build 5654]"
+    },
+    "bridge_result": {
+     "command": "creative.prepare_piano_roll",
+     "channel_index": 4,
+     "displayed_group_checked": true,
+     "displayed_group_position": 4,
+     "target_fingerprint": null,
+     "pattern_number": 11,
+     "before_channel_indices": [
+      18
+     ],
+     "after_channel_indices": [
+      4
+     ],
+     "before_pattern_number": 1,
+     "after_pattern_number": 11,
+     "piano_roll_visible_before": false,
+     "piano_roll_visible_after": true,
+     "selected_target_verified": true,
+     "piano_roll_visibility_verified": true,
+     "session_fingerprint": "<masked>",
+     "session_precondition_applied": true,
+     "project_saved": false
+    },
+    "bridge_verified": null,
+    "postread": {
+     "read": "creative.piano_roll_target",
+     "args": {},
+     "checks": [
+      {
+       "path": "channel_indices",
+       "kind": "singleton_list",
+       "expected": 4,
+       "actual": [
+        4
+       ],
+       "ok": true
+      },
+      {
+       "path": "pattern_number",
+       "kind": "exact",
+       "expected": 11,
+       "actual": 11,
+       "ok": true
+      },
+      {
+       "path": "piano_roll_visible",
+       "kind": "bool",
+       "expected": true,
+       "actual": true,
+       "ok": true
+      }
+     ]
+    },
+    "verified_complete": true,
+    "ok": true,
+    "summary": "applied; verified by an independent read"
+   },
+   "after": {
+    "channel_indices": [
+     4
+    ],
+    "pattern_number": 11,
+    "piano_roll_visible": true,
+    "session_fingerprint": "<masked>"
+   }
+  },
+  "r_status": "ok"
+ },
+ "script_verified": {
+  "r_piano_roll": [
+   {
+    "check": "independent piano_roll_target read matches",
+    "script_verified": true,
+    "target": {
+     "channel_indices": [
+      4
+     ],
+     "pattern_number": 11,
+     "piano_roll_visible": true,
+     "session_fingerprint": "<masked>"
+    }
+   }
+  ]
+ },
+ "sections_run": "r",
+ "binding": {
+  "launch": {
+   "one_fl_process": true,
+   "command_line_names_file": true,
+   "window_title_names_file": true
+  },
+  "signature_match": true
+ },
+ "before": {
+  "unsaved_changes": 0,
+  "undo_history_count": 1,
+  "tempo_bpm": 136.0,
+  "playing": 0,
+  "recording": 0,
+  "channel_count": 20,
+  "pattern_count": 11
+ },
+ "bridge_source_sha256": "<masked>",
+ "after": {
+  "unsaved_changes": 1,
+  "undo_history_count": 1,
+  "tempo_bpm": 136.0,
+  "playing": 0,
+  "recording": 0,
+  "channel_count": 20,
+  "pattern_count": 11
+ },
+ "table": {
+  "m.add_markers_post_read": "not reached",
+  "m.markers_read": "not reached",
+  "p.clone": "not reached",
+  "r.piano_roll": "outcome=applied verified=True target={'channel_indices': [4], 'pattern_number': 11, 'piano_roll_visible': True, 'session_fingerprint': '<masked32>'} checks_ok=True"
+ }
+}

@@ -1,0 +1,412 @@
+{
+  "schema_version": "1.0",
+  "kind": "documentation_blueprints",
+  "created": "2026-10-19",
+  "note": "Own conceptual arrangements, not artist transcriptions. Not arrangement_build input or an executable broker recipe. Bind assets, channels, notes, routing and verified capabilities separately.",
+  "blueprints": [
+    {
+      "id": "B01",
+      "title": "Melodic extended trance",
+      "bpm": 136,
+      "beats_per_bar": 4,
+      "bars": 176,
+      "duration_seconds_without_tail": 310.588235,
+      "technique_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T06",
+        "T10"
+      ],
+      "status": "concept_specification",
+      "native_fl_tested": false,
+      "sections": [
+        {
+          "start_bar": 1,
+          "end_bar_inclusive": 16,
+          "bars": 16,
+          "role": "DJ intro"
+        },
+        {
+          "start_bar": 17,
+          "end_bar_inclusive": 48,
+          "bars": 32,
+          "role": "Groove"
+        },
+        {
+          "start_bar": 49,
+          "end_bar_inclusive": 64,
+          "bars": 16,
+          "role": "Theme A"
+        },
+        {
+          "start_bar": 65,
+          "end_bar_inclusive": 96,
+          "bars": 32,
+          "role": "Breakdown"
+        },
+        {
+          "start_bar": 97,
+          "end_bar_inclusive": 112,
+          "bars": 16,
+          "role": "Tension"
+        },
+        {
+          "start_bar": 113,
+          "end_bar_inclusive": 144,
+          "bars": 32,
+          "role": "Climax"
+        },
+        {
+          "start_bar": 145,
+          "end_bar_inclusive": 176,
+          "bars": 32,
+          "role": "DJ outro"
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "title": "Groove techno / tech-trance",
+      "bpm": 134,
+      "beats_per_bar": 4,
+      "bars": 192,
+      "duration_seconds_without_tail": 343.880597,
+      "technique_ids": [
+        "T03",
+        "T05",
+        "T08",
+        "T09",
+        "T11"
+      ],
+      "status": "concept_specification",
+      "native_fl_tested": false,
+      "sections": [
+        {
+          "start_bar": 1,
+          "end_bar_inclusive": 16,
+          "bars": 16,
+          "role": "Intro"
+        },
+        {
+          "start_bar": 17,
+          "end_bar_inclusive": 32,
+          "bars": 16,
+          "role": "Bass"
+        },
+        {
+          "start_bar": 33,
+          "end_bar_inclusive": 64,
+          "bars": 32,
+          "role": "Groove A"
+        },
+        {
+          "start_bar": 65,
+          "end_bar_inclusive": 96,
+          "bars": 32,
+          "role": "Evolution"
+        },
+        {
+          "start_bar": 97,
+          "end_bar_inclusive": 112,
+          "bars": 16,
+          "role": "Reduction"
+        },
+        {
+          "start_bar": 113,
+          "end_bar_inclusive": 144,
+          "bars": 32,
+          "role": "Groove B"
+        },
+        {
+          "start_bar": 145,
+          "end_bar_inclusive": 176,
+          "bars": 32,
+          "role": "Mutation"
+        },
+        {
+          "start_bar": 177,
+          "end_bar_inclusive": 192,
+          "bars": 16,
+          "role": "Outro"
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "title": "French house / sample laboratory",
+      "bpm": 128,
+      "beats_per_bar": 4,
+      "bars": 176,
+      "duration_seconds_without_tail": 330.0,
+      "technique_ids": [
+        "T07",
+        "T08",
+        "T09",
+        "T12"
+      ],
+      "status": "concept_specification",
+      "native_fl_tested": false,
+      "sections": [
+        {
+          "start_bar": 1,
+          "end_bar_inclusive": 16,
+          "bars": 16,
+          "role": "Intro"
+        },
+        {
+          "start_bar": 17,
+          "end_bar_inclusive": 32,
+          "bars": 16,
+          "role": "Bass groove"
+        },
+        {
+          "start_bar": 33,
+          "end_bar_inclusive": 64,
+          "bars": 32,
+          "role": "Sample motif"
+        },
+        {
+          "start_bar": 65,
+          "end_bar_inclusive": 80,
+          "bars": 16,
+          "role": "Break"
+        },
+        {
+          "start_bar": 81,
+          "end_bar_inclusive": 112,
+          "bars": 32,
+          "role": "Return"
+        },
+        {
+          "start_bar": 113,
+          "end_bar_inclusive": 128,
+          "bars": 16,
+          "role": "Variation"
+        },
+        {
+          "start_bar": 129,
+          "end_bar_inclusive": 144,
+          "bars": 16,
+          "role": "Final groove"
+        },
+        {
+          "start_bar": 145,
+          "end_bar_inclusive": 176,
+          "bars": 32,
+          "role": "Outro"
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "title": "Jungle / breakbeat remix",
+      "bpm": 174,
+      "beats_per_bar": 4,
+      "bars": 224,
+      "duration_seconds_without_tail": 308.965517,
+      "technique_ids": [
+        "T04",
+        "T09",
+        "T12"
+      ],
+      "status": "concept_specification",
+      "native_fl_tested": false,
+      "sections": [
+        {
+          "start_bar": 1,
+          "end_bar_inclusive": 32,
+          "bars": 32,
+          "role": "Intro"
+        },
+        {
+          "start_bar": 33,
+          "end_bar_inclusive": 48,
+          "bars": 16,
+          "role": "Teaser"
+        },
+        {
+          "start_bar": 49,
+          "end_bar_inclusive": 96,
+          "bars": 48,
+          "role": "Section A"
+        },
+        {
+          "start_bar": 97,
+          "end_bar_inclusive": 112,
+          "bars": 16,
+          "role": "Variation"
+        },
+        {
+          "start_bar": 113,
+          "end_bar_inclusive": 128,
+          "bars": 16,
+          "role": "Contrast"
+        },
+        {
+          "start_bar": 129,
+          "end_bar_inclusive": 176,
+          "bars": 48,
+          "role": "Section B"
+        },
+        {
+          "start_bar": 177,
+          "end_bar_inclusive": 192,
+          "bars": 16,
+          "role": "Variation"
+        },
+        {
+          "start_bar": 193,
+          "end_bar_inclusive": 224,
+          "bars": 32,
+          "role": "Outro"
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "title": "Dark club / future-rave study",
+      "bpm": 128,
+      "beats_per_bar": 4,
+      "bars": 160,
+      "duration_seconds_without_tail": 300.0,
+      "technique_ids": [
+        "T01",
+        "T03",
+        "T06",
+        "T10"
+      ],
+      "status": "concept_specification",
+      "native_fl_tested": false,
+      "sections": [
+        {
+          "start_bar": 1,
+          "end_bar_inclusive": 16,
+          "bars": 16,
+          "role": "Intro"
+        },
+        {
+          "start_bar": 17,
+          "end_bar_inclusive": 32,
+          "bars": 16,
+          "role": "Motif groove"
+        },
+        {
+          "start_bar": 33,
+          "end_bar_inclusive": 48,
+          "bars": 16,
+          "role": "Breakdown"
+        },
+        {
+          "start_bar": 49,
+          "end_bar_inclusive": 64,
+          "bars": 16,
+          "role": "Tension"
+        },
+        {
+          "start_bar": 65,
+          "end_bar_inclusive": 80,
+          "bars": 16,
+          "role": "Drop A"
+        },
+        {
+          "start_bar": 81,
+          "end_bar_inclusive": 96,
+          "bars": 16,
+          "role": "Variation"
+        },
+        {
+          "start_bar": 97,
+          "end_bar_inclusive": 112,
+          "bars": 16,
+          "role": "Contrast"
+        },
+        {
+          "start_bar": 113,
+          "end_bar_inclusive": 128,
+          "bars": 16,
+          "role": "Drop B"
+        },
+        {
+          "start_bar": 129,
+          "end_bar_inclusive": 160,
+          "bars": 32,
+          "role": "Outro"
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "title": "Long vocal trance study",
+      "bpm": 138,
+      "beats_per_bar": 4,
+      "bars": 240,
+      "duration_seconds_without_tail": 417.391304,
+      "technique_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T10",
+        "T14"
+      ],
+      "status": "concept_specification",
+      "native_fl_tested": false,
+      "sections": [
+        {
+          "start_bar": 1,
+          "end_bar_inclusive": 32,
+          "bars": 32,
+          "role": "Intro"
+        },
+        {
+          "start_bar": 33,
+          "end_bar_inclusive": 64,
+          "bars": 32,
+          "role": "Groove"
+        },
+        {
+          "start_bar": 65,
+          "end_bar_inclusive": 80,
+          "bars": 16,
+          "role": "Motif teaser"
+        },
+        {
+          "start_bar": 81,
+          "end_bar_inclusive": 112,
+          "bars": 32,
+          "role": "Vocal breakdown"
+        },
+        {
+          "start_bar": 113,
+          "end_bar_inclusive": 128,
+          "bars": 16,
+          "role": "Pulse return"
+        },
+        {
+          "start_bar": 129,
+          "end_bar_inclusive": 160,
+          "bars": 32,
+          "role": "Climax A"
+        },
+        {
+          "start_bar": 161,
+          "end_bar_inclusive": 176,
+          "bars": 16,
+          "role": "Contrast"
+        },
+        {
+          "start_bar": 177,
+          "end_bar_inclusive": 208,
+          "bars": 32,
+          "role": "Climax B"
+        },
+        {
+          "start_bar": 209,
+          "end_bar_inclusive": 240,
+          "bars": 32,
+          "role": "Outro"
+        }
+      ]
+    }
+  ]
+}
