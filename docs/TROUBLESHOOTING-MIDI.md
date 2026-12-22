@@ -1,93 +1,88 @@
-# Brak łączności MIDI i loopMIDI — procedura diagnostyczna
+# No MIDI connection and loopMIDI: diagnostic procedure
 
-> Przeniesione z bazy wiedzy (rozdział 26, incydent 25.10.2026). W nowym serwerze stan połączenia czyta
-> `fl_state` z zakresem `connection`; nazwy narzędzi starego brokera (np. `fl_diagnose_connection`) odpowiadają
-> temu zakresowi. Port MIDI nazywa się nadal `PostFader`; skrypt mostka to `fl_studio/bridge/fl_script/`.
+> Moved from the knowledge base (chapter 26, incident of 2026-10-25). In the new server the connection state is read by
+> `fl_state` with scope `connection`; tool names of the old broker (for example `fl_diagnose_connection`) correspond to
+> that scope. The MIDI port is still called `PostFader`; the bridge script is in `fl_studio/bridge/fl_script/`.
 
-Zakres: Windows, Universal Bridge i loopMIDI. To procedura diagnostyczna,
-nie nowy transport ani dowód, że każdy timeout ma tę samą przyczynę.
+Scope: Windows, Universal Bridge and loopMIDI. This is a diagnostic procedure, not a new transport and not proof that
+every timeout has the same cause.
 
-## Co potwierdzono
+## Diagnosis returned by the server
 
-25.10 FL działało i odpowiadało na Windows, Script output kończył się `ready: MIDI`,
-a wejście i wyjście PostFader były aktywne na porcie42. Serwer nie otrzymywał hello.
-Natywna konsola potwierdziła właściwy source80d8ed92, assignment `(True, ready)`
-i działające OnIdle. Dopiero panel loopMIDI pokazał `PostFader [muted]`.
-Po odciszeniu portu odczyty MCP natychmiast wróciły. Samo podniesienie okna FL,
-Reload script, refresh urządzeń i restart bezczynnego brokera wcześniej nie pomogły.
+A failed `fl_state` with scope `connection` also returns a `diagnosis` field (see `fl_studio/diagnose.py`): `checks`
+(each with `check`, `ok` and `detail`; `ok` is null when a check could not run), `cause` and `next_step`. The checks
+are: MIDI enabled, port configured, backend loads, port visible as input and output (only when a port is configured),
+FL Studio running, bridge script installed and matching. The first failed check names the cause; if all pass, the cause
+is derived from the error code. It only reads: it opens no MIDI port, sends nothing to FL and writes no file. It does
+not detect a muted loopMIDI port (see below).
 
-Odciszenie zaobserwowano po aktywności użytkownika: automat dostał komunikat o
-interakcji użytkownika i ponownie odczytał stan. Nie przypisywać tej akcji Codexowi.
-Nie wyłączono wykrywania sprzężenia ani nie zmieniono progu5000komend/5s.
-Powód pierwotnego mute jest NIEUSTALONY: możliwa akcja ręczna albo wykrycie ruchu
-przez loopMIDI. Sam licznik51387140bajtów nie dowodzi pętli ani czasu jej wystąpienia.
+## What was confirmed
 
-## Kolejność kontroli dla modeli
+On 2026-10-25 FL was running and responding on Windows, Script output ended with `ready: MIDI`, and the PostFader input
+and output were active on port 42. The server received no hello. The native console confirmed the correct source
+80d8ed92, the assignment `(True, ready)` and a working OnIdle. Only the loopMIDI panel showed `PostFader [muted]`.
+After unmuting the port, MCP reads returned immediately. Raising the FL window, Reload script, refreshing devices and
+restarting the idle broker had not helped before.
 
-1. Nie ponawiaj niepewnej mutacji. Sprawdź status zadania i dopiero potem
-   `fl_state` (zakres `connection`). Oddziel brak hello od błędu tożsamości odpowiedzi.
-2. Sprawdź, czy proces FL faktycznie działa w odpowiedniej sesji Windows.
-   Ograniczona lista procesów może być niepełna. Nie wyciągaj wniosku „FL zamknięte”
-   wyłącznie z braku wpisu w jednym narzędziu; 25.10 drugi odczyt wykazał PID43740.
-3. `ready: MIDI` potwierdza inicjalizację skryptu, nie dostarczenie pakietu do hosta.
-   Obsłuż osobno aktywne wejście i powiązane wyjście oraz ich zgodny port.
-4. Jeżeli nazwa urządzenia istnieje, lecz host nie otrzymuje hello, sprawdź również
-   mute w aplikacji wirtualnego kabla. Standardowe wyliczenie portów MIDI nie
-   wystarcza do odczytania tego stanu. Ten krok wymaga obecnie panelu loopMIDI;
-   nie twierdzić, że MCP automatycznie rozpoznał mute.
-5. Odczytaj stan, liczniki i ustawienia feedback przed ewentualnym odciszeniem.
-   Nie zmieniaj progów ani nie wyłączaj ochrony, żeby ukryć problem. Nie twórz
-   portu o podobnej nazwie i nie kasuj działającego portu w ramach „naprawy”.
-6. Po przywróceniu transmisji: jawny handshake, zgodny source/sesja, diagnostyka
-   `response_identity_enforced=true`, brak przyrostu konfliktów, dwa zgodne odczyty.
-   Read-only sonda nazw nie uruchamia fill/reroll ani nie potwierdza ich semantyki.
-7. Sprawdź, czy port pozostaje odciszony i ruch jest ograniczony. Kolejne mute lub
-   gwałtowny wzrost ruchu oznacza przerwanie testu i analizę źródeł/tras, nie pętlę
-   automatycznych prób odciszania. Nie uruchamiaj okresowego odpytywania modeli.
-8. Udokumentuj granice porównania: przy niedostępnym stanie przed odzyskaniem
-   nie deklaruj niezmienności całej sesji. Dopiero osiągalny baseline pozwala
-   porównywać dirty/undo/liczniki i transport podczas następnych odczytów.
+The unmuting was observed after user activity: the automation got a notice of user interaction and read the state
+again. Do not attribute that action to Codex. Feedback detection was not disabled and the threshold of 5000 commands
+per 5 s was not changed. The reason for the original mute is NOT ESTABLISHED: possibly a manual action or traffic
+detection by loopMIDI. The counter of 51387140 bytes alone does not prove a loop or when it happened.
 
-## Związek z weryfikacją odpowiedzi
+## Order of checks for models
 
-Instalator stempluje skrypt źródłowym SHA256. Host po spójnym ping v1 przypisuje
-odpowiedzi do sesji/source i adresuje dalsze żądania. Własne stare epoki dostają
-jawną odmowę; cudze adresy pozostają ignorowane. Nie jest to uwierzytelnienie
-kryptograficzne ani ochrona przed wykonaniem nieguardowanego polecenia przez
-stary skrypt. Nie wolno traktować odmowy jednego RPC jako dowodu, że cały
-wieloetapowy workflow nic nie wykonał.
+1. Do not repeat an uncertain mutation. Check the task status and only then `fl_state` (scope `connection`). Separate
+   a missing hello from a response identity error.
+2. Check that the FL process really runs in the right Windows session. A restricted process list may be incomplete. Do
+   not conclude "FL is closed" only from a missing entry in one tool; on 2026-10-25 a second read showed PID 43740.
+3. `ready: MIDI` confirms that the script initialized, not that a packet reached the host. Handle the active input and
+   the associated output and their matching port separately.
+4. If the device name exists but the host receives no hello, also check mute in the virtual cable application.
+   Standard enumeration of MIDI ports is not enough to read that state. This step currently needs the loopMIDI panel;
+   do not claim that MCP recognized the mute automatically.
+5. Read the state, the counters and the feedback settings before unmuting. Do not change thresholds or disable the
+   protection to hide the problem. Do not create a port with a similar name and do not delete a working port as a
+   "repair".
+6. After transmission is restored: an explicit handshake, matching source/session, diagnostics
+   `response_identity_enforced=true`, no growth of conflicts, two matching reads. A read-only name probe does not run
+   fill/reroll and does not confirm their semantics.
+7. Check that the port stays unmuted and traffic is limited. Another mute or a sharp rise in traffic means stopping the
+   test and analyzing sources and routes, not looping automatic unmute attempts. Do not start periodic polling by
+   models.
+8. Document the limits of the comparison: if the state before recovery was unavailable, do not declare that the whole
+   session is unchanged. Only a reachable baseline allows comparing dirty/undo/counters and transport in later reads.
 
-Ręczna kopia bez stempla pozostaje legacy z nieznanym pochodzeniem. Nowoczesny
-klient po wcześniejszym związaniu nie przyjmuje downgrade. Dodatkowy zakaz zapisów
-legacy na poziomie brokera jest pomysłem P3, obecnie NIE wdrożonym. Domyślna
-instalacja25.10 jest ostemplowana, a native odbiór odbył się z writes disabled.
+## Relation to response verification
 
-Dowody: odbiór natywny etapu 1s i ustalenia F40-F42 w lokalnym archiwum (`archive/audit/`).
-Informacja producenta o wirtualnych portach i działaniu w tray:
-https://www.tobias-erichsen.de/software/loopmidi.html . Ta strona nie dowodzi
-przyczyny lokalnego mute; progi i stan pochodzą z faktycznie odczytanego panelu.
+The installer stamps the script with its source SHA-256. After a consistent ping v1, the host binds replies to the
+session/source and addresses further requests. Its own old epochs get an explicit refusal; other parties' addresses are
+still ignored. This is not cryptographic authentication, nor protection against an old script executing an unguarded
+command. A refusal of one RPC must not be taken as proof that a whole multi-step workflow did nothing.
 
-## 25.10 — NeuralNote współdzieli port sterowania (F42)
+A manual copy without a stamp remains legacy, of unknown origin. A modern client that has bound earlier does not accept
+a downgrade. An extra ban on legacy writes at the broker level is idea P3, currently NOT implemented. The default
+installation of 2026-10-25 is stamped, and the native acceptance took place with writes disabled.
 
-Właściciel wskazał program „NeutralNote”; instalacja to NeuralNote 2.1.0.
-Odczyt zapisanej konfiguracji NeuralNote.settings potwierdza PostFader jednocześnie
-jako defaultMidiOutput i włączone MIDIINPUT. Plik zmodyfikowany 08:03:34 UTC,
-przed odzyskaniem połączenia MCP o 08:42 UTC. To dowód współdzielenia magistrali,
-nie dowód historycznej pętli ani automatycznego mute. Właściciel podał możliwe użycie
-wysyłania MIDI do FL, nie pewność przyczyny. Nie uruchamiano NeuralNote, nie
-odtwarzano MIDI ani nie zmieniano konfiguracji. Nie utożsamiać shouldMuteInput
-z wyciszeniem portu loopMIDI. Zabezpieczenie feedback pozostaje włączone.
+Evidence: checked natively (audit findings F40-F42). The vendor's
+information about virtual ports and tray operation: https://www.tobias-erichsen.de/software/loopmidi.html . That page
+does not prove the cause of the local mute; the thresholds and state come from the panel as actually read.
 
-Zalecana separacja: PostFader tylko dla MCP; materiał muzyczny przez eksport/import
-.mid albo osobny, świadomie skonfigurowany port jednokierunkowy. Usunięcie PostFader
-z wejścia/wyjścia NeuralNote NIE jest jeszcze wdrożone. Przy wdrożeniu sprawdzić
-stan aplikacji i zachować kopię ustawień; nie nadpisywać jej stanu w pamięci.
-Dowód: external temp flmcp-neuralnote-routing-20261025-y5eayixx/routing-evidence.json;
-SHA256 konfiguracji c7b2f15ccced24a1860a4b6f6689b5093dd111eb47ce3446517470c193368d63.
-Zapisano wyłącznie pola routingu; filterState/audio nie kopiowano do raportów.
-F42 pozostaje otwarte. Następny krok: rozdzielenie tras muzycznych i sterowania,
-a następnie ograniczony odbiór łączności; testy F13/F29 nadal na wydzielonej kopii.
+## 2026-10-25: NeuralNote shares the control port (F42)
 
-Oficjalny projekt NeuralNote opisuje eksport MIDI do pliku i drag-and-drop:
-https://github.com/DamRsn/NeuralNote . Dokumentacja obecnej gałęzi nie zastępuje
-odczytu ustawień zainstalowanej wersji; zachowania MIDI-through 2.1.0 nie zweryfikowano.
+The owner named the program "NeutralNote"; the installation is NeuralNote 2.1.0. Reading the saved configuration
+NeuralNote.settings confirms PostFader both as defaultMidiOutput and as an enabled MIDIINPUT. The file was modified at
+08:03:34 UTC, before the MCP connection was recovered at 08:42 UTC. This proves a shared bus, not a historical loop or
+an automatic mute. The owner mentioned possible use of sending MIDI to FL, not certainty about the cause. NeuralNote
+was not started, no MIDI was played and no configuration was changed. Do not equate shouldMuteInput with muting the
+loopMIDI port. The feedback protection stays enabled.
+
+Recommended separation: PostFader only for MCP; musical material through .mid export/import or a separate, deliberately
+configured one-way port. Removing PostFader from NeuralNote's input/output is NOT implemented yet. When doing it,
+check the application's state and keep a copy of its settings; do not overwrite its state in memory.
+Evidence: the routing configuration was inspected on 25.10.2026. Only routing fields were recorded; filterState/audio
+were not copied into reports. F42 remains open. Next step: separate the musical and control routes, then a limited
+connectivity acceptance; tests F13/F29 still on a separate copy.
+
+The official NeuralNote project describes exporting MIDI to a file and drag-and-drop:
+https://github.com/DamRsn/NeuralNote . The documentation of the current branch does not replace reading the settings of
+the installed version; the MIDI-through behavior of 2.1.0 was not verified.

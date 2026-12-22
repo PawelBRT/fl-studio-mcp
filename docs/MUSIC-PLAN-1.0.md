@@ -1,7 +1,7 @@
 # MusicPlan 1.0 and the build→render→measure pipeline
 
 Design by Claude Code, 13.11.2026. Implements M2 of
-the 13.11.2026 architecture plan (local archive). Standard library only in the three
+the 13.11.2026 architecture plan. Standard library only in the three
 modules below (the renderer and loudness analysis are injected).
 
 ## Why
@@ -112,9 +112,9 @@ capitalised. `only_roles` keeps only those roles (for solo renders). The omitted
 no pattern and no clips, and `replace_playlist` removes the template's clips,
 so they are silent.
 
-Golden check: the conversion of `projects/m1-eight-bars/music-plan.json`† must
+Golden check: the conversion of a reference eight-bar music plan must
 produce the same `new_patterns` notes and the same clips as
-`projects/m1-eight-bars/r3/plan.json`† (order-insensitive on clips).
+its hand-written build plan (order-insensitive on clips).
 
 ## Measurement
 
@@ -123,7 +123,7 @@ importable, else stdlib `wave` for PCM 16/24 (float WAV then needs soundfile;
 raise a clear error). Output: sample_rate, channels, duration_s,
 expected_music_s, sha256, clipped_samples (|x| >= 0.999), peak_db, rms_db,
 and per bar: rms_db, peak_db, sub_20_60, bass_60_250, mid_250_4k, high_4k_up
-(same maths as `projects/m1-eight-bars/measure.py`†). Plus
+(the same maths for all of them). Plus
 `silent_bars`: bars inside the music length with rms below −60 dB.
 
 ## Pipeline
@@ -182,8 +182,8 @@ Safety rules that must hold in code and tests:
 ## MusicPlan 1.1: per-part `level`
 
 `schema_version` may be `"1.1"` (1.0 plans stay valid and unchanged). A 1.1 part may carry
-`"level": <number>` in 0.1..4.0, a multiplier of the template channel's current volume (see
-`docs/FLP-CHANNEL-LEVELS.md`†: event 219, raw 0..12800, template default 10000). A level whose
+`"level": <number>` in 0.1..4.0, a multiplier of the template channel's current volume (FLP
+event 219, raw 0..12800, template default 10000). A level whose
 result would exceed 12800 is the error `LEVEL_EXCEEDS_MAX` (not clamped); `level` in a 1.0 plan is
 `LEVEL_NEEDS_1_1`. `validate(plan, template, root)` needs the workspace `root` for the maximum check.
 `to_arrangement_plan` emits `channel_levels` (arrangement_build 1.3); `only_roles` stems keep the
@@ -218,7 +218,7 @@ Tests: `tests/test_music_plan_12.py`.
 
 A part of a role whose descriptor says `"kind": "drum"` (kick, clap, hat of the v4 template: sampler
 channels) may carry `"sample": "<path>"`, which replaces the sample the role's channel loads
-(`docs/FLP-SAMPLE-SWAP.md`; only the path event 196 changes, the channel keeps its name). Same versions as
+(only the path event 196 changes, the channel keeps its name). Same versions as
 `level` (1.1, 1.2), one value per role (`SAMPLE_CONFLICT` when parts of a role differ).
 
 - Path: workspace-relative, absolute, or `%FLStudioFactoryData%\Data\...`; it must resolve inside the
@@ -253,7 +253,7 @@ Tests: `tests/test_sample_swap.py`.
 
 `schema_version` may be `"1.3"`: everything of 1.2, plus an optional top-level `"instruments"`, so a plan is not
 limited to the generators that exist in the template. Older versions are validated and converted exactly as before
-(`instruments` there is `INSTRUMENTS_NEED_1_3`). Research and evidence: `docs/FLP-DONOR-CHANNELS.md`†.
+(`instruments` there is `INSTRUMENTS_NEED_1_3`).
 
 ```json
 "instruments": [
@@ -284,7 +284,7 @@ limited to the generators that exist in the template. Older versions are validat
 - `plan.effective_template(plan, template, root)` is the descriptor plus those roles; `validate` without `root` checks
   structure only.
 
-Tests: `tests/test_donor_channels.py`†. Unverified until a render / opening in FL: see the last section of the donor doc.
+Unverified until a render / opening in FL.
 
 ## MusicPlan 1.4: `"sound"` (sound-bank id)
 
@@ -337,7 +337,7 @@ the start value (bass stem, events in the 4-bar bass pattern placed at bars 1 an
 reset to -24.1 at bar 5, against a flat reference -21.9 ... -23.1). Song-level automation therefore gets its own pattern:
 
 - ONE new pattern per plan, the **automation lane**, with no notes and only the events of all entries without `part`, at
-  ABSOLUTE song ticks ((bar - 1) x ticks per bar). Its custom length (event 164, `docs/FLP-AUTOMATION-EVENTS.md`) is the
+  ABSOLUTE song ticks ((bar - 1) x ticks per bar). Its custom length (event 164) is the
   plan's `bars`, and ONE clip of it, at bar 1 with length = `bars`, sits on its own new playlist track after the role tracks,
   named "Automation" (builder field `automation_lane: {bars, track?, name?}` of the arrangement plan, filled by the conversion).
 - The pattern number is the next free one (10 for the rhythm-techno template). `AUTOMATION_LANE_TOO_LONG`: the lane would
@@ -348,7 +348,7 @@ reset to -24.1 at bar 5, against a flat reference -21.9 ... -23.1). Song-level a
   lane); each `automation[]` entry has `lane: true` and the lane's pattern number; `flp.<name>.automation_lane` is the same
   object (or null) per FLP.
 - **Assumption, not FL-written**: the lane pattern is a `65 <n>` header with `223` and without any note event (224), plus the
-  pattern property block of the pair `docs/evidence/samples/patlen-*.flp` (length, name). No FL-written file shows a note-less
+  pattern property block seen in a pair of FL-written files that differ in pattern length (length, name). No FL-written file shows a note-less
   pattern with automation; whether FL loads it as intended is part of the render check. Lengths above 4 bars are
   extrapolated from the proven unit (ticks).
 
@@ -366,10 +366,8 @@ the automation of its role's insert. `run.json` has `automation` (roles, insert,
 initial raw value, pattern, `lane`, `event_count`, every event `[tick, raw]`; raw = round(value * 16000)), stems under
 `flp.<name>.automation`.
 
-Render check (bass insert 6: 0.8 at bar 1, 0.2 at bar 5, 0.8 at bar 8) for `projects/m1-eight-bars/music-plan.json`†: set
+Render check (bass insert 6: 0.8 at bar 1, 0.2 at bar 5, 0.8 at bar 8) for an eight-bar plan: set
 `"schema_version": "1.5"` and add the entry above (no `part`). The bass stem's per-bar RMS must fall through bar 5 and rise
 again to bar 8, with no reset at bar 5.
 
 Tests: `tests/test_automation.py`, `tests/test_pattern_length.py`.
-
-† Not included in the public release / poza wydaniem publicznym.

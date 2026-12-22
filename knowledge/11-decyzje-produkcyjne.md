@@ -1,103 +1,103 @@
-# Decyzje produkcyjne: od briefu do sprawdzonego odsłuchu
+# Production decisions: from brief to verified listening
 
-Status: ogólny przewodnik i specyfikacja jakości, nie raport gotowych funkcji MCP.
-Procedury poniżej są propozycją inżynierską/muzyczną. Model ma wykonać obsługiwane
-etapy i wskazać brakujący dowód, zamiast ogłaszać profesjonalny wynik na podstawie
-samego statusu completed.
+Status: a general guide and quality specification, not a report of finished MCP features.
+The procedures below are an engineering/musical proposal. The model should carry out the supported
+stages and point out missing evidence, instead of announcing a professional result on the basis
+of a completed status alone.
 
-## 1. Oddziel trzy rodzaje wiedzy
+## 1. Separate three kinds of knowledge
 
-- Teoria i warsztat: interwały, akordy, prowadzenie głosów, rytm, instrumentacja,
-  synteza, aranżacja, miks. Wspólne dla wszystkich projektów.
-- Przykład/referencja: konkretny plik, wersja, pełny hash, narzędzie i parametry
-  pomiaru, mapa fraz i niepewności. To opis nagrania, nie uniwersalny przepis.
-- Brief/profil: cel utworu oraz świadome preferencje użytkownika. Potwierdź zakres;
-  wcześniejszy eksperyment stylistyczny nie jest ulubionym gatunkiem.
+- Theory and craft: intervals, chords, voice leading, rhythm, instrumentation,
+  synthesis, arrangement, mixing. Common to all projects.
+- Example/reference: a specific file, version, full hash, measurement tool and
+  parameters, phrase map and uncertainties. This describes a recording, it is not a universal recipe.
+- Brief/profile: the goal of the track and the user's conscious preferences. Confirm the scope;
+  an earlier stylistic experiment is not a favourite genre.
 
-Aranżację można wzorować na funkcjach sekcji referencji: napięciu, liczbie warstw,
-relacji wokal–instrumenty, długości fraz. Proporcje trzeba dopasować do nowej melodii
-i tekstu. Nie przenoś automatycznie wszystkich taktów z jednego utworu.
+The arrangement can be modelled on the functions of the reference's sections: tension, number of layers,
+vocal–instrument relationship, phrase lengths. Proportions must be fitted to the new melody
+and lyrics. Do not automatically carry over all the bars of one track.
 
-## 2. Zbuduj harmonię, która wspiera melodię
+## 2. Build harmony that supports the melody
 
-Notacja implementacji: nazwy międzynarodowe B/Bb (polskie H/B), MIDI C4=60.
-Interwał licz jako różnicę numerów MIDI; wyświetlana oktawa FL może mieć inną etykietę.
+Implementation notation: international names B/Bb (Polish H/B), MIDI C4=60.
+Count an interval as the difference of MIDI numbers; the octave FL displays may have a different label.
 
-| Akord | Półtony od prymy | Przykład C |
+| Chord | Semitones from the root | Example on C |
 |---|---|---|
-| dur | 0, 4, 7 | C E G |
-| moll | 0, 3, 7 | C Eb G |
-| zmniejszony | 0, 3, 6 | C Eb Gb |
+| major | 0, 4, 7 | C E G |
+| minor | 0, 3, 7 | C Eb G |
+| diminished | 0, 3, 6 | C Eb Gb |
 | sus2 / sus4 | 0, 2, 7 / 0, 5, 7 | C D G / C F G |
 | maj7 / m7 / 7 | 0,4,7,11 / 0,3,7,10 / 0,4,7,10 | C E G B / C Eb G Bb / C E G Bb |
 
-1. Ustal melodię lub motyw i jej długie/akcentowane nuty. Rozpoznanie tonacji
-   daje kandydatów, a nie obowiązek użycia wszystkich akordów z jednej skali.
-2. Zaproponuj 2–3 progresje z funkcją napięcia/rozwiązania i rytmem harmonicznym.
-   Gdy wokal już istnieje, zacznij od jego istotnych nut w czasie każdego akordu.
-3. Dźwięki przejściowe, opóźnienia i chromatyka są dopuszczalne. Zgodność nie
-   oznacza wymuszania każdej nuty melodii jako składnika aktualnego trójdźwięku.
-4. Rozpisz konkretne głosy i rejestry. Am A3–C4–E4 → F A3–C4–F4 zachowuje A/C
-   i przesuwa jeden głos o półton. To przykład oszczędnego ruchu, nie jedyny wariant.
-5. Przewroty zmieniają najniższy dźwięk akordu; układ otwarty/zamknięty zmienia
-   rozstaw głosów. Rozstaw wybierz do rejestru i barwy; nie wymuszaj zawsze ciasnego padu.
-6. Bas może grać prymę, przewrót, pedał lub przejście. Sprawdź jego relację ze
-   stopą i wokalem. „W tej samej tonacji” nie gwarantuje dobrego połączenia.
-7. Sprawdź monofonię instrumentu, transpozycję presetu, zakres i polifonię przed
-   renderem. Akord na monofonicznym basie nie jest testem poprawnego padu akordowego.
+1. Settle the melody or motif and its long/accented notes. Key detection
+   gives candidates, not an obligation to use all the chords of one scale.
+2. Propose 2–3 progressions with a tension/resolution function and harmonic rhythm.
+   When a vocal already exists, start from its important notes during each chord.
+3. Passing tones, suspensions and chromaticism are permitted. Compatibility does not
+   mean forcing every melody note to be a member of the current triad.
+4. Write out concrete voices and registers. Am A3–C4–E4 → F A3–C4–F4 keeps A/C
+   and moves one voice by a semitone. This is an example of economical movement, not the only option.
+5. Inversions change the lowest note of the chord; open/close voicing changes
+   the spacing of voices. Choose spacing to fit register and timbre; do not always force a tight pad.
+6. The bass may play the root, an inversion, a pedal or a passing line. Check its relationship with
+   the kick and vocal. “In the same key” does not guarantee a good combination.
+7. Check instrument monophony, preset transposition, range and polyphony before
+   rendering. A chord on a monophonic bass is not a test of a correct chord pad.
 
-Źródło podstaw akordów i dalszych lekcji (przewroty/voicing):
+Source for chord basics and further lessons (inversions/voicing):
 [Ableton Learning Music](https://learningmusic.ableton.com/chords/chords.html).
-Przykłady liczbowe wyżej są własnymi przykładami teorii do odtworzenia w MIDI.
+The numeric examples above are our own theory examples to be reproduced in MIDI.
 
-## 3. Osadź wokal jako frazę, nie dowolny wycinek
+## 3. Seat the vocal as a phrase, not an arbitrary snippet
 
-Ten etap jest wymagany przed powielaniem wokalu w całej aranżacji.
+This stage is required before duplicating the vocal across the whole arrangement.
 
-1. Zidentyfikuj dokładną wersję źródła i stemów. Nazwa utworu nie dowodzi, że
-   dwa pliki pochodzą z tej samej generacji, mają to samo tempo lub strojenie.
-2. Odsłuchaj pełne zdanie muzyczne. Oznacz jego początek, przedtakt, sylabę
-   akcentowaną, koniec i wybrzmienie. Początek pliku nie musi być początkiem taktu.
-3. Wyznacz kilka odpowiadających sobie punktów rytmicznych: na początku,
-   w środku i na końcu frazy. Jednakowe przesunięcie sugeruje błąd pozycji;
-   narastający błąd sugeruje różne tempo; zmienny błąd wymaga lokalnego warpowania.
-4. Dla stałego tempa mapa startowa to:
-   `t_cel = kotwica_cel + (t_źródło - kotwica_źródło) * BPM_źródło / BPM_cel`.
-   To obliczenie mapy, nie wykonanie stretchu. Dla zmiennego tempa potrzebna jest
-   mapa wielu kotwic. Nie wyrównuj każdej sylaby sztywno do siatki.
-5. Dopasuj melodię wokalu do przebiegu akordów, a nie tylko do globalnej tonacji.
-   Rozważ zmianę harmonizacji albo fragmentu przed agresywną korekcją wysokości.
-6. Oddziel rozciąganie czasu od transpozycji. Po obróbce sprawdź formanty,
-   spółgłoski i sybilanty. Cięcia i łagodne fades umieszczaj z uwzględnieniem frazy;
-   nie ucinaj oddechu ani końca słowa wyłącznie po to, żeby uzyskać pełny takt.
-7. Wycisz oryginalny miks i niepotrzebne kopie wokalu. Sprawdź przesłuch basu,
-   akordów i perkusji w stemie oraz niezamierzone nakładanie klipów.
-8. Wyrenderuj krótki fragment „wokal + nowa harmonia + rytm” i odsłuchaj w
-   kontekście. Dopiero potem wykonuj pełną aranżację. Zapisz kotwice i parametry.
+1. Identify the exact version of the source and stems. A track title does not prove that
+   two files come from the same generation or have the same tempo or tuning.
+2. Listen to a complete musical sentence. Mark its start, pick-up, accented
+   syllable, end and decay. The start of the file need not be the start of a bar.
+3. Set several corresponding rhythmic points: at the start,
+   in the middle and at the end of the phrase. A constant offset suggests a position error;
+   a growing error suggests a different tempo; a varying error requires local warping.
+4. For a constant tempo the starting map is:
+   `t_target = anchor_target + (t_source - anchor_source) * BPM_source / BPM_target`.
+   This is a map calculation, not the execution of a stretch. A variable tempo needs a
+   multi-anchor map. Do not rigidly quantize every syllable to the grid.
+5. Fit the vocal melody to the course of the chords, not only to the global key.
+   Consider changing the harmonization or fragment before aggressive pitch correction.
+6. Keep time stretching separate from transposition. After processing check formants,
+   consonants and sibilants. Place cuts and gentle fades with the phrase in mind;
+   do not cut off a breath or the end of a word just to get a full bar.
+7. Mute the original mix and unnecessary copies of the vocal. Check bleed of bass,
+   chords and drums in the stem, and unintended clip overlaps.
+8. Render a short fragment of “vocal + new harmony + rhythm” and listen to it in
+   context. Only then make the full arrangement. Save the anchors and parameters.
 
-FL ma narzędzia do stretchu/pitch/formantów, ale ich obecność w programie nie
-oznacza automatycznego sterowania przez nasz MCP. Sprawdź wykonawcę i weryfikację.
-Źródło: [Image-Line — Stretch / Pitch](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/editortool_stretch.htm).
+FL has tools for stretch/pitch/formants, but their presence in the program does not
+mean automatic control through our MCP. Check the executor and the verification.
+Source: [Image-Line — Stretch / Pitch](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/editortool_stretch.htm).
 
-## 4. Bramka jakości przed przejściem dalej
+## 4. Quality gate before moving on
 
-| Etap | Wymagany dowód | Co nie wystarcza |
+| Stage | Required evidence | What is not enough |
 |---|---|---|
-| analiza | plik/metoda, kotwice, niepewność | sama etykieta BPM/key |
-| harmonia | nuty i głosy, relacja do melodii, odsłuch | nazwa progresji lub Camelot |
-| brzmienie | właściwy preset, zakres/polifonia, krótki render | obecność syntezatora |
-| wokal | fraza, timing w kilku punktach, zgodność harmoniczna | klip w „dobrym” takcie |
-| aranżacja | czytelne funkcje sekcji, kontrasty, kontrola powtórzeń | liczba klipów i długość FLP |
-| miks/master | odsłuch A/B, pomiary, brak niezamierzonych artefaktów | tylko LUFS lub widmo |
+| analysis | file/method, anchors, uncertainty | a BPM/key label alone |
+| harmony | notes and voices, relationship to melody, listening | a progression name or Camelot |
+| sound | correct preset, range/polyphony, short render | the synthesizer being present |
+| vocal | phrase, timing at several points, harmonic compatibility | a clip in the “right” bar |
+| arrangement | readable section functions, contrasts, control of repetition | number of clips and FLP length |
+| mix/master | A/B listening, measurements, no unintended artifacts | LUFS or spectrum alone |
 
-Nie zakładaj, że teoria wybiera jedyną poprawną muzykę. Zapisuj warianty i powód
-wyboru. Render bez odsłuchu jest artefaktem do oceny, a nie gotowym sukcesem.
+Do not assume that theory picks the only correct music. Record variants and the reason for
+the choice. A render that nobody has listened to is an artifact to be judged, not a finished success.
 
-## 5. Od przewodnika do egzekwowanego workflow
+## 5. From guide to enforced workflow
 
-Docelowa aplikacja powinna przechowywać manifest projektu: brief i jego wersję,
-pliki i pełne hashe, mapę tempa/tonacji z niepewnością, siatkę akordów i fraz,
-role instrumentów, parametry przetwarzania oraz dowody testów. Krytyczne etapy
-muszą być kontrolowane kodem (preflight i raport), bo samo przeczytanie Markdown
-nie powstrzyma modelu przed błędnym dopasowaniem wokalu. Ten manifest i wszystkie
-automatyczne bramki są planem rozwoju, nie obecną funkcją `arrangement_build`.
+The target application should keep a project manifest: the brief and its version,
+files and full hashes, a tempo/key map with uncertainty, a chord and phrase grid,
+instrument roles, processing parameters and test evidence. Critical stages
+must be controlled by code (preflight and report), because merely reading Markdown
+does not stop a model from fitting a vocal wrongly. This manifest and all
+automatic gates are a development plan, not a current feature of `arrangement_build`.

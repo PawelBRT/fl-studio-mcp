@@ -1,6 +1,9 @@
 """Bounded pitch-preserving tempo preparation with existing FFmpeg, plus WAV slicing; no DAW calls."""
 import hashlib
+import io
+import json
 import math
+import random
 import uuid
 from pathlib import Path
 import shutil
@@ -123,6 +126,73 @@ def normalize_copy(source, output, peak_dbfs=-1.0):
                 verification='file_and_peak',musical_acceptance='not_assessed',fl_project_changed=False)
 
 
+AB_MAX_SOURCE_BYTES = 200 * 1024 * 1024
+
+
+def _ab_snapshot(path, measure):
+    """One read of a source: (sha256, rate, frames x channels, integrated LUFS) all from the same bytes."""
+    import numpy as np
+    import soundfile as sf
+    if path.stat().st_size > AB_MAX_SOURCE_BYTES: raise ValueError('A source file is too large')
+    raw = path.read_bytes()
+    with sf.SoundFile(io.BytesIO(raw)) as src:
+        if src.format not in ('WAV','WAVEX','RF64'): raise ValueError('Sources must be WAV, WAVEX or RF64.')
+        if src.channels > 2: raise ValueError('Sources must be mono or stereo')
+        if src.samplerate > 192000 or len(src) < 1 or len(src)/src.samplerate > 120:
+            raise ValueError('Each source must hold 0..120 seconds at up to 192 kHz')
+        rate = src.samplerate
+        data = src.read(dtype='float64', always_2d=True)
+    if not np.isfinite(data).all(): raise ValueError('Source contains non-finite audio samples.')
+    loaded = measure.Loaded(path=str(path), samples=data.mean(axis=1), stereo=data if data.shape[1] == 2 else None,
+                            rate=rate, channels=data.shape[1], duration=len(data)/rate, channel_samples=data)
+    lufs = measure.measure_loudness(loaded).get('lufs_integrated')
+    if lufs is None or not math.isfinite(lufs): raise ValueError('A source is silent or too short to measure')
+    return hashlib.sha256(raw).hexdigest(), rate, data, float(lufs)
+
+
+def ab_pack(sources, output, seed=None):
+    """Write loudness-matched copies of 2..8 short WAVs as A.wav, B.wav, ... in a random order, for a blind
+    comparison. Every copy gets one constant gain to a common integrated loudness: that of the quietest source, or
+    lower if a float source would then exceed full scale. No limiter. ``output`` must not exist: the whole folder
+    appears at once or not at all. ``output/key.json`` maps letters to sources (index, file name, sha256); the
+    returned result does not. Sources are read-only. Max 120 s per file.
+    """
+    import numpy as np
+    import soundfile as sf
+    from .audio import audio as measure
+    paths = [Path(source).resolve(strict=True) for source in sources]
+    if not 2 <= len(paths) <= 8: raise ValueError('Give 2..8 files to compare')
+    if len(set(paths)) != len(paths): raise ValueError('The same file is listed twice')
+    output = Path(output)
+    if output.exists(): raise FileExistsError('A/B pack output folder already exists')
+    letters = 'ABCDEFGH'[:len(paths)]
+    items = [_ab_snapshot(path, measure) for path in paths]
+    target = min(lufs - max(0.0, 20*math.log10(max(float(np.abs(data).max()), 1e-12)))
+                 for _sha, _rate, data, lufs in items)
+    order = list(range(len(items)))
+    random.Random(seed).shuffle(order)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    key = {}
+    with tempfile.TemporaryDirectory(prefix='.audio-ab-', dir=output.parent) as tmp:
+        staging = Path(tmp)/'pack'
+        staging.mkdir()
+        for letter, index in zip(letters, order):
+            sha, rate, data, lufs = items[index]
+            gain_db = target - lufs
+            sf.write(str(staging/(letter+'.wav')), np.clip(data*10**(gain_db/20), -1.0, 1.0), rate,
+                     subtype='PCM_24', format='WAV')
+            key[letter] = {'source_index': index, 'source_name': paths[index].name, 'source_sha256': sha,
+                           'lufs_before': round(lufs, 2), 'gain_db': round(gain_db, 2)}
+        with (staging/'key.json').open('w', encoding='utf-8') as handle:
+            json.dump(key, handle, indent=1, ensure_ascii=False)
+        if output.exists(): raise FileExistsError('A/B pack output folder already exists')
+        os.rename(staging, output)  # the whole pack at once; on Windows it never replaces
+    return dict(status='ab_pack', files=[str(output.resolve()/(letter+'.wav')) for letter in letters],
+                key_file=str(output.resolve()/'key.json'), target_lufs=round(target, 2),
+                method='one constant gain to a common integrated loudness; random order; no limiter',
+                verification='files_written', musical_acceptance='not_assessed', fl_project_changed=False)
+
+
 AUDIO_PREPARE_TOOL={
     'name':'audio_prepare',
     'description':'Create a NEW 24-bit WAV fragment, adjust constant tempo without intended pitch change, and add fades with existing FFmpeg. Max source fragment 120s/output 240s. Does not align variable-tempo vocals, identify chords, import to FL or guarantee artifact-free sound. Output is in this job artifact folder.',
@@ -141,7 +211,6 @@ def slice_wav(source, regions, output, fade_in_ms=0, fade_out_ms=0):
     """Cut frame-accurate WAV regions into NEW files under output/slices; the source is never modified."""
     args = {'source': source, 'regions': regions, 'fade_in_ms': fade_in_ms, 'fade_out_ms': fade_out_ms}
     output = Path(output)
-    output.mkdir(parents=True, exist_ok=True)
     import soundfile as sf
     import shutil
     import math
@@ -151,6 +220,8 @@ def slice_wav(source, regions, output, fade_in_ms=0, fade_out_ms=0):
         if src.format not in ('WAV', 'WAVEX', 'RF64'):
             raise ValueError('Source must be WAV, WAVEX or RF64.')
         rate, count = src.samplerate, len(src)
+        if any(not -1 <= x[key]*rate <= count+1 for x in args['regions'] for key in ('start_s','end_s')):
+            raise ValueError('Region is empty or outside the source. No slices written.')
         bounds = [(round(x['start_s']*rate), round(x['end_s']*rate)) for x in args['regions']]
         if any(a < 0 or b <= a or b > count for a,b in bounds):
             raise ValueError('Region is empty or outside the source. No slices written.')
@@ -166,7 +237,7 @@ def slice_wav(source, regions, output, fade_in_ms=0, fade_out_ms=0):
         if destination.exists():
             raise ValueError('Slice destination exists; refusing to overwrite.')
         staging = output/('.slices-'+uuid.uuid4().hex)
-        staging.mkdir()
+        staging.mkdir(parents=True)
         try:
             dtype = 'float64' if any(fades) or src.subtype in ('FLOAT','DOUBLE') else 'int32'
             for i, (a,b) in enumerate(bounds):

@@ -1,357 +1,357 @@
-# Techno: kompozycja i warsztat (research 20.11.2026)
+# Techno: composition and craft (research 20.11.2026)
 
-Cel: odpowiedź na werdykt właściciela W1 (reguła R2: zanim powstanie plan w danym gatunku, model sprawdza, jak ten gatunek się komponuje). Plik opisuje techno jako gatunek, nie przepis na jeden utwór. Nie zawiera dobranych nut ani gotowego szablonu.
+Goal: a response to the owner's verdict W1 (rule R2: before a plan in a given genre is made, the model checks how that genre is composed). The file describes techno as a genre, not a recipe for one track. It contains no chosen notes or ready template.
 
-**Jak czytać oznaczenia.**
-- **źródło** = twierdzenie podane w wymienionym tekście.
-- **wniosek** = moje wnioskowanie ze źródeł albo z praktyki; nie jest cytatem.
-- **nie potwierdzono** = nie znalazłem źródła.
-- Strony pobierano przez narzędzie, które streszcza treść. Liczby i ustawienia pochodzą z tych streszczeń; nie sprawdzano ich w oryginale znak po znaku. Wikipedia jest źródłem wtórnym (przegląd gatunków), nie dowodem o technice.
-- Pełne adresy i daty dostępu (2026-11-20) są w sekcji „Źródła". W tekście używam skrótów [S1], [S2]…
+**How to read the markers.**
+- **source** = a claim stated in the listed text.
+- **inference** = my reasoning from sources or from practice; it is not a quote.
+- **not confirmed** = I found no source.
+- Pages were fetched through a tool that summarises content. Numbers and settings come from those summaries; they were not checked character by character against the original. Wikipedia is a secondary source (genre overview), not evidence about technique.
+- Full addresses and access dates (2026-11-20) are in the "Sources" section. In the text I use the short forms [S1], [S2]…
 
-Powiązane rozdziały (nie powtarzam ich): `03` (hook, bas, groove), `04` (szablony, krzywa energii), `05` (sound design), `18` (Guetta), `21` (blueprinty).
+Related chapters (not repeated here): `03` (hook, bass, groove), `04` (templates, energy curve), `05` (sound design), `18` (Guetta), `21` (blueprints).
 
 ---
 
-## 1. Czym techno różni się od eurodance, trance i house
+## 1. How techno differs from eurodance, trance and house
 
-### 1.1 Co mówią źródła
+### 1.1 What the sources say
 
-| Cecha | Techno | House | Trance | Eurodance |
+| Feature | Techno | House | Trance | Eurodance |
 |---|---|---|---|---|
-| Tempo | 120–150 BPM [S1]; zakresy w poradnikach różnią się [S2] | ok. 118–130 [S2] | 120–150, najczęściej 126–140 [S3][S2] | 120–150, w połowie lat 90. rosło ku 150 [S4] |
-| Melodia i harmonia | drugorzędne; liczą się rytm i barwa, standardowe konwencje harmonii często pomijane, zamiast nich powtarzane sekwencje [S1] | najbardziej melodyjne z trzech: progresje akordów, pianino [S2] | hook jest centrum; arpeggia i moll typowe [S3][S2] | wokalny hook jest główną melodią; formy piosenkowe zwrotka–refren [S4] |
-| Forma | powolne, kumulujące się zmiany; powtórzenie i faktura [S2][S1] | zwrotka/refren lub grupy 16-taktowe (zob. `04`) | długie narastanie, breakdown z samą melodią, potem powrót [S3] | forma piosenki [S4] |
-| Źródła dźwięku | automaty TR-808/909, TB-303, sekwencery, SH-101 [S1][S5] | automaty, sample, instrumenty klawiszowe | supersaw (np. JP-8000) [S3] | melodyjne syntezatory, mocno skompresowana produkcja [S4] |
+| Tempo | 120–150 BPM [S1]; ranges in guides differ [S2] | about 118–130 [S2] | 120–150, most often 126–140 [S3][S2] | 120–150, in the mid-1990s rising towards 150 [S4] |
+| Melody and harmony | secondary; rhythm and timbre count, standard harmony conventions often skipped, repeated sequences instead [S1] | the most melodic of the three: chord progressions, piano [S2] | the hook is the centre; arpeggios and minor typical [S3][S2] | the vocal hook is the main melody; verse–chorus song forms [S4] |
+| Form | slow, accumulating changes; repetition and texture [S2][S1] | verse/chorus or 16-bar groups (see `04`) | long build, breakdown with melody alone, then return [S3] | song form [S4] |
+| Sound sources | TR-808/909 machines, TB-303, sequencers, SH-101 [S1][S5] | drum machines, samples, keyboard instruments | supersaw (e.g. JP-8000) [S3] | melodic synthesizers, heavily compressed production [S4] |
 
-Wniosek z tabeli: **tempo nie odróżnia gatunków** (wszystkie nachodzą na 128–140). Odróżnia je to, **co niesie utwór**: w techno jest to rytm, barwa i powolna zmiana; w trance i eurodance melodia (hook), w house akordy i groove.
+Inference from the table: **tempo does not distinguish the genres** (all overlap at 128–140). What distinguishes them is **what carries the track**: in techno it is rhythm, timbre and slow change; in trance and eurodance the melody (hook), in house the chords and groove.
 
-### 1.2 Co sprawia, że utwór czyta się jako „eurodance/trance z lat 90.", a nie techno
+### 1.2 What makes a track read as "1990s eurodance/trance" rather than techno
 
-Źródła opisują gatunki ogólnie; **nie ma źródła, które wylicza „cechy lat 90." jako listę**. Poniższe punkty łączą fakty ze źródeł z moim wnioskiem.
+Sources describe genres in general; **there is no source that lists "1990s features" as a list**. The points below combine facts from sources with my inference.
 
-1. **Melodia jako główny nośnik utworu** (hook, motyw na 4–8 taktów rozwijany w sekcjach). Źródło: trance i eurodance opierają się na hooku [S3][S4]; techno spycha melodię na dalszy plan [S1][S6]. Reszta wniosku: jeśli wyjąć melodię i utwór „przestaje istnieć", to nie jest techno.
-2. **Progresje akordów w stabach i arpeggio po trójdźwięku.** Źródło częściowe: trance ma „rapid arpeggios" i moll [S3]; house używa progresji akordów [S2]. **Uwaga, sprzeczność:** poradnik techno wymienia proste akordy moll i stabs jako normalny element techno [S7], a dub techno stoi na akordach moll [S8][S9]. Zatem sam akord nie jest cechą 90s. **Wniosek:** różnicę robi to, że akord *zmienia się* (progresja), jest *czysty i jasny* (bez wycięcia środka, bez delay/filtra, bez szumu) i jest *głównym tematem*. W dub techno akord jest jednym, powtarzanym, mocno przetworzonym tłem [S8][S9].
-3. **Rytm 3-3-2 na akordach.** Źródło: asymetryczny podział 3+3+2 występuje w muzyce tanecznej ogólnie (Butler) [S10]. Nie jest to więc znak rozpoznawczy eurodance. Wniosek: sam rytm nie decyduje, decyduje połączenie z punktem 2.
-4. **Struktura z wielkim breakdownem i powrotem hooku** (trance: breakdown bez perkusji, melodia solo, narastanie) [S3]. Źródło techno: napięcie robią filtr i automatyka, „a nie duże tradycyjne breakdowny" [S7]. (Parafraza.)
-5. **Jasne, szerokie brzmienia lead/pad (supersaw)** [S3]. Wniosek: w techno dominują barwy ciemniejsze, surowe, z szumem i przesterem [S7].
-6. **Wokal lub „hookowy" sampel jako refren** [S4]. W techno wokal bywa rzadki lub służy jako faktura [S1].
-7. **Palety z jednej epoki, np. zestaw 808 i pianino-stab:** sama paleta dźwięków sugeruje epokę, niezależnie od nut. To teza z `23` (interpretacja modelu); **źródło nie potwierdza** takiej reguły. Techno używa 808 i 909 [S1][S5], więc konkretny automat nie jest błędem. Liczy się sposób użycia (zob. sekcja 3: kick, rumble, krótkie i przetworzone perkusjonalia).
-
----
-
-## 2. Odmiany techno
-
-Uwaga: nazwy gatunków są po części marketingowe. Poniżej: definicja ze źródła tam, gdzie była; nazwiska „do posłuchania" to lista referencyjna, nie ranking. Nazwiska oznaczone (wiedza własna) nie pochodzą z przeczytanego źródła.
-
-**Detroit (klasyczne).** Futurystyczne, sci-fi motywy; syntezatory i sekwencery, wpływy funku, disco, electro [S11]. Druga fala bywa melodyjna, jazzująca (Kenny Larkin, Stacey Pullen, Carl Craig) [S11]. Tempo: nie podano w źródle S11. Referencje: Juan Atkins, Derrick May, Kevin Saunderson, Carl Craig; Underground Resistance (z Jeffem Millsem i Robertem Hoodem) [S11].
-
-**Minimal.** Źródło: sprowadzenie gatunku do perkusji, basu i groove; rytm i powtórzenie zamiast melodii i liniowego rozwoju; ok. 125–130 BPM, Hawtin o 128 jako idealnym; Sherburne wyróżnia „skeletalism" (mało elementów, drobne zmiany) i „massification" (warstwy narastają) [S12]. Referencje: Robert Hood, Daniel Bell, Richie Hawtin [S12].
-
-**Dub techno.** Źródło: 110–125 BPM, powolne, medytacyjne, minimalna harmonia, akordy przetworzone echem i pogłosem, miks „na stole" jak instrument [S13]. Chwyty z poradników: akordy moll, pasmo środkowe wycięte, delay z filtrami, najczęściej delay punktowany [S8][S9][S14]. Referencje: Basic Channel, Rhythm & Sound, Deepchord, Monolake [S13].
-
-**Hard / industrial / schranz.** Źródło (Wikipedia, strona „hardcore"): 160–200 BPM i silnie zniekształcone stopy to *hardcore*, a nie hard techno w dzisiejszym znaczeniu [S15]; artykułu o industrial techno i schranz nie ma w przeczytanym tekście. Znane ze źródeł: Underground Resistance jako „harsh industrial" [S11], Chris Liebing jako autor nazwy „schranz" dla twardego stylu opartego na pętlach [S1]. Tempo hard techno **nie potwierdzono**. Referencje: Underground Resistance; Surgeon, Regis (wiedza własna).
-
-**Peak-time / driving.** Etykieta Beatport „Techno (Peak Time / Driving)", w przykładowych utworach Drumcode 125–140 BPM (wyszukiwanie; to kategoria sklepu, nie definicja brzmienia) [S16]. Charakter (wniosek): stały kick, gęsta perkusja, rolling bass, mało melodii. Referencje: Adam Beyer / Drumcode, Amelie Lens, Charlotte de Witte, Enrico Sangiuliano (Mixmag nazywa de Witte autorką „gęstego, mrocznego techno" [S17]).
-
-**Hypnotic.** Osobnej definicji nie znalazłem. Wniosek: powtarzana pętla, jedna lub dwie nuty, rytm przesuwający się przez opóźnienia i różne długości pętli; opis Attack „Dark cinematic hypnotic techno" opiera się na stałym kicku, rumble i wolno zmieniającej się perkusji [S18].
-
-**Melodic.** Źródło (Wikipedia): 120–128 BPM, więcej melodii, harmonii i atmosfery, arpeggia i pady; czerpie z trance i progressive house [S19]. Referencje: Tale of Us, Stephan Bodzin, Âme, ARTBAT; Afterlife, Innervisions [S19]. Wniosek: to najbliższy sąsiad eurodance/trance, więc **najgorszy wybór**, jeśli brief mówi „mroczny, napędzający" i właściciel odrzucił brzmienie z lat 90.
-
-**Tech-house-leaning / „groove".** Źródło (tech house): techno-owy kick i bas połączone z grooveem house; kick krótszy, ciemniejszy, często zniekształcony; hi-haty mniejsze i szybsze; syntezator o charakterze acid [S20]. Referencje: Adam Beyer i Richie Hawtin (Europa Północna), Hot Since 82, Green Velvet [S20].
-
-**Co znaczy „groove techno".** Formalnej definicji **nie znalazłem** [S21]. Wniosek: techno, w którym nacisk jest na „feel" rytmu i ruch tanecznego ciała (shuffle, ghost notes, przesunięcia) zamiast na surową twardość; sąsiaduje z tech house.
-
-**Co najlepiej pasuje do „mroczny i napędzający".** Wniosek: **peak-time/driving z domieszką hypnotic i industrial** (tempo ok. 128–136, rumble z kicka, surowa faktura, jeden–dwa dźwięki w motywie, minimum akordów). „Groove" realizuj rytmem (sekcja 4), nie melodią. Melodic i dub techno odpadają (pierwsze za melodyjne, drugie za wolne i „dubowe").
+1. **Melody as the main carrier of the track** (hook, a 4–8 bar motif developed across sections). Source: trance and eurodance rely on a hook [S3][S4]; techno pushes melody into the background [S1][S6]. The rest of the inference: if you remove the melody and the track "stops existing", it is not techno.
+2. **Chord progressions in stabs and arpeggios over a triad.** Partial source: trance has "rapid arpeggios" and minor [S3]; house uses chord progressions [S2]. **Note, a contradiction:** a techno guide lists simple minor chords and stabs as a normal element of techno [S7], and dub techno rests on minor chords [S8][S9]. So a chord alone is not a 90s feature. **Inference:** the difference comes from the chord *changing* (progression), being *clean and bright* (no mid cut, no delay/filter, no noise) and being *the main theme*. In dub techno the chord is one repeated, heavily processed background [S8][S9].
+3. **3-3-2 rhythm on chords.** Source: the asymmetric 3+3+2 division occurs in dance music generally (Butler) [S10]. So it is not a distinguishing mark of eurodance. Inference: the rhythm alone does not decide, the combination with point 2 does.
+4. **A structure with a big breakdown and the return of the hook** (trance: breakdown without percussion, melody solo, build) [S3]. Techno source: tension comes from filter and automation, "rather than big traditional breakdowns" [S7]. (Paraphrase.)
+5. **Bright, wide lead/pad sounds (supersaw)** [S3]. Inference: in techno darker, raw timbres with noise and distortion dominate [S7].
+6. **Vocal or a "hooky" sample as a chorus** [S4]. In techno a vocal is rare or serves as texture [S1].
+7. **Palettes from one era, e.g. an 808 kit and a piano stab:** the sound palette itself suggests an era, regardless of the notes. This is a thesis from `23` (model's interpretation); **no source confirms** such a rule. Techno uses the 808 and 909 [S1][S5], so a particular drum machine is not a mistake. What matters is how it is used (see section 3: kick, rumble, short and processed percussion).
 
 ---
 
-## 3. Z czego składa się utwór techno
+## 2. Techno variants
 
-Zasada ogólna (źródło): rdzeń to kick, bas i perkusja; nowe dźwięki dodaje się tylko wtedy, gdy są potrzebne, a zbędne wycina [S22].
+Note: genre names are partly marketing. Below: a definition from a source where there was one; the "to listen to" names are a reference list, not a ranking. Names marked (own knowledge) do not come from a source that was read.
+
+**Detroit (classic).** Futuristic, sci-fi motifs; synthesizers and sequencers, influences of funk, disco, electro [S11]. The second wave is sometimes melodic, jazzy (Kenny Larkin, Stacey Pullen, Carl Craig) [S11]. Tempo: not given in source S11. References: Juan Atkins, Derrick May, Kevin Saunderson, Carl Craig; Underground Resistance (with Jeff Mills and Robert Hood) [S11].
+
+**Minimal.** Source: stripping the genre down to percussion, bass and groove; rhythm and repetition instead of melody and linear development; about 125–130 BPM, Hawtin on 128 as ideal; Sherburne distinguishes "skeletalism" (few elements, small changes) and "massification" (layers accumulate) [S12]. References: Robert Hood, Daniel Bell, Richie Hawtin [S12].
+
+**Dub techno.** Source: 110–125 BPM, slow, meditative, minimal harmony, chords processed with echo and reverb, mixing "on the desk" as an instrument [S13]. Tricks from guides: minor chords, mid band cut out, delay with filters, most often dotted delay [S8][S9][S14]. References: Basic Channel, Rhythm & Sound, Deepchord, Monolake [S13].
+
+**Hard / industrial / schranz.** Source (Wikipedia, "hardcore" page): 160–200 BPM and heavily distorted kicks are *hardcore*, not hard techno in today's sense [S15]; there is no article on industrial techno or schranz in the text read. Known from sources: Underground Resistance as "harsh industrial" [S11], Chris Liebing as the author of the name "schranz" for a hard loop-based style [S1]. Hard techno tempo **not confirmed**. References: Underground Resistance; Surgeon, Regis (own knowledge).
+
+**Peak-time / driving.** Beatport label "Techno (Peak Time / Driving)", in example Drumcode tracks 125–140 BPM (search; this is a shop category, not a sound definition) [S16]. Character (inference): steady kick, dense percussion, rolling bass, little melody. References: Adam Beyer / Drumcode, Amelie Lens, Charlotte de Witte, Enrico Sangiuliano (Mixmag calls de Witte a maker of "dense, dark techno" [S17]).
+
+**Hypnotic.** I found no separate definition. Inference: a repeated loop, one or two notes, rhythm shifting through delays and different loop lengths; Attack's description "Dark cinematic hypnotic techno" rests on a steady kick, rumble and slowly changing percussion [S18].
+
+**Melodic.** Source (Wikipedia): 120–128 BPM, more melody, harmony and atmosphere, arpeggios and pads; draws from trance and progressive house [S19]. References: Tale of Us, Stephan Bodzin, Âme, ARTBAT; Afterlife, Innervisions [S19]. Inference: this is the closest neighbour of eurodance/trance, so **the worst choice** if the brief says "dark, driving" and the owner rejected a 1990s sound.
+
+**Tech-house-leaning / "groove".** Source (tech house): techno-like kick and bass combined with a house groove; kick shorter, darker, often distorted; hi-hats smaller and faster; synthesizer with an acid character [S20]. References: Adam Beyer and Richie Hawtin (Northern Europe), Hot Since 82, Green Velvet [S20].
+
+**What "groove techno" means.** I found **no** formal definition [S21]. Inference: techno where the emphasis is on the "feel" of the rhythm and the movement of the dancing body (shuffle, ghost notes, shifts) rather than on raw hardness; it neighbours tech house.
+
+**What best fits "dark and driving".** Inference: **peak-time/driving with a dash of hypnotic and industrial** (tempo about 128–136, rumble from the kick, raw texture, one or two notes in the motif, a minimum of chords). Realise "groove" through rhythm (section 4), not melody. Melodic and dub techno drop out (the first too melodic, the second too slow and "dubby").
+
+---
+
+## 3. What a techno track consists of
+
+General principle (source): the core is kick, bass and percussion; new sounds are added only when needed, and unnecessary ones are cut [S22].
 
 ### 3.1 Kick
-- **Rola:** napęd i fundament; w poradnikach kick z serii TR (lub emulacji) uchodzi za „kręgosłup" techno; dodaje się przester lub saturację, żeby był bardziej agresywny [S7].
-- **Jak robią:** Attack: kick warstwowy z trzech próbek (wysoka, środkowa, niska), osobny EQ na każdej, lekka kompresja grupy (ok. 5 dB redukcji), cięcie wokół 120 Hz i niskiej średnicy, przester, limiter [S23]. Źródło: kick Luke'a Slatera to 909 przez Culture Vulture [S24].
-- **Strojenie (źródło):** kick stroi się do tonacji basu; długość i opadanie trzeba dopasować, bo od tego zależy dół [S25]. Jeden z tutoriali: kick w G, bas w G, ogon kicka skrócony transient shaperem [S25].
-- **Typowe błędy (wniosek, poparty S25):** kick i bas w innych wysokościach; zbyt długi ogon, który zlewa się z basem; sub grający na pierwszej szesnastce razem z kickiem.
+- **Role:** drive and foundation; in guides a TR-series kick (or emulation) is considered the "backbone" of techno; distortion or saturation is added to make it more aggressive [S7].
+- **How they do it:** Attack: a layered kick from three samples (high, mid, low), separate EQ on each, light group compression (about 5 dB reduction), cuts around 120 Hz and low mids, distortion, limiter [S23]. Source: Luke Slater's kick is a 909 through a Culture Vulture [S24].
+- **Tuning (source):** the kick is tuned to the key of the bass; length and decay must be matched, because the low end depends on it [S25]. One tutorial: kick in G, bass in G, kick tail shortened with a transient shaper [S25].
+- **Typical mistakes (inference, supported by S25):** kick and bass at different pitches; a tail too long that merges with the bass; sub playing on the first sixteenth together with the kick.
 
-### 3.2 Sub i „rumble" z kicka — krok po kroku
-Skompilowane z trzech źródeł (S18, S23, S24); parametry to przykłady z tych tutoriali, nie reguły.
-1. Zrób drugą kopię kicka na osobnej ścieżce: kick z długim opadaniem i dużą ilością niskiego pasma. Wydłuż atak (lub wytnij górę), żeby zniknął „klik" [S26].
-2. Dodaj pogłos z długim zanikiem i dużą ilością „wet" (w przykładzie Attack ok. 3,8 s i 68% wet) [S18][S26]. Wariant Toma Hadesa [S24]: przesterowany kick wysłany na osobny return z przesterem, pogłosem (konwolucyjnym), delayem z filtrem [S24].
-3. Ściemnij dolnoprzepustem; rezonans podkreśla średnicę; delikatny drive (poniżej 4 dB w przykładzie) [S26].
-4. Wytnij górę EQ i dodaj saturację [S18].
-5. Sidechain: rumble ma „oddychać" i nie przykrywać głównego kicka; sub ma schodzić pod kick [S26][S24]. Wariant: pogłos z kompresorem sterowanym kickiem [S23].
-6. Linia basowa osobno: filtr górnoprzepustowy ok. 65 Hz, dolnoprzepustowy ok. 350 Hz, pierwsza szesnastka każdej ćwierćnuty pusta, żeby nie kolidować z kickiem; sub (jeśli osobny) odfiltrowany stromo ok. 80 Hz [S25].
-- **Typowe błędy (wniosek):** rumble o tej samej wysokości co kick, ale dodany bez sidechainu (rozmywa kick); pogłos z energią poniżej 40 Hz bez filtra; rumble zamiast basu w momentach, gdy bas ma zagrać nutę.
+### 3.2 Sub and "rumble" from the kick — step by step
+Compiled from three sources (S18, S23, S24); parameters are examples from those tutorials, not rules.
+1. Make a second copy of the kick on a separate track: a kick with a long decay and plenty of low band. Lengthen the attack (or cut the top) so the "click" disappears [S26].
+2. Add reverb with a long decay and a large amount of "wet" (in the Attack example about 3.8 s and 68% wet) [S18][S26]. Tom Hades' variant [S24]: a distorted kick sent to a separate return with distortion, reverb (convolution), delay with filter [S24].
+3. Darken with a low-pass; resonance emphasises the mids; a gentle drive (under 4 dB in the example) [S26].
+4. Cut the top with EQ and add saturation [S18].
+5. Sidechain: the rumble should "breathe" and not cover the main kick; the sub should get out of the way of the kick [S26][S24]. Variant: reverb with a compressor driven by the kick [S23].
+6. Bass line separately: high-pass filter about 65 Hz, low-pass about 350 Hz, the first sixteenth of each quarter note empty so as not to collide with the kick; the sub (if separate) steeply filtered about 80 Hz [S25].
+- **Typical mistakes (inference):** rumble at the same pitch as the kick but added without sidechain (blurs the kick); reverb with energy below 40 Hz without a filter; rumble instead of bass at moments when the bass should play a note.
 
-### 3.3 Hi-haty, ride, shakery
-- **Rola:** puls i ruch powyżej kicka. Źródło: otwarty hat na offbeatach to wzorzec odziedziczony z house [S7][S18]; ride kopiowany z otwartego hatu i obniżony o ok. 6 dB, przepuszczony przez przester i sidechain [S27].
-- **Jak robią:** wolne zmiany Release/Transpose hatu automatyzacją przez 16 taktów [S27]; obniżanie wysokości rida w przejściach przez 4–8 taktów [S28]; losowy tremolo na hat i klap (Charlotte de Witte) [S22].
-- **Błędy (wniosek):** identyczne velocity wszystkich szesnastek (zob. sekcja 4); zbyt jasne hat zasłaniające wokale/atmosferę.
+### 3.3 Hi-hats, ride, shakers
+- **Role:** pulse and movement above the kick. Source: an open hat on the offbeats is a pattern inherited from house [S7][S18]; a ride copied from the open hat and lowered by about 6 dB, passed through distortion and sidechain [S27].
+- **How they do it:** slow changes of the hat's Release/Transpose by automation over 16 bars [S27]; lowering the ride pitch in transitions over 4–8 bars [S28]; random tremolo on hat and clap (Charlotte de Witte) [S22].
+- **Mistakes (inference):** identical velocity on all sixteenths (see section 4); too bright a hat covering vocals/atmosphere.
 
-### 3.4 Perkusjonalia (konga, tomy, rimshoty)
-- **Rola:** większość „groove" (zob. sekcja 4). Źródła: pętla kong o długości pięciu ćwierćnut przesuwa się względem czterech ćwierćnut metrum [S29]; tomy na zmieniających się szesnastkach jako dolna warstwa groove [S30]; rimshoty z jamu na TR-8, mocno przetworzone, jako „rolling percussion" [S24].
-- **Błąd:** perkusjonalia o tym samym charakterze co hat i klap (zlewają się); brak przetworzenia (delay, przester), więc brzmią jak „sample z bazy".
+### 3.4 Percussion (congas, toms, rimshots)
+- **Role:** most of the "groove" (see section 4). Sources: a conga loop five quarter notes long shifts against the four-quarter metre [S29]; toms on changing sixteenths as a lower groove layer [S30]; rimshots from a jam on the TR-8, heavily processed, as "rolling percussion" [S24].
+- **Mistake:** percussion with the same character as hat and clap (they merge); no processing (delay, distortion), so they sound like "library samples".
 
-### 3.5 Klap/snare
-- **Rola:** akcent na 2 i 4 [S29]; klap warstwowy (druga warstwa co drugie lub co czwarte uderzenie, przestrojona, z bitcrushem) [S28]; duchy klapa o niskiej velocity [S30]; krótki delay i pogłos ok. 10% wet [S30].
-- **Błąd:** czysty „sample-pack" klap bez żadnej obróbki.
+### 3.5 Clap/snare
+- **Role:** accent on 2 and 4 [S29]; layered clap (a second layer every other or every fourth hit, retuned, with bitcrush) [S28]; low-velocity clap ghosts [S30]; short delay and reverb about 10% wet [S30].
+- **Mistake:** a clean sample-pack clap without any processing.
 
-### 3.6 Stab / hook syntezatorowy
-- **Rola:** jeden, dwa dźwięki lub krótka figura; w minimalu: „pojedyncza barwa i jeden wzorzec, i nic więcej" (Hood, parafraza) [S31]. BEC: ok. 15 elementów zbudowanych z dwunutowej melodii, prostego basu i krótkich pętli perkusyjnych [S24].
-- **Jak:** sekwencer krokowy, modulacja i automatyzacja zamiast zmiany nut [S7]; stab można wyeksportować i przetransponować chromatycznie w samplerze [S7]; Sangiuliano mówi, że zaczyna od nastroju lub od brzmienia syntezatora, a z presetów wolałby nie startować [S32].
-- **Dlaczego jedna–dwie nuty (wniosek):** motyw zostaje „tłem rytmicznym", a nie przejmuje roli melodii (zob. 1.2). Wzorzec basu „nie ściśle w tonacji z resztą" jest wymieniany w poradniku [S7].
-- **Błędy:** motyw 4–8 różnych dźwięków w skali; zmiana akordu co takt; presetowy lead.
+### 3.6 Stab / synth hook
+- **Role:** one or two notes or a short figure; in minimal: "a single timbre and one pattern, and nothing else" (Hood, paraphrase) [S31]. BEC: about 15 elements built from a two-note melody, a simple bass and short percussion loops [S24].
+- **How:** step sequencer, modulation and automation instead of changing notes [S7]; a stab can be exported and transposed chromatically in a sampler [S7]; Sangiuliano says he starts from a mood or from a synth sound, and would rather not start from presets [S32].
+- **Why one or two notes (inference):** the motif stays "rhythmic background" and does not take over the role of melody (see 1.2). A bass pattern "not strictly in key with the rest" is mentioned in a guide [S7].
+- **Mistakes:** a motif of 4–8 different notes in the scale; a chord change every bar; a preset lead.
 
-### 3.7 Atmosfery, tekstury, FX
-- Źródło: vinyl crackle, szum taśmy, field recordingi, dźwięki mechaniczne jako perkusja; field recording z sidechainem od kicka daje pompujące tło [S7]; ambient reverb ok. 18% wet i grupa efektów w tekście Attack [S18].
-- Błędy: riser z szumu i „sweep" jako jedyna metoda przejść (zob. sekcja 6); atmosfera tonalnie niezgodna z basem (wniosek).
+### 3.7 Atmospheres, textures, FX
+- Source: vinyl crackle, tape noise, field recordings, mechanical sounds as percussion; a field recording with sidechain from the kick gives a pumping background [S7]; ambient reverb about 18% wet and an effects group in the Attack text [S18].
+- Mistakes: a noise riser and "sweep" as the only transition method (see section 6); an atmosphere tonally at odds with the bass (inference).
 
 ---
 
 ## 4. Groove
 
-### 4.1 Swing: źródła się różnią
-- Poradnik MusicRadar: wszystko na siatce, techno zwykle nie swinguje; przesuwa się tylko nałożone sample [S29].
-- Attack (rolling techno): 131 BPM, swing 20% [S28-A]. Attack (hypnotic): 131 BPM, swing 50% w Ableton [S18] (skala swingu w Live nie jest tożsama z innymi DAW, więc liczba nie przenosi się wprost, wniosek).
-- Attack (dub techno): 145 BPM bez swingu; groove z opóźnień [S14].
-- **Wniosek:** swing jest wyborem stylu; groove tworzy się też bez swingu (delay, przesunięcia, różne długości pętli). Kick zostaje na siatce (zob. `03`).
+### 4.1 Swing: sources differ
+- MusicRadar guide: everything on the grid, techno usually does not swing; only overlaid samples are shifted [S29].
+- Attack (rolling techno): 131 BPM, swing 20% [S28-A]. Attack (hypnotic): 131 BPM, swing 50% in Ableton [S18] (the swing scale in Live is not identical to other DAWs, so the number does not transfer directly, inference).
+- Attack (dub techno): 145 BPM without swing; groove from delays [S14].
+- **Inference:** swing is a style choice; groove can also be created without swing (delay, shifts, different loop lengths). The kick stays on the grid (see `03`).
 
-### 4.2 Velocity, duchy, przesunięcia
-- Źródło: hat z velocity obniżoną do ok. 50% i lekko spóźniony; ciche duchy kicka tuż przed 2 i 4 („wahadło"); ciche duchy klapa; losowy LFO na czasie delaya hatu [S28-A].
-- Sprzeczność: jeden poradnik uważa, że duchy w techno są rzadkie; inny, że ciche duchy (filtrowany szum, rimshot) dodają faktury bez łamania hipnotycznego powtarzania [wyszukiwanie, S33]. Wniosek: używaj oszczędnie.
-- Źródło: losowe przesunięcie velocity ok. 10–20% i timingu o kilka ticków (Beatkitchen, z wyszukiwania; wartości orientacyjne) [S33].
+### 4.2 Velocity, ghosts, shifts
+- Source: hat with velocity lowered to about 50% and slightly late; quiet kick ghosts just before 2 and 4 (a "pendulum"); quiet clap ghosts; random LFO on the hat delay time [S28-A].
+- Contradiction: one guide considers ghosts rare in techno; another says quiet ghosts (filtered noise, rimshot) add texture without breaking the hypnotic repetition [search, S33]. Inference: use sparingly.
+- Source: random variation of velocity about 10–20% and of timing by a few ticks (Beatkitchen, from search; indicative values) [S33].
 
-### 4.3 Polirytm i polimetria
-- Źródło (Ableton Making Music): warstwuj pętle różnej długości na jednym instrumencie; pętle 4- i 5-szesnastkowa zrównują się co 20 szesnastek; trzecia, 3-szesnastkowa, daje powtórzenie co 60; pętla LFO o niezwiązanej długości dodaje dryf [S34].
-- Źródło (Butler): przemieszczenie (displacement) dwóch warstw tej samej długości jest częste; „grouping dissonance" typu 3 na 5 jest w EDM rzadsze [S10].
-- Źródło (Hood): „rytmy w rytmach", ukryte [S31].
-- Wniosek: **bezpieczniej** niż prawdziwa polimetria jest jedna pętla o innej długości (5 ćwierćnut, 3 szesnastki) na tle zwykłych 16 kroków [S29][S34].
+### 4.3 Polyrhythm and polymetre
+- Source (Ableton Making Music): layer loops of different lengths on one instrument; 4- and 5-sixteenth loops realign every 20 sixteenths; a third, 3-sixteenth one, gives a repeat every 60; an LFO loop of unrelated length adds drift [S34].
+- Source (Butler): displacement of two layers of the same length is frequent; "grouping dissonance" of the 3-against-5 type is rarer in EDM [S10].
+- Source (Hood): "rhythms within rhythms", hidden [S31].
+- Inference: **safer** than true polymetre is one loop of a different length (5 quarter notes, 3 sixteenths) against the ordinary 16 steps [S29][S34].
 
-### 4.4 Przykładowe siatki 16-krokowe
-Krok 1 = początek ćwierćnuty 1; ćwierćnuty zaczynają się na krokach 1, 5, 9, 13; `x` = uderzenie, `.` = cisza.
+### 4.4 Example 16-step grids
+Step 1 = start of quarter note 1; quarter notes start at steps 1, 5, 9, 13; `x` = hit, `.` = silence.
 
-**Wzorzec ze źródła (Attack, hypnotic, 131 BPM)** [S18]: zamknięty hat na trzecim kroku każdej ćwierćnuty (kroki 3, 7, 11, 15); snare na kroku 5 taktów 2 i 4 (tak podaje tekst; wygląda to na pozycję „beat 2", ale tekst tego nie rozwija); otwarty hat: takt 2 kroki 5 i 9, takt 4 krok 5; reversed glitch FX: takt 2 kroki 11 i 13; pojedyncza nuta shakera: takt 3 krok 9.
+**Pattern from a source (Attack, hypnotic, 131 BPM)** [S18]: closed hat on the third step of every quarter note (steps 3, 7, 11, 15); snare on step 5 of bars 2 and 4 (so the text says; it looks like the "beat 2" position, but the text does not elaborate); open hat: bar 2 steps 5 and 9, bar 4 step 5; reversed glitch FX: bar 2 steps 11 and 13; a single shaker note: bar 3 step 9.
 ```
-krok:      1 . . . 5 . . . 9 . . . 13 . . .
+step:      1 . . . 5 . . . 9 . . . 13 . . .
 kick:      x . . . x . . . x . . . x  . . .
-hat zamk.: . . x . . . x . . . x . .  . x .
+closed hat:. . x . . . x . . . x . .  . x .
 ```
-**Wzorzec ze źródła (rolling techno, 131 BPM)** [S28-A]: offbeatowy hat plus szybka szesnastka pod spodem, klap na 2 i 4 plus dodatkowe klapy na innych szesnastkach w ciągu dwóch taktów, tomy na zmieniających się szesnastkach; dokładnych pozycji tekst nie podaje (są tylko na zrzutach MIDI).
+**Pattern from a source (rolling techno, 131 BPM)** [S28-A]: offbeat hat plus fast sixteenths underneath, clap on 2 and 4 plus extra claps on other sixteenths across two bars, toms on changing sixteenths; the text gives no exact positions (they are only in the MIDI screenshots).
 
-**Wzorce z mojego wniosku (nie ze źródła; punkty startowe do własnych prób):**
+**Patterns from my inference (not from a source; starting points for your own trials):**
 ```
-5-krokowa pętla (powtarza się co 5 szesnastek, 16 nie dzieli się przez 5):
-krok:      1 2 3 4 5 | 6 7 8 9 10 | 11 12 13 14 15 | 16 ...
-perk.:     x . . x .   x . . x .    x  .  . x  .      x ...
+5-step loop (repeats every 5 sixteenths, 16 is not divisible by 5):
+step:      1 2 3 4 5 | 6 7 8 9 10 | 11 12 13 14 15 | 16 ...
+perc.:     x . . x .   x . . x .    x  .  . x  .      x ...
 ```
-Taka pętla zrównuje się z taktem po 80 szesnastkach (NWW z 5 i 16 = 80, czyli 5 taktów 4/4); to ta sama zasada NWW co w [S34]. Wartość: „przesuwające się" perkusjonalia bez zmiany nut.
+Such a loop realigns with the bar after 80 sixteenths (LCM of 5 and 16 = 80, i.e. 5 bars of 4/4); it is the same LCM principle as in [S34]. Value: "shifting" percussion without changing notes.
 
-Zalecenie (wniosek): jeśli pomysł wymaga zapisania w MusicPlan, trzymaj się wzorców, których pozycje da się wyliczyć (NWW), a nie „wrażenia".
+Recommendation (inference): if an idea needs to be written into a MusicPlan, stick to patterns whose positions can be calculated (LCM), not to an "impression".
 
 ### 4.5 Call and response
-Źródło: odpowiedzi „pytanie–odpowiedź" w perkusji tworzą otwarty hat i odwrócony efekt na przemian w taktach 2 i 4 [S18]. Wniosek: dwa głosy perkusji o różnej barwie wymieniają się w czterotaktowym cyklu; jeden głos nigdy nie gra tego samego co drugi.
+Source: "question–answer" responses in percussion are created by an open hat and a reversed effect alternating in bars 2 and 4 [S18]. Inference: two percussion voices of different timbre swap in a four-bar cycle; one voice never plays the same as the other.
 
-### 4.6 Jak pętla nie nudzi się przez minuty
-- Źródło (Loop 2015, Ableton): King Britt zostawia tylko pętle, których da się słuchać ponad 10 minut; Recloose przesuwa punkt startu, warstwuje pętle różnych długości, odwraca, filtruje, tnie, transponuje; Rietveld: pętla jest „spiralą" (powtórzenie plus ruch do przodu) [S35].
-- Źródło (Charlotte de Witte, MusicRadar): jedna dobra powtarzana pętla jako centrum, a perkusję stale modulować i kształtować [S22].
-- Źródło (MusicRadar, 9 ways): 8- lub 16-taktowa pętla z wszystkimi elementami powtarzana w całym utworze; napięcie z filtra i automatyki [S7].
-
----
-
-## 5. Harmonia i melodia w techno
-
-- **Mało harmonii jest normą** (źródło): melodia i wokal drugorzędne; powtarzane sekwencje zamiast konwencji harmonicznych [S1]; minimal: „rytm i powtórzenie zamiast melodii i liniowego rozwoju" [S12]; dub techno: minimalna harmonia, rzadkie akordy [S13].
-- **Przykłady z poradników:** bas jednej nuty (G powtarzane na większości szesnastek, pojedyncze inne nuty) [S25]; riff basowy, który „nie musi być ściśle w tonacji" [S7]; dwunutowa melodia (BEC) [S24]; jeden akord moll w dub techno (np. D# moll na stabach i tle) [S14].
-- **Mroczny nastrój (teoria):** frygijski to „naturalne moll z obniżoną sekundą", z charakterystyczną małą sekundą nad toniką (Open Music Theory) [S36]. Tryb, małą sekundę i trytony wolno stosować jako *kolor jednego dźwięku* (np. nuta toniki i drugi dźwięk o pół tonu wyżej). **Wniosek:** ciemna barwa pochodzi z 1–2 dźwięków i ich barwy (przester, filtr), nie z progresji.
-- **Dlaczego progresje popychają ku trance/house (wniosek, na podstawie [S2][S3]):** zmiana akordu co 1–2 takty tworzy „narrację" i punkt kulminacyjny; to właśnie trance i house budują na hooku i progresji. Techno zostawia tę rolę rytmowi i barwie.
-- **Napięcie bez zmiany akordu (źródła):**
-  - automatyzacja odcięcia filtra przy wejściu i w przerwach, kształtowanie decay i release [S28];
-  - pogłos na wspólnym aux, ściemniony, z wysyłką podniesioną w narastaniu i cofniętą przed „dropem" [S28];
-  - obniżanie wysokości rida/hat przez 4–8 taktów [S28];
-  - tremolo/auto-pan i filtr dolnoprzepustowy basu w rytmicznym wzorze [S28];
-  - BEC: pogłos w sendach narasta przed dropem, filtr syntezatora otwiera się wraz z utworem [S24];
-  - gęstość perkusji (wniosek).
+### 4.6 How a loop does not get boring for minutes
+- Source (Loop 2015, Ableton): King Britt keeps only loops that can be listened to for over 10 minutes; Recloose moves the start point, layers loops of different lengths, reverses, filters, chops, transposes; Rietveld: a loop is a "spiral" (repetition plus forward motion) [S35].
+- Source (Charlotte de Witte, MusicRadar): one good repeated loop as the centre, and keep modulating and shaping the percussion [S22].
+- Source (MusicRadar, 9 ways): an 8- or 16-bar loop with all elements repeated throughout the track; tension from filter and automation [S7].
 
 ---
 
-## 6. Aranżacja
+## 5. Harmony and melody in techno
 
-### 6.1 Co mówią źródła
-- Techno służy ciągłym setom DJ-skim [S1]. Attack o „The Bells" (Jeff Mills): większość utworów techno ma jeden temat „rozjeżdżany" przez cały czas; „The Bells" ma dwie części (melodia, potem bas), a motyw wchodzi dopiero po ośmiu taktach pętli (ze streszczenia wyszukiwania; pełnego tekstu nie czytano) [S37].
-- Poradnik: 8- lub 16-taktowa pętla powtarzana, a zamiast dużych breakdownów filtrowane edycje i narastania [S7].
-- Charlotte de Witte: aranżacje „stripped down", nowe dźwięki dodaj, gdy są potrzebne; analizuj, co gra w każdej ośmiotaktowej sekcji referencji [S22][S28].
-- Trance dla kontrastu: breakdown bez perkusji, melodia lub atmosfera solo, potem odbudowa; wcześniej lead pokazany w uproszczeniu; bloki 4–32 takty [S3].
-- Wersja DJ: intro i outro po 16 lub 32 takty; dodatkowe takty to miejsce na beatmatching i wymianę basu [S38].
-
-### 6.2 Wersja radiowa a rozszerzona/klubowa (ogólnie, dowolny gatunek)
-- Radio edit: skrócony do ok. 3 minut (typowe wg DJ Tips), przycięte intro i outro [S38].
-- Extended: wersja, jaką chciałby producent, z dłuższymi przerwami; w jednej analizie katalogu 63 wydań mediana wydłużenia to 48 s (tylko wskazówka) [S38].
-- Club mix bywa przeróbką pod parkiet, nie tylko dłuższym cięciem [S38].
-- Techno: **kanonicznej długości nie podają przeczytane źródła** (nie potwierdzono). Brief 4–5 minut mieści się w wersji skróconej względem typowych klubowych.
-
-### 6.2a Wniosek: aranżacja przez odejmowanie
-- Pełna pętla jest stała; sekcje powstają przez wyciszanie i dodawanie warstw (kick, perkusjonalia, rumble, motyw, atmosfera), a nie przez nowe „części".
-- Co zmienia się co 8/16/32 takty: nic nie jest zapisane w źródłach jako reguła (nie potwierdzono). Propozycja do weryfikacji słuchem: co 8 taktów drobna zmiana (jeden głos perkusji, send pogłosu), co 16 wejście/wyjście warstwy, co 32 większa zmiana (rumble, motyw). To rozszerzenie `04`, nie źródło.
-- Przejścia: zamiast riserów odejmowanie i automatyzacja (zob. `04`).
+- **Little harmony is the norm** (source): melody and vocal secondary; repeated sequences instead of harmonic conventions [S1]; minimal: "rhythm and repetition instead of melody and linear development" [S12]; dub techno: minimal harmony, sparse chords [S13].
+- **Examples from guides:** a one-note bass (G repeated on most sixteenths, occasional other notes) [S25]; a bass riff that "does not have to be strictly in key" [S7]; a two-note melody (BEC) [S24]; one minor chord in dub techno (e.g. D# minor on stabs and background) [S14].
+- **Dark mood (theory):** Phrygian is "natural minor with a lowered second", with a characteristic minor second above the tonic (Open Music Theory) [S36]. The mode, minor second and tritones may be used as the *colour of a single note* (e.g. the tonic note and a second note a semitone higher). **Inference:** the dark colour comes from 1–2 notes and their timbre (distortion, filter), not from a progression.
+- **Why progressions push towards trance/house (inference, based on [S2][S3]):** changing the chord every 1–2 bars creates a "narrative" and a climax point; it is exactly trance and house that build on hook and progression. Techno leaves this role to rhythm and timbre.
+- **Tension without changing the chord (sources):**
+  - filter cutoff automation at the entry and in breaks, shaping decay and release [S28];
+  - reverb on a shared aux, darkened, with the send raised in the build and pulled back before the "drop" [S28];
+  - lowering ride/hat pitch over 4–8 bars [S28];
+  - tremolo/auto-pan and a bass low-pass filter in a rhythmic pattern [S28];
+  - BEC: reverb in the sends builds before the drop, the synth filter opens along the track [S24];
+  - percussion density (inference).
 
 ---
 
-## 7. Jak pracują konkretni producenci
+## 6. Arrangement
 
-Tylko to, co mówi źródło. Daty podane tam, gdzie je wiedziałem.
+### 6.1 What the sources say
+- Techno serves continuous DJ sets [S1]. Attack on "The Bells" (Jeff Mills): most techno tracks have one theme "teased out" the whole time; "The Bells" has two parts (melody, then bass), and the motif enters only after eight bars of the loop (from a search summary; the full text was not read) [S37].
+- Guide: an 8- or 16-bar loop repeated, and filtered edits and builds instead of big breakdowns [S7].
+- Charlotte de Witte: "stripped down" arrangements, add new sounds when needed; analyse what plays in each eight-bar section of a reference [S22][S28].
+- Trance for contrast: breakdown without percussion, melody or atmosphere solo, then rebuild; the lead shown earlier in simplified form; blocks of 4–32 bars [S3].
+- DJ version: intro and outro of 16 or 32 bars; the extra bars are room for beatmatching and bass swapping [S38].
+
+### 6.2 Radio version versus extended/club (generally, any genre)
+- Radio edit: shortened to about 3 minutes (typical per DJ Tips), trimmed intro and outro [S38].
+- Extended: the version the producer would like, with longer breaks; in one catalogue analysis of 63 releases the median lengthening is 48 s (only a hint) [S38].
+- A club mix is often a rework for the dancefloor, not just a longer cut [S38].
+- Techno: **the sources read give no canonical length** (not confirmed). A 4–5 minute brief fits a version shortened relative to typical club ones.
+
+### 6.2a Inference: arrangement by subtraction
+- The full loop is constant; sections arise by muting and adding layers (kick, percussion, rumble, motif, atmosphere), not through new "parts".
+- What changes every 8/16/32 bars: nothing is recorded in the sources as a rule (not confirmed). Proposal to verify by ear: a small change every 8 bars (one percussion voice, reverb send), a layer entering/leaving every 16, a bigger change every 32 (rumble, motif). This is an extension of `04`, not a source.
+- Transitions: subtraction and automation instead of risers (see `04`).
+
+---
+
+## 7. How specific producers work
+
+Only what a source says. Dates given where I knew them.
 
 **Robert Hood (Minimal Nation, 1994).**
-- Sprzęt: tani, używany; SH-101, Juno 2, TR-909 kupiony od Geralda Donalda, DX100 pożyczony od Jeffa Millsa, kieszonkowy sekwencer Yamaha QY, miksek czterokanałowy [S31].
-- Bez pogłosu, kompresji ani efektów w nagraniu; pogłos dodał dopiero inżynier masteringu [S31].
-- Zasada: ustalić jedną barwę i jeden wzorzec i trzymać grooveu; „Museum" było pierwszym utworem [S31].
-- „One Touch" nagrane na żywo przez wklejanie partii na QY dla ludzkiego feelu [S31].
-- Idea: „rytmy w rytmach", ukryte (parafraza) [S39].
-- Źródła: [S31] (RBMA 2019), [S39] (podsumowanie z wyszukiwania cytujące RBMA).
+- Gear: cheap, used; SH-101, Juno 2, a TR-909 bought from Gerald Donald, a DX100 borrowed from Jeff Mills, a Yamaha QY pocket sequencer, a four-channel mixer [S31].
+- No reverb, compression or effects in the recording; reverb was added only by the mastering engineer [S31].
+- Principle: settle on one timbre and one pattern and hold the groove; "Museum" was the first track [S31].
+- "One Touch" was recorded live by punching parts into the QY for a human feel [S31].
+- Idea: "rhythms within rhythms", hidden (paraphrase) [S39].
+- Sources: [S31] (RBMA 2019), [S39] (search summary quoting RBMA).
 
 **Jeff Mills.**
-- Zestaw: zwykle dwa niezsynchronizowane TR-909 i TR-808 oraz TB-303; gra na maszynach ręcznie, bez MIDI, startując i zatrzymując je ręcznie [S40].
-- Rada: wybierz jedną maszynę i spróbuj zrobić z nią coś, czego jeszcze nie robiłeś [S40].
-- Występy Paradox: bez próby, tempa i tonacji; sekcje powstają w reakcji na partnera [S40].
-- „Studyjny" opis jest tam krótki; nie opisuje tworzenia płyty krok po kroku [S40]. („The Bells": rozwinięcie z jednego pomysłu perkusyjnego wg [S37]; pełnego tekstu nie czytano.)
+- Setup: usually two unsynchronised TR-909s and a TR-808 and TB-303; plays the machines by hand, without MIDI, starting and stopping them manually [S40].
+- Advice: choose one machine and try to do with it something you have not done yet [S40].
+- Paradox performances: no rehearsal, tempos or keys; sections arise in reaction to the partner [S40].
+- The "studio" description there is short; it does not describe making a record step by step [S40]. ("The Bells": development from one percussive idea according to [S37]; the full text was not read.)
 
 **Surgeon (Anthony Child).**
-- Rig: SOMA Pulsar-23 (stopy, głosy acid, klapy, hat), sekwencer Torso T-1 (jego losowość daje naturalną zmienność), sampler granularny, Blackbox, kontroler Faderfox; całość mieści się w bagażu podręcznym [S41].
-- Live: osiem grup otwartych wzorców MIDI traktowanych jak „utwory"; po około dziesięciu miesiącach tras nagrał je w studiu w kilka tygodni: partie syntezatorowe jako ujęcia z modulacją, potem aranżacja w Ableton [S41].
-- Improwizacja od około ośmiu lat, zaczęta od modularów; sekwencja jako punkt startowy, który pozwala odejść w różne strony [S41].
-- Data wywiadu: nie podano w pobranym tekście.
+- Rig: SOMA Pulsar-23 (kicks, acid voices, claps, hat), Torso T-1 sequencer (its randomness gives natural variation), granular sampler, Blackbox, Faderfox controller; the whole thing fits in carry-on luggage [S41].
+- Live: eight groups of open MIDI patterns treated as "tracks"; after about ten months of touring he recorded them in the studio in a few weeks: synth parts as takes with modulation, then arrangement in Ableton [S41].
+- Improvising for about eight years, started with modulars; a sequence as a starting point that allows going off in different directions [S41].
+- Interview date: not given in the fetched text.
 
 **Enrico Sangiuliano.**
-- Początek zależy od celu: nastrój do przełożenia na dźwięk; melodia na klawiaturze dla emocji, perkusja dla energii fizycznej (parafraza z wyszukiwania; drugi wywiad) [S32][S42].
-- Ostrzega przed startowaniem z presetów: są już ukształtowane i nie niosą własnej osobowości; służą nauce, jak działa maszyna [S32].
-- Studio: głównie w komputerze (Milan), Juno 106, Reaktor jako otwarte środowisko [S32].
+- The start depends on the goal: a mood to translate into sound; a melody on the keyboard for emotion, percussion for physical energy (paraphrase from search; second interview) [S32][S42].
+- Warns against starting from presets: they are already shaped and carry no personality of your own; they serve to learn how a machine works [S32].
+- Studio: mostly in the computer (Milan), Juno 106, Reaktor as an open environment [S32].
 
-**Tom Hades, Luke Slater, BEC, Secret Cinema, Wehbba (przegląd MusicRadar, kwiecień 2026, z sesji z lat 2015–2024)** [S24].
-- Tom Hades: stały kick jako sub; kick przez mocną saturację i kompresję, bounce, return z przesterem, pogłosem konwolucyjnym, delayem z filtrem; sidechain subu [S24].
-- Luke Slater: kick 909 przez Culture Vulture jako duży bas techno; EQ Pultec na masterze [S24].
-- BEC: około 15 elementów z dwunutowej melodii, prostego basu i krótkich pętli [S24].
-- Secret Cinema: losowość w Bitwig i modularze z ograniczeniem do skali; losowe LFO i sekwencery krokowe, żeby pętle perkusyjne nie były sztywne [S24].
-- Wehbba: rolling percussion z mocno przetworzonych rimshotów z jamu na TR-8, saturacja, pogłos, EQ [S24].
+**Tom Hades, Luke Slater, BEC, Secret Cinema, Wehbba (MusicRadar round-up, April 2026, from sessions from 2015–2024)** [S24].
+- Tom Hades: steady kick as sub; kick through heavy saturation and compression, bounce, return with distortion, convolution reverb, delay with filter; sub sidechain [S24].
+- Luke Slater: 909 kick through a Culture Vulture as a big techno bass; Pultec EQ on the master [S24].
+- BEC: about 15 elements from a two-note melody, a simple bass and short loops [S24].
+- Secret Cinema: randomness in Bitwig and modular constrained to a scale; random LFOs and step sequencers so percussion loops are not rigid [S24].
+- Wehbba: rolling percussion from heavily processed rimshots from a TR-8 jam, saturation, reverb, EQ [S24].
 
-**Charlotte de Witte (MusicRadar, wskazówki).** Pętla jako centrum, ciągła modulacja perkusji, buse zamiast samych insertów, losowy tremolo na hat i klap, oszczędna aranżacja; porównanie z referencją podczas pracy [S22]. Nie ma w pobranych tekstach opisu *od czego zaczyna* utwór (nie potwierdzono).
+**Charlotte de Witte (MusicRadar, tips).** The loop as the centre, constant percussion modulation, buses instead of inserts alone, random tremolo on hat and clap, sparse arrangement; comparing with a reference while working [S22]. The fetched texts contain no description of *where she starts* a track (not confirmed).
 
-**Nie udało się potwierdzić źródłem:** Ben Klock (dostępne tylko wzmianki o modularach i „krótkiej powtarzalnej melodii" w jego opisach Klockworks, bez opisu workflow) [wyszukiwanie], Rødhåd (nie znaleziono), Amelie Lens (nie znaleziono procesu), Adam Beyer (nie znaleziono procesu), Reinier Zonneveld (tylko wzmianka o SH-101 i modularach), ANNA (znaleziono tylko opis remiksu, który nie opisuje pisania własnego utworu) [S43].
-
----
-
-## 8. Podstawy komponowania, które tu mają znaczenie
-
-- **Motyw i wariacja.** Źródło: pętla zachowuje „istotę" pod wieloma przekształceniami; łańcuch od Herbie Hancocka do Villalobosa pokazuje, że tekstura i splot basu z perkusją pozostają rozpoznawalne mimo zmiany riffu [S35]. Wniosek: warianty motywu rób przez rytm, rejestr, filtr i skrócenie (zob. `03`).
-- **Powtórzenie a kontrast.** Źródło: spirala powtórzeń i ruchu naprzód (Rietveld) [S35]. Wniosek: w techno kontrast robi zmiana barwy i gęstości, nie nowa melodia.
-- **Napięcie i rozładowanie.** Źródło: filtr, wysyłka pogłosu, pitch rida, pętle (sekcja 5) [S28]. W trance dodatkowo breakdown i hook (sekcja 6) [S3].
-- **Call and response.** W perkusji (sekcja 4.5) [S18]; w melodii zob. `03`.
-- **Rytm jako główny parametr.** Źródła: Hood, Butler [S31][S10]; Sherburne o minimalu [S12].
-- **Ograniczanie materiału („jeden pomysł").** Źródła: Hood (jeden dźwięk i jeden wzorzec) [S31], Mills (jedna maszyna) [S40], BEC (15 elementów z dwóch nut) [S24].
-- **Co jest ponownym użyciem, a co zwykłą praktyką.** Prawnego źródła nie przeczytano (**nie potwierdzono**); poniżej wniosek zgodny z regułą R1 z `23`:
-  - *Zwykła praktyka:* jednorazowe próbki perkusji i barw z bibliotek; własne tłumienie, filtry i przetwarzanie; sample jako materiał surowy (Charlotte de Witte broni samplowania, wg wyszukiwania; pełnego tekstu nie czytano) [S44]; presety do nauki (Sangiuliano) [S32].
-  - *Ponowne użycie, którego unikać w nowym utworze:* nuty, pętle i kanały z innego utworu lub przeróbki; ten sam szablon z innym tempem; sampel hooku; przepisanie cudzej linii z drobną zmianą.
-  - *Test (wniosek):* czy plan wynika z opisanego pomysłu (rytm, jeden–dwa dźwięki, plan zmian) i czy można go wyjaśnić bez wskazywania innego utworu? Zob. R1 i R2 w `23`.
+**Could not be confirmed with a source:** Ben Klock (only mentions of modulars and a "short repetitive melody" in his Klockworks descriptions are available, without a workflow description) [search], Rødhåd (not found), Amelie Lens (no process found), Adam Beyer (no process found), Reinier Zonneveld (only a mention of SH-101 and modulars), ANNA (found only a remix description that does not describe writing her own track) [S43].
 
 ---
 
-## 9. Lista kontrolna i lista błędów
+## 8. Composition basics that matter here
 
-### 9.1 Lista kontrolna przed planem utworu techno (dla modelu piszącego plan nut i próbek)
-1. **Odczytaj `23` i zapisz, jak plan wynika z R1, R2, R3** (sekcja 8).
-2. **Zdecyduj odmianę** (sekcja 2); dla „mroczny i napędzający" to peak-time/driving z hypnotic/industrial; wpisz uzasadnienie.
-3. **Tempo i siatka:** 128–136 BPM w tym kontekście (wniosek); zapisz, czy swing użyty i dlaczego (sekcja 4.1).
-4. **Nie używaj szablonu ani nut z przeróbek cudzych utworów** (R1, sekcja 8).
-5. **Rdzeń:** kick, bas/rumble, perkusja zapisane **przed** melodią (sekcja 3.1–3.4).
-6. **Kick i bas w jednej tonacji**; zapisz nutę kicka (sekcja 3.1).
-7. **Rumble z kicka** z listą kroków i sidechainem (3.2); sprawdź, że rumble nie koliduje z kickiem.
-8. **Perkusjonalia:** co najmniej jeden głos o innej długości pętli (np. 5 ćwierćnut lub 3 szesnastki) (4.3).
-9. **Hat i klap:** velocity zróżnicowane, duchy oszczędnie, otwarty hat na offbeatach (4.2, 4.4).
-10. **Motyw ≤ 2 dźwięki (lub jedna krótka figura), jedna barwa** (3.6, 5); żadnych zmian akordu.
-11. **Brak progresji akordów w stabach** (1.2, 5); jeśli akord jest, to jeden, przetworzony tło-barwą (dub-style).
-12. **Napięcie: filtr, send pogłosu, pitch rida, gęstość** zamiast riserów i dużego breakdownu (5, 6).
-13. **Forma:** intro i outro po 16–32 takty, ewolucja pętli przez dodawanie/odejmowanie (6).
-14. **Plan zmian:** co 8, 16 i 32 takty wypisz, co się zmienia; żadna granica nie zmienia wszystkiego naraz (6.2a, `04`).
-15. **Zapisz źródła decyzji i ocenę nieodsłuchaną** (pomiar nie jest odsłuchem; `23`).
-
-### 9.2 Błędy, po których utwór brzmi jak eurodance/trance z lat 90.
-1. Melodia (hook) jest głównym tematem i rozwija się przez sekcje (1.2 p.1, 5).
-2. Akordy stabów zmieniają się według progresji (1.2 p.2, 5).
-3. Arpeggio po trójdźwięku jako warstwa napędowa (1.2, 5).
-4. Czyste, jasne stabs/pad/supersaw bez przetwarzania (1.2 p.5, 3.6).
-5. Duży breakdown bez perkusji z powrotem hooku (1.2 p.4, 6).
-6. Perkusja z jednej epoki użyta „po bożemu": czyste próbki 808 bez rumble, bez przetwarzania perkusjonaliów (3.1–3.5, 1.2 p.7).
-7. Rolling bass jako melodia basowa z ruchem po stopniach akordu zamiast jednej nuty (3.2, 5).
-8. Zmiana akordu co 1–2 takty jako motor narracji (5).
-9. Formuła 16-taktowych bloków z identyczną zmianą na każdej granicy (6).
-10. Brak rytmu, który „przesuwa się" (same pętle 16-krokowe w tej samej długości) (4.3).
-11. Użycie gotowego szablonu lub nut z przeróbki (R1, sekcja 8).
-12. Pomiar uznany za dowód gatunku (`23`; sekcja 8).
+- **Motif and variation.** Source: a loop keeps its "essence" under many transformations; the chain from Herbie Hancock to Villalobos shows that the texture and the weave of bass and percussion remain recognisable despite a changed riff [S35]. Inference: make motif variants through rhythm, register, filter and shortening (see `03`).
+- **Repetition versus contrast.** Source: a spiral of repetition and forward motion (Rietveld) [S35]. Inference: in techno contrast comes from a change of timbre and density, not a new melody.
+- **Tension and release.** Source: filter, reverb send, ride pitch, loops (section 5) [S28]. In trance additionally breakdown and hook (section 6) [S3].
+- **Call and response.** In percussion (section 4.5) [S18]; in melody see `03`.
+- **Rhythm as the main parameter.** Sources: Hood, Butler [S31][S10]; Sherburne on minimal [S12].
+- **Limiting material ("one idea").** Sources: Hood (one sound and one pattern) [S31], Mills (one machine) [S40], BEC (15 elements from two notes) [S24].
+- **What is reuse and what is ordinary practice.** No legal source was read (**not confirmed**); below is an inference consistent with rule R1 from `23`:
+  - *Ordinary practice:* one-shot percussion and timbre samples from libraries; your own damping, filters and processing; samples as raw material (Charlotte de Witte defends sampling, according to search; the full text was not read) [S44]; presets for learning (Sangiuliano) [S32].
+  - *Reuse to avoid in a new track:* notes, loops and channels from another track or rework; the same template with a different tempo; a hook sample; copying someone else's line with a small change.
+  - *Test (inference):* does the plan follow from a described idea (rhythm, one or two notes, a change plan) and can it be explained without pointing to another track? See R1 and R2 in `23`.
 
 ---
 
-## 10. Czego nie udało się potwierdzić
+## 9. Checklist and list of mistakes
 
-- Definicja „groove techno" i „hypnotic techno" jako osobnych gatunków; tempo hard/industrial techno dziś.
-- Opisy workflow Bena Klocka, Rødhåda, Amelie Lens, Adama Beyera, Reiniera Zonnevelda, ANNY i początku pracy Charlotte de Witte (nie znaleziono tekstu źródłowego, który to opisuje).
-- Typowa długość utworu techno w wersji klubowej (źródła nie podają).
-- Rozkład „co zmienia się co 8/16/32 takty": brak źródła, tylko propozycja (6.2a).
-- Dokładne wzorce 16-krokowe z Attack („rolling techno", „hypnotic"): w tekstach są tylko na zrzutach MIDI; podano tylko to, co jest w tekście.
-- Informacja, że techno stroi kick do 7. stopnia (a wiele muzyki tanecznej do 5.), podana w streszczeniu wyszukiwania Attack: nie znalazłem tego w pobranym tekście tutorialu, więc nie używam jej jako reguły.
-- Książka Butlera „Unlocking the Groove": czytałem tylko jego artykuł z 2001 r. (MTO) i opisy książki, nie sam tekst książki.
-- Rzeczy wymienione jako [wiedza własna]: nazwiska Surgeon i Regis jako referencje hard/industrial.
-- Wartości „dla ucha": nic z tego dokumentu nie zostało odsłuchane; to wiedza z tekstów, nie ocena muzyczna.
-- Żadne wnioski o „oryginalności" nie mają źródła prawnego (sekcja 8).
+### 9.1 Checklist before a techno track plan (for a model writing a plan of notes and samples)
+1. **Read `23` and write down how the plan follows from R1, R2, R3** (section 8).
+2. **Decide the variant** (section 2); for "dark and driving" it is peak-time/driving with hypnotic/industrial; write the justification.
+3. **Tempo and grid:** 128–136 BPM in this context (inference); write down whether swing is used and why (section 4.1).
+4. **Do not use a template or notes from reworks of others' tracks** (R1, section 8).
+5. **Core:** kick, bass/rumble, percussion written **before** the melody (section 3.1–3.4).
+6. **Kick and bass in one key**; write down the kick note (section 3.1).
+7. **Rumble from the kick** with a list of steps and sidechain (3.2); check that the rumble does not collide with the kick.
+8. **Percussion:** at least one voice with a different loop length (e.g. 5 quarter notes or 3 sixteenths) (4.3).
+9. **Hat and clap:** varied velocity, ghosts sparingly, open hat on the offbeats (4.2, 4.4).
+10. **Motif ≤ 2 notes (or one short figure), one timbre** (3.6, 5); no chord changes.
+11. **No chord progression in stabs** (1.2, 5); if there is a chord, it is a single one, processed into background colour (dub-style).
+12. **Tension: filter, reverb send, ride pitch, density** instead of risers and a big breakdown (5, 6).
+13. **Form:** intro and outro of 16–32 bars, loop evolution by adding/removing (6).
+14. **Change plan:** list what changes every 8, 16 and 32 bars; no boundary changes everything at once (6.2a, `04`).
+15. **Record the sources of decisions and the evaluation not yet listened to** (measurement is not listening; `23`).
+
+### 9.2 Mistakes after which a track sounds like 1990s eurodance/trance
+1. Melody (hook) is the main theme and develops across sections (1.2 p.1, 5).
+2. Stab chords change according to a progression (1.2 p.2, 5).
+3. An arpeggio over a triad as a driving layer (1.2, 5).
+4. Clean, bright stabs/pad/supersaw without processing (1.2 p.5, 3.6).
+5. A big breakdown without percussion with the return of the hook (1.2 p.4, 6).
+6. Percussion from one era used "by the book": clean 808 samples without rumble, without processing of percussion (3.1–3.5, 1.2 p.7).
+7. Rolling bass as a bass melody moving along chord degrees instead of one note (3.2, 5).
+8. A chord change every 1–2 bars as the engine of the narrative (5).
+9. A formula of 16-bar blocks with an identical change at every boundary (6).
+10. No rhythm that "shifts" (only 16-step loops of the same length) (4.3).
+11. Use of a ready template or notes from a rework (R1, section 8).
+12. A measurement taken as proof of genre (`23`; section 8).
 
 ---
 
-## Źródła (data dostępu 2026-11-20)
+## 10. What could not be confirmed
 
-Pobrane przez narzędzie streszczające, chyba że napisano inaczej.
+- A definition of "groove techno" and "hypnotic techno" as separate genres; the tempo of hard/industrial techno today.
+- Workflow descriptions of Ben Klock, Rødhåd, Amelie Lens, Adam Beyer, Reinier Zonneveld, ANNA and the start of Charlotte de Witte's work (no source text describing it was found).
+- The typical length of a techno track in a club version (sources do not give it).
+- The distribution of "what changes every 8/16/32 bars": no source, only a proposal (6.2a).
+- The exact 16-step patterns from Attack ("rolling techno", "hypnotic"): in the texts they are only in MIDI screenshots; only what is in the text is given.
+- The information that techno tunes the kick to the 7th degree (and much dance music to the 5th), given in an Attack search summary: I did not find it in the fetched tutorial text, so I do not use it as a rule.
+- Butler's book "Unlocking the Groove": I read only his 2001 article (MTO) and descriptions of the book, not the text of the book itself.
+- Things listed as [own knowledge]: the names Surgeon and Regis as hard/industrial references.
+- "By ear" values: nothing in this document has been listened to; this is knowledge from texts, not a musical judgement.
+- No conclusions about "originality" have a legal source (section 8).
 
-- [S1] Wikipedia, „Techno" — https://en.wikipedia.org/wiki/Techno
-- [S2] Wyniki wyszukiwania porównujące house/techno/trance (Orphiq, Viberate, Splice, MusicianWave, Berklee) — zakresy BPM się różnią; zob. np. https://orphiq.com/resources/house-vs-techno-comparison, https://www.viberate.com/blog/music-analytics/house-music-vs-techno-key-differences-explained/
-- [S3] Wikipedia, „Trance music" — https://en.wikipedia.org/wiki/Trance_music
-- [S4] Wikipedia, „Eurodance" — https://en.wikipedia.org/wiki/Eurodance
-- [S5] MusicRadar, wywiad z Jeffem Millsem — https://www.musicradar.com/news/jeff-mills-interview
-- [S6] Wikipedia, „Techno" i „Minimal techno" (jak S1 i S12; numer zachowany, bo cytowany w 1.2)
-- [S7] MusicRadar/Computer Music, „9 ways to make better techno" (2015) — https://www.musicradar.com/tuition/tech/9-ways-to-make-better-techno-619005
-- [S8] Ableton Blog, „Designing dub chords in Ableton Live with El Choop and Pizza Hotline" — https://www.ableton.com/en/blog/designing-dub-chords-in-ableton-live-with-el-chooppizza-hotline/
-- [S9] Attack Magazine, Synth Secrets: dub techno chords (przeczytano tylko wynik wyszukiwania) — https://www.attackmagazine.com/technique/synth-secrets/dub-techno-synth-chords/
-- [S10] Mark J. Butler, „Turning the Beat Around", Music Theory Online 7.6 (2001) — https://mtosmt.org/issues/mto.01.7.6/mto.01.7.6.butler.html (książka „Unlocking the Groove", Indiana UP 2006, nie czytana)
-- [S11] Wikipedia, „Detroit techno" — https://en.wikipedia.org/wiki/Detroit_techno
-- [S12] Wikipedia, „Minimal techno" — https://en.wikipedia.org/wiki/Minimal_techno
-- [S13] Wikipedia, „Dub techno" — https://en.wikipedia.org/wiki/Dub_techno
+---
+
+## Sources (access date 2026-11-20)
+
+Fetched by a summarising tool unless stated otherwise.
+
+- [S1] Wikipedia, "Techno" — https://en.wikipedia.org/wiki/Techno
+- [S2] Search results comparing house/techno/trance (Orphiq, Viberate, Splice, MusicianWave, Berklee) — BPM ranges differ; see e.g. https://orphiq.com/resources/house-vs-techno-comparison, https://www.viberate.com/blog/music-analytics/house-music-vs-techno-key-differences-explained/
+- [S3] Wikipedia, "Trance music" — https://en.wikipedia.org/wiki/Trance_music
+- [S4] Wikipedia, "Eurodance" — https://en.wikipedia.org/wiki/Eurodance
+- [S5] MusicRadar, interview with Jeff Mills — https://www.musicradar.com/news/jeff-mills-interview
+- [S6] Wikipedia, "Techno" and "Minimal techno" (as S1 and S12; number kept because it is cited in 1.2)
+- [S7] MusicRadar/Computer Music, "9 ways to make better techno" (2015) — https://www.musicradar.com/tuition/tech/9-ways-to-make-better-techno-619005
+- [S8] Ableton Blog, "Designing dub chords in Ableton Live with El Choop and Pizza Hotline" — https://www.ableton.com/en/blog/designing-dub-chords-in-ableton-live-with-el-chooppizza-hotline/
+- [S9] Attack Magazine, Synth Secrets: dub techno chords (only the search result was read) — https://www.attackmagazine.com/technique/synth-secrets/dub-techno-synth-chords/
+- [S10] Mark J. Butler, "Turning the Beat Around", Music Theory Online 7.6 (2001) — https://mtosmt.org/issues/mto.01.7.6/mto.01.7.6.butler.html (the book "Unlocking the Groove", Indiana UP 2006, not read)
+- [S11] Wikipedia, "Detroit techno" — https://en.wikipedia.org/wiki/Detroit_techno
+- [S12] Wikipedia, "Minimal techno" — https://en.wikipedia.org/wiki/Minimal_techno
+- [S13] Wikipedia, "Dub techno" — https://en.wikipedia.org/wiki/Dub_techno
 - [S14] Attack Magazine, Beat Dissected: Basic Channel-style dub techno — https://www.attackmagazine.com/technique/beat-dissected/basic-channel-style-dub-techno/
-- [S15] Wikipedia, „Hardcore (hardcore techno)" — https://en.wikipedia.org/wiki/Hard_techno
-- [S16] Beatport, kategoria „Techno (Peak Time / Driving)" (wynik wyszukiwania; np. https://www.beatport.com/track/amphetamine/16962470)
-- [S17] Mixmag, „Get to know Charlotte de Witte…" (tytuł z wyszukiwania) — https://mixmag.net/feature/get-to-know-charlotte-de-witte-the-belgian-artist-crafting-dense-and-dark-techno
+- [S15] Wikipedia, "Hardcore (hardcore techno)" — https://en.wikipedia.org/wiki/Hard_techno
+- [S16] Beatport, category "Techno (Peak Time / Driving)" (search result; e.g. https://www.beatport.com/track/amphetamine/16962470)
+- [S17] Mixmag, "Get to know Charlotte de Witte…" (title from search) — https://mixmag.net/feature/get-to-know-charlotte-de-witte-the-belgian-artist-crafting-dense-and-dark-techno
 - [S18] Attack Magazine, Beat Dissected: dark cinematic hypnotic techno — https://www.attackmagazine.com/technique/beat-dissected/dark-cinematic-hypnotic-techno/
-- [S19] Wikipedia, „Melodic techno" — https://en.wikipedia.org/wiki/Melodic_techno
-- [S20] Wikipedia, „Tech house" — https://en.wikipedia.org/wiki/Tech_house
-- [S21] Wyniki wyszukiwania „groove techno" (6AM Group, Zip DJ i inne; brak definicji) — np. https://6amgroup.com/whats-the-difference-between-techno-house
-- [S22] MusicRadar, „Charlotte de Witte's top 10 tips for producers" — https://www.musicradar.com/news/tech/charlotte-de-wittes-top-10-tips-for-producers-637781
-- [S23] Attack Magazine, „Adding reverb to a techno kick" — https://www.attackmagazine.com/technique/tutorials/adding-reverb-techno-kick/
-- [S24] MusicRadar, „Record everything all the time – and keep it all: 8 pro techno producers…" (10.04.2026) — https://www.musicradar.com/music-tech/record-everything-all-the-time-and-keep-it-all-8-pro-techno-producers-explain-how-they-create-their-tracks
-- [S25] Attack Magazine, „Warehouse rolling techno bass"; wskazówki o strojeniu kicka z wyszukiwania (MusicRadar, Beatkitchen) — https://www.attackmagazine.com/technique/tutorials/warehouse-rolling-techno-bass/
+- [S19] Wikipedia, "Melodic techno" — https://en.wikipedia.org/wiki/Melodic_techno
+- [S20] Wikipedia, "Tech house" — https://en.wikipedia.org/wiki/Tech_house
+- [S21] Search results for "groove techno" (6AM Group, Zip DJ and others; no definition) — e.g. https://6amgroup.com/whats-the-difference-between-techno-house
+- [S22] MusicRadar, "Charlotte de Witte's top 10 tips for producers" — https://www.musicradar.com/news/tech/charlotte-de-wittes-top-10-tips-for-producers-637781
+- [S23] Attack Magazine, "Adding reverb to a techno kick" — https://www.attackmagazine.com/technique/tutorials/adding-reverb-techno-kick/
+- [S24] MusicRadar, "Record everything all the time – and keep it all: 8 pro techno producers…" (10.04.2026) — https://www.musicradar.com/music-tech/record-everything-all-the-time-and-keep-it-all-8-pro-techno-producers-explain-how-they-create-their-tracks
+- [S25] Attack Magazine, "Warehouse rolling techno bass"; kick tuning tips from search (MusicRadar, Beatkitchen) — https://www.attackmagazine.com/technique/tutorials/warehouse-rolling-techno-bass/
 - [S26] Attack Magazine, Beat Dissected: dark techno rumble — https://www.attackmagazine.com/technique/beat-dissected/dark-techno-rumble/
-- [S27] MusicRadar, „How to program Jeff Mills-style rolling TR-909 drums" — https://www.musicradar.com/how-to/how-to-program-jeff-mills-style-rolling-tr-909-drums
-- [S28] MusicRadar, „14 techno tips" — https://musicradar.com/news/14-techno-tips
+- [S27] MusicRadar, "How to program Jeff Mills-style rolling TR-909 drums" — https://www.musicradar.com/how-to/how-to-program-jeff-mills-style-rolling-tr-909-drums
+- [S28] MusicRadar, "14 techno tips" — https://musicradar.com/news/14-techno-tips
 - [S28-A] Attack Magazine, Beat Dissected: rolling techno — https://www.attackmagazine.com/technique/beat-dissected/rolling-techno/
-- [S29] MusicRadar, „Beat building: how to make a Berlin techno beat" — https://www.musicradar.com/news/beat-building-how-to-make-berlin-techno-beat
-- [S30] jak S28-A (tomy, klapy)
-- [S31] Red Bull Music Academy Daily, „The making of Minimal Nation" (2019) — https://daily.redbullmusicacademy.com/2019/05/robert-hood-minimal-nation-track-by-track
-- [S32] MusicRadar, „Enrico Sangiuliano: don't start from presets…" — https://www.musicradar.com/news/enrico-sangiuliano-dont-start-from-presets-it-can-influence-your-music-in-a-bad-way
-- [S33] Beatkitchen, „Drum programming" i Samplefocus, „How to produce ghost notes" (tylko wyniki wyszukiwania) — https://beatkitchen.io/guides/electronic-music/03-drum-programming/
-- [S34] Ableton, Making Music (D. DeSantis), „Asynchronous or polyrhythmic loops" — https://makingmusic.ableton.com/asynchronous-or-polyrhythmic-loops
-- [S35] Ableton Blog, „Perspectives from Loop: Repetition, variation and sampling" — https://www.ableton.com/en/blog/repetition-variation-and-sampling/
-- [S36] Open Music Theory (wyniki wyszukiwania, opis frygijskiego) — https://pressbooks.nebraska.edu/openmusictheory/?p=184
-- [S37] Attack Magazine, Deconstructed: Jeff Mills, „The Bells" (tylko streszczenie z wyszukiwania) — https://www.attackmagazine.com/technique/synth-secrets/jeff-mills-the-bells-part-1/
-- [S38] DJ Tips, „Your questions: what are original, dub, club & instrumental mixes?" i „What's the difference between original & radio mixes?"; analiza katalogu MixGraph (wyszukiwanie) — https://www.digitaldjtips.com/questions-original-instrumental-dub-club/
-- [S39] RBMA Daily, wywiady z Robertem Hoodem (cytaty ze streszczenia wyszukiwania) — https://daily.redbullmusicacademy.com/2014/03/robert-hood-interview
-- [S40] MusicRadar, wywiad z Jeffem Millsem — https://www.musicradar.com/news/jeff-mills-interview
-- [S41] MusicRadar, wywiad z Surgeonem — https://www.musicradar.com/news/surgeon-interview
-- [S42] 15questions.net, wywiad z Enrico Sangiuliano (wyszukiwanie) — https://15questions.net/interview/enrico-sangiuliano-about-production-technology-and-creativity/
-- [S43] Mixmag, „How ANNA made her Jon Hopkins remix" — https://mixmag.net/feature/anna-tech-studio-jon-hopkins-remix; XLR8R/Vice dla Bena Klocka (wyszukiwanie) — https://www.vice.com/en/article/ben-klock-i-am-not-a-techno-purist
-- [S44] Flood Magazine, „Charlotte de Witte: The Future of Techno" (wyszukiwanie) — https://floodmagazine.com/215647/charlotte-de-witte-the-future-of-techno-digital-cover
+- [S29] MusicRadar, "Beat building: how to make a Berlin techno beat" — https://www.musicradar.com/news/beat-building-how-to-make-berlin-techno-beat
+- [S30] as S28-A (toms, claps)
+- [S31] Red Bull Music Academy Daily, "The making of Minimal Nation" (2019) — https://daily.redbullmusicacademy.com/2019/05/robert-hood-minimal-nation-track-by-track
+- [S32] MusicRadar, "Enrico Sangiuliano: don't start from presets…" — https://www.musicradar.com/news/enrico-sangiuliano-dont-start-from-presets-it-can-influence-your-music-in-a-bad-way
+- [S33] Beatkitchen, "Drum programming" and Samplefocus, "How to produce ghost notes" (search results only) — https://beatkitchen.io/guides/electronic-music/03-drum-programming/
+- [S34] Ableton, Making Music (D. DeSantis), "Asynchronous or polyrhythmic loops" — https://makingmusic.ableton.com/asynchronous-or-polyrhythmic-loops
+- [S35] Ableton Blog, "Perspectives from Loop: Repetition, variation and sampling" — https://www.ableton.com/en/blog/repetition-variation-and-sampling/
+- [S36] Open Music Theory (search results, description of Phrygian) — https://pressbooks.nebraska.edu/openmusictheory/?p=184
+- [S37] Attack Magazine, Deconstructed: Jeff Mills, "The Bells" (search summary only) — https://www.attackmagazine.com/technique/synth-secrets/jeff-mills-the-bells-part-1/
+- [S38] DJ Tips, "Your questions: what are original, dub, club & instrumental mixes?" and "What's the difference between original & radio mixes?"; MixGraph catalogue analysis (search) — https://www.digitaldjtips.com/questions-original-instrumental-dub-club/
+- [S39] RBMA Daily, interviews with Robert Hood (quotes from a search summary) — https://daily.redbullmusicacademy.com/2014/03/robert-hood-interview
+- [S40] MusicRadar, interview with Jeff Mills — https://www.musicradar.com/news/jeff-mills-interview
+- [S41] MusicRadar, interview with Surgeon — https://www.musicradar.com/news/surgeon-interview
+- [S42] 15questions.net, interview with Enrico Sangiuliano (search) — https://15questions.net/interview/enrico-sangiuliano-about-production-technology-and-creativity/
+- [S43] Mixmag, "How ANNA made her Jon Hopkins remix" — https://mixmag.net/feature/anna-tech-studio-jon-hopkins-remix; XLR8R/Vice for Ben Klock (search) — https://www.vice.com/en/article/ben-klock-i-am-not-a-techno-purist
+- [S44] Flood Magazine, "Charlotte de Witte: The Future of Techno" (search) — https://floodmagazine.com/215647/charlotte-de-witte-the-future-of-techno-digital-cover

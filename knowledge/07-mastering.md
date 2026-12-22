@@ -1,38 +1,38 @@
 # Mastering
 
-## Cele głośności i zakres źródeł
+## Loudness targets and scope of sources
 
-Normalizacja odtwarzania nie jest uniwersalnym standardem artystycznego masteringu. Dobierz poziom do materiału, przeznaczenia i odsłuchu A/B; nie stosuj jednej wartości do wszystkich gatunków ani osobnego mastera dla każdej platformy z automatu.
+Playback normalization is not a universal standard for artistic mastering. Choose the level according to the material, purpose and A/B listening; do not apply one value to all genres or automatically make a separate master for every platform.
 
-Sprawdzone 2026-10-18: [Spotify for Artists](https://support.spotify.com/nl-en/artists/article/loudness-normalization/) opisuje Normal −14 LUFS, Loud −11 i Quiet −19. Zaleca −14 LUFS integrated i TP poniżej −1 dBTP; dla głośniejszych masterów TP poniżej −2 dBTP. Normalizacja działa podczas odtwarzania i nie obejmuje wszystkich urządzeń/trybów. To konkretna rekomendacja Spotify, nie dowód obowiązkowego poziomu dla całej muzyki.
+Checked 2026-10-18: [Spotify for Artists](https://support.spotify.com/nl-en/artists/article/loudness-normalization/) describes Normal −14 LUFS, Loud −11 and Quiet −19. It recommends −14 LUFS integrated and TP below −1 dBTP; for louder masters TP below −2 dBTP. Normalization happens during playback and does not cover all devices/modes. This is Spotify's specific recommendation, not proof of a mandatory level for all music.
 
-Dawna tabela innych platform pochodziła z opracowania wtórnego. Nie używaj jej jako aktualnej specyfikacji dostawy bez sprawdzenia dokumentacji odbiorcy. Nie przypisuj też konkretnej platformy publikacji użytkownikowi bez briefu.
+The earlier table for other platforms came from a secondary write-up. Do not use it as a current delivery specification without checking the recipient's documentation. Also do not attribute a specific publishing platform to the user without a brief.
 
-Punkt pracy ustal na krótkich porównaniach: zachowane transjenty, czytelność basu/wokalu, brak pompowania i zniekształceń, poprawne wybrzmienia. Zmierz integrated oraz short-term LUFS, TP i dynamikę; uzupełnij odsłuchem. Wersja klubowa i streamingowa mają sens, gdy wymagają tego cel i różnice odsłuchowe, a nie tylko różne nazwy platform.
+Set the working point from short comparisons: preserved transients, clear bass/vocal, no pumping or distortion, correct tails. Measure integrated and short-term LUFS, TP and dynamics; complete this by listening. A club version and a streaming version make sense when the goal and audible differences call for them, not merely different platform names.
 
-## True peak i kodeki (Mastering The Mix)
-- Mierniki sampli w DAW nie pokazują szczytów między próbkami. Po rekonstrukcji w przetworniku i po kodowaniu do AAC, MP3 lub Opus szczyt rośnie.
-- Dobra praktyka to −1 dBTP. Hity z czasów loudness war miały od +1 do +3 dBTP i słychać w nich zniekształcenia.
-- W FL ustaw sufit limitera tak, żeby **zmierzony** true peak (`audio_analyze_file` → `loudness.true_peak_dbtp`) był ≤ −1 dBTP. Sam sufit −0,2 dB (jak w niektórych poradnikach) nie wystarcza przy publikacji na streaming.
+## True peak and codecs (Mastering The Mix)
+- Sample meters in a DAW do not show inter-sample peaks. After reconstruction in the converter and after encoding to AAC, MP3 or Opus the peak grows.
+- Good practice is −1 dBTP. Hits from the loudness war era had +1 to +3 dBTP, and distortion is audible in them.
+- In FL set the limiter ceiling so that the **measured** true peak (`audio_analyze_file` → `loudness.true_peak_dbtp`) is ≤ −1 dBTP. A −0.2 dB ceiling alone (as in some guides) is not enough when publishing to streaming.
 
-## Przykładowe procesory w FL — dobieraj tylko potrzebne
-1. **Parametric EQ 2**: korekcja potwierdzonego problemu. Nie dodawaj high-passu ani podbicia góry automatycznie; sprawdź wpływ na fazę, transjenty i balans.
-2. **Saturacja** (Fruity Blood Overdrive lub Soundgoodizer na małym mixie): bardzo lekko.
-3. **Kompresja** (Maximus wielopasmowo albo Fruity Limiter w trybie COMP): 2:1, redukcja 1–2 dB. Na górze szybszy attack i release, na dole i w środku wolniejsze.
-4. **Korekcja tonalna** (Parametric EQ 2): szerokie, łagodne ruchy, na przykład shelf powietrza.
-5. **Stereo** (Stereo Shaper): tylko jeśli potrzeba, nigdy nie poszerzaj dołu.
-6. **Limiter** (Fruity Limiter albo Maximus): gain do docelowego LUFS, sufit ustawiony tak, żeby zmierzony true peak był ≤ −1 dBTP.
+## Example processors in FL — pick only what is needed
+1. **Parametric EQ 2**: correction of a confirmed problem. Do not add a high-pass or a top boost automatically; check the effect on phase, transients and balance.
+2. **Saturation** (Fruity Blood Overdrive or Soundgoodizer at a small mix): very light.
+3. **Compression** (Maximus multiband or Fruity Limiter in COMP mode): 2:1, 1–2 dB reduction. Faster attack and release in the highs, slower in the lows and mids.
+4. **Tonal correction** (Parametric EQ 2): wide, gentle moves, for example an air shelf.
+5. **Stereo** (Stereo Shaper): only if needed, never widen the low end.
+6. **Limiter** (Fruity Limiter or Maximus): gain to the target LUFS, ceiling set so that the measured true peak is ≤ −1 dBTP.
 
-Ładowanie i parametry: `plugins_load` na Master (wymaga `allow_master`), mapa parametrów przez `plugins_scan_parameters`, zmiany przez `fl_set_plugin_param` i `fl_set_plugin_param_display`. Zawsze po kolei, z odczytem po każdej zmianie.
+Loading and parameters: `plugins_load` on Master (requires `allow_master`), parameter map through `plugins_scan_parameters`, changes through `fl_set_plugin_param` and `fl_set_plugin_param_display`. Always one at a time, with a read after every change.
 
-## Pętla masteringu (procedura dla modelu)
-1. Wyrenderuj premaster i zmierz go (`audio_analyze_file`): LUFS, TP, pasma, korelacja, crest factor.
-2. Zmierz referencję tym samym narzędziem (`audio_compare_files`).
-3. Ustal cel w jednym zdaniu, na przykład „−12 LUFS, TP −1, mniej 200–400 Hz o około 1 dB, dół jak referencja”.
-4. Wprowadź **jedną** zmianę, wyrenderuj i zmierz.
-5. Słuchaj przy wyrównanej głośności (ścisz referencję do poziomu mastera), a nie głośniej-lepiej.
-6. Porównaj warianty i zatrzymaj iteracje, jeśli nie ma poprawy. Ustal budżet prób i zostaw możliwość cofnięcia zmian; zgodne LUFS nie zastępuje oceny muzycznej.
-7. Zapisz końcowe liczby w notatce projektu: LUFS, TP, LRA, crest, korelacja i sha256 pliku.
+## Mastering loop (procedure for the model)
+1. Render the premaster and measure it (`audio_analyze_file`): LUFS, TP, bands, correlation, crest factor.
+2. Measure the reference with the same tool (`audio_compare_files`).
+3. State the goal in one sentence, for example “−12 LUFS, TP −1, about 1 dB less at 200–400 Hz, low end like the reference”.
+4. Make **one** change, render and measure.
+5. Listen at matched loudness (turn the reference down to the master's level), not louder-is-better.
+6. Compare the variants and stop iterating if there is no improvement. Set a budget of attempts and keep the ability to undo changes; matching LUFS does not replace musical judgement.
+7. Record the final numbers in the project note: LUFS, TP, LRA, crest, correlation and the file's sha256.
 
-## Czerwone flagi
-- `clipped_samples` > 0, TP > −1 dBTP (dla streamingu), niska korelacja lub mały crest factor wymagające oceny w kontekście (nie uniwersalny dowód błędu), nagłe skoki short-term LUFS między sekcjami niezgodne z aranżacją.
+## Red flags
+- `clipped_samples` > 0, TP > −1 dBTP (for streaming), low correlation or a small crest factor that need judging in context (not universal proof of an error), sudden short-term LUFS jumps between sections that do not match the arrangement.

@@ -126,12 +126,12 @@ def midi_setup_epilog(platform_name: str | None = None) -> str:
             else "Set FL_BRIDGE_MIDI_PORT to its exact endpoint name first."
         )
         return (
-            "After this, configure a virtual MIDI endpoint yourself; PostFader "
+            "After this, configure a virtual MIDI endpoint yourself; this server "
             "does not install or configure a MIDI driver. %s In FL Studio: "
             "Options > MIDI settings > Input, select that endpoint, enable it, "
             "set Controller type to 'Universal Bridge', and note its Port "
             "number. Under Output, give the paired endpoint the SAME Port "
-            "number. Then reload the script and verify with: postfader-doctor"
+            "number. Then reload the script and verify with fl_state scope 'connection'."
             % port_line
         )
     return (
@@ -140,7 +140,7 @@ def midi_setup_epilog(platform_name: str | None = None) -> str:
         "and note its Port number. Under Output, give the same port the SAME "
         "Port number -- the bridge replies over MIDI output and refuses to "
         "start without it. Then View > Script output > Reload script. Verify "
-        "with: postfader-doctor"
+        "with fl_state scope 'connection'."
     )
 
 
@@ -196,9 +196,9 @@ def deploy(override: str | None = None) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="postfader-install-bridge",
+        prog="python -m fl_studio.bridge.install",
         description=(
-            "Install the PostFader MIDI bridge into FL Studio so the MCP "
+            "Install the Universal Bridge MIDI script into FL Studio so the MCP "
             "server can reach a running project."
         ),
         epilog=midi_setup_epilog(),

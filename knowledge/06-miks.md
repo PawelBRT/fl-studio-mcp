@@ -1,64 +1,64 @@
-# Miks
+# Mix
 
-## Kolejność pracy (praktyka; kolejność za beatstorapon)
-1. **Balans głośności i panoramy** bez wtyczek. Zacznij od stopy i basu, potem element prowadzący (lead lub wokal), potem reszta.
-2. **Wybierz właściciela dołu**: stopa albo bas dominuje w 40–60 Hz, drugie ustępuje.
-3. **Tnij tylko udowodnione konflikty** (`mix_masking_recommendations`, `audio_analyze_masking`). Nie EQ-uj wszystkiego profilaktycznie.
-4. **Kontrola dynamiki**: kompresja i sidechain.
-5. **Przestrzeń**: pogłos i delay przez sendy.
-6. **Porównanie z referencją przy wyrównanej głośności.**
-7. **Zostaw zapas pod mastering**: unikaj niezamierzonego clippingu. −6 dBFS to możliwy punkt roboczy, nie obowiązkowy standard. Zapisz, które procesory sumy są częścią zamierzonego brzmienia.
+## Order of work (practice; order after beatstorapon)
+1. **Level and panorama balance** without plug-ins. Start with kick and bass, then the leading element (lead or vocal), then the rest.
+2. **Choose the owner of the low end**: kick or bass dominates at 40–60 Hz, the other one gives way.
+3. **Cut only proven conflicts** (`mix_masking_recommendations`, `audio_analyze_masking`). Do not EQ everything as a precaution.
+4. **Dynamics control**: compression and sidechain.
+5. **Space**: reverb and delay through sends.
+6. **Comparison with the reference at matched loudness.**
+7. **Leave headroom for mastering**: avoid unintended clipping. −6 dBFS is a possible working point, not a mandatory standard. Note which master bus processors are part of the intended sound.
 
-## Gain staging (praktyka)
-- Ścieżki w okolicy −18 dBFS RMS (około −12 dBFS w szczycie) dają zapas i właściwą pracę wtyczek modelujących sprzęt.
-- Narzędzie: `mix_create_gain_stage_plan`. Zmiany wprowadza `fl_set_mixer_volume_db`, zawsze z odczytem po zmianie.
-- Suma: szczyty od −6 do −3 dBFS przed masteringiem.
+## Gain staging (practice)
+- Tracks around −18 dBFS RMS (about −12 dBFS peak) give headroom and let hardware-modelling plug-ins work properly.
+- Tool: `mix_create_gain_stage_plan`. Changes are applied by `fl_set_mixer_volume_db`, always with a read after the change.
+- Master: peaks from −6 to −3 dBFS before mastering.
 
-## Mapa częstotliwości (Produce Like A Pro, praktyka)
-| Zakres | Charakter | Typowe działanie |
+## Frequency map (Produce Like A Pro, practice)
+| Range | Character | Typical action |
 |---|---|---|
-| < 30 Hz | rumble, niesłyszalne | usuwaj niepożądany rumble po sprawdzeniu; nie filtruj każdej ścieżki automatycznie |
-| 40–60 Hz | „dół” stopy i subu | jeden właściciel |
-| 50–80 Hz | „bottom” basu i stopy | |
-| 120–240 Hz | pełnia, „fatness” werbla | |
-| 200–500 Hz | błoto, buczenie, „boxy” (stopa ~400 Hz „hollow”) | wąskie cięcia na zbyt wielu ścieżkach |
-| 500 Hz–1 kHz | „honk”, nosowość | |
-| 2–5 kHz | obecność, czytelność; atak stopy 3–5 kHz | ostrożnie, bo łatwo o ostrość |
-| 4–8 kHz | sybilanty (wokal 4–7 kHz), ostrość | de-esser, dynamiczne EQ |
-| 6–10 kHz | sizzle hi-hatów | |
-| 10–15 kHz | powietrze | szeroki, łagodny shelf |
+| < 30 Hz | rumble, inaudible | remove unwanted rumble after checking; do not filter every track automatically |
+| 40–60 Hz | “bottom” of kick and sub | one owner |
+| 50–80 Hz | “bottom” of bass and kick | |
+| 120–240 Hz | fullness, snare “fatness” | |
+| 200–500 Hz | mud, booming, “boxy” (kick ~400 Hz “hollow”) | narrow cuts on too many tracks |
+| 500 Hz–1 kHz | “honk”, nasality | |
+| 2–5 kHz | presence, clarity; kick attack 3–5 kHz | carefully, harshness comes easily |
+| 4–8 kHz | sibilants (vocal 4–7 kHz), harshness | de-esser, dynamic EQ |
+| 6–10 kHz | hi-hat sizzle | |
+| 10–15 kHz | air | wide, gentle shelf |
 
-Dobierz szerokość i wielkość korekcji do problemu. Kierunek ruchu EQ nie wynika z tabeli ani reguły „zawsze tnij wąsko”. Porównuj przy wyrównanej głośności.
+Match the width and size of a correction to the problem. The direction of an EQ move does not follow from the table or from an “always cut narrow” rule. Compare at matched loudness.
 
-## Stopa i bas (Armada Music University)
-- **Dół mono.** Stopa mono. Na basie EQ w trybie mid/side z low-cutem na kanale side przy 120 Hz. Rdzeń 50–120 Hz zostaje w środku.
-- **Sidechain.** Kompresor na basie z kluczem od stopy, hard attack, release taki, żeby bas wracał razem z wybrzmieniem stopy. Alternatywa to LFO lub volume shaper z wzorcem 4/4 albo ręczna automatyzacja. W FL: na kanale stopy włącz send do kanału basu jako „sidechain”, a w Fruity Limiter (tryb COMP) na basie wybierz ten sidechain jako wejście.
-- **Strojenie tonalnej stopy** rozważ, jeśli jej długi ogon koliduje z basem. Krótka lub szumowa stopa nie wymaga obowiązkowego strojenia.
-- **Przycinanie i crossfade** w miejscu nakładania się stopy i basu. Nie wycinaj całego ogona subu stopy.
-- **Faza.** Sprawdź oscyloskopem albo korelacją w mono. Do wyrównania wolisz drobne opóźnienie niż obrót fazy.
+## Kick and bass (Armada Music University)
+- **Mono low end.** Kick in mono. On the bass, EQ in mid/side mode with a low cut on the side channel at 120 Hz. The 50–120 Hz core stays in the middle.
+- **Sidechain.** A compressor on the bass keyed by the kick, hard attack, release such that the bass returns as the kick decays. The alternative is an LFO or volume shaper with a 4/4 pattern, or manual automation. In FL: on the kick channel enable a “sidechain” send to the bass channel, and in Fruity Limiter (COMP mode) on the bass select that sidechain as the input.
+- **Tuning a tonal kick** is worth considering if its long tail collides with the bass. A short or noisy kick does not require tuning.
+- **Trimming and crossfades** where kick and bass overlap. Do not cut off the whole sub tail of the kick.
+- **Phase.** Check with an oscilloscope or mono correlation. To align, prefer a small delay over flipping the phase.
 
-## Kompresja (praktyka)
-- Grupy perkusji: 2–4:1, attack 10–30 ms (żeby przepuścić transjent), release do tempa, redukcja 2–4 dB.
-- Bas: 3–4:1, redukcja 3–6 dB plus sidechain.
-- Wokal: 3–4:1, redukcja 3–6 dB, czasem dwa kompresory szeregowo po 2–3 dB.
-- Kompresja równoległa (New York) na perkusji: mocna kompresja na sendzie domieszana 20–40%.
+## Compression (practice)
+- Drum groups: 2–4:1, attack 10–30 ms (to let the transient through), release to tempo, 2–4 dB reduction.
+- Bass: 3–4:1, 3–6 dB reduction plus sidechain.
+- Vocal: 3–4:1, 3–6 dB reduction, sometimes two compressors in series at 2–3 dB each.
+- Parallel (New York) compression on drums: heavy compression on a send blended in at 20–40%.
 
-## Stereo i głębia
-- Mono: stopa, sub, bas (dół), główny wokal, werbel.
-- Szeroko: pady, supersawy, pogłosy, perkusjonalia. Hi-haty lekko z boku.
-- Sprawdzaj kompatybilność mono: `audio_analyze_file` podaje `stereo.correlation`. Wartość poniżej około 0,3 to sygnał ostrzegawczy.
-- Głębia: bliżej dają jasność, transjenty i głośność; dalej dają low-pass, więcej pogłosu i ciszej.
-- Pogłos i delay jako sendy z high-passem (200–400 Hz) i low-passem (6–10 kHz) na powrocie, żeby nie zamulały.
+## Stereo and depth
+- Mono: kick, sub, bass (low end), lead vocal, snare.
+- Wide: pads, supersaws, reverbs, percussion. Hi-hats slightly to the side.
+- Check mono compatibility: `audio_analyze_file` reports `stereo.correlation`. A value below about 0.3 is a warning sign.
+- Depth: brightness, transients and loudness bring things closer; a low-pass, more reverb and lower level push them back.
+- Reverb and delay as sends with a high-pass (200–400 Hz) and a low-pass (6–10 kHz) on the return, so they do not muddy the mix.
 
-## Narzędzia MCP do miksu
-- Diagnoza: `mix_doctor`, `mix_masking_recommendations`, `audio_analyze_masking`, `mix_reference_recommendations`.
+## MCP tools for mixing
+- Diagnosis: `mix_doctor`, `mix_masking_recommendations`, `audio_analyze_masking`, `mix_reference_recommendations`.
 - Plan: `mix_create_plan`, `mix_create_gain_stage_plan`, `processing_plan`.
-- Wykonanie (tryb zapisu, z odczytem po zmianie): `fl_set_mixer_volume_db`, `fl_set_mixer_pan`, `fl_set_track_eq`, `fl_route_channel_to_mixer`, `fl_set_mixer_send`, `plugins_load`, `fl_set_plugin_param`.
-- Kontrola szczytów w trakcie odtwarzania: `mix_start_peak_watch` i `mix_get_peak_watch`.
+- Execution (write mode, with a read after the change): `fl_set_mixer_volume_db`, `fl_set_mixer_pan`, `fl_set_track_eq`, `fl_route_channel_to_mixer`, `fl_set_mixer_send`, `plugins_load`, `fl_set_plugin_param`.
+- Peak monitoring during playback: `mix_start_peak_watch` and `mix_get_peak_watch`.
 
-## Checklista miksu
-- [ ] Brak clippingu na kanałach i sumie, a suma ma szczyt w okolicy −6 dBFS.
-- [ ] Dół mono, korelacja stereo dodatnia.
-- [ ] Stopa i bas słyszalne osobno na małym głośniku (sprawdź sumę w mono i z low-cutem 100 Hz).
-- [ ] Element prowadzący czytelny w każdej sekcji.
-- [ ] Porównanie z referencją przy wyrównanej głośności (bez masteringu na miksie).
+## Mix checklist
+- [ ] No clipping on channels or master, and the master peaks around −6 dBFS.
+- [ ] Mono low end, positive stereo correlation.
+- [ ] Kick and bass audible separately on a small speaker (check the master in mono and with a 100 Hz low cut).
+- [ ] The leading element is clear in every section.
+- [ ] Comparison with the reference at matched loudness (no mastering on the mix).

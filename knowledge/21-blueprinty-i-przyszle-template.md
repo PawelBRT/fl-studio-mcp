@@ -1,196 +1,196 @@
-# Blueprinty — od instrukcji do przyszłych template’ów FL Studio
+# Blueprints — from instructions to future FL Studio templates
 
-19.10.2026. Status: **specyfikacje koncepcyjne i ćwiczenia, nie gotowe FLP/FST**.
-Synteza analiz z rozdziału 19. Nie są to oryginalne projekty ani dokładne mapy
-utworów artystów. Celem jest odtwarzalna organizacja i możliwość zmiany muzyki,
-nie identyczny hook w każdym nowym utworze. Przykłady zakładają 4/4 i stałe tempo.
+19.10.2026. Status: **conceptual specifications and exercises, not finished FLP/FST files**.
+Synthesis of the analyses from chapter 19. These are not original projects or exact maps of
+artists' tracks. The goal is a reproducible organisation and the ability to change the music,
+not an identical hook in every new track. The examples assume 4/4 and a constant tempo.
 
-Dane sześciu map sekcji zapisano także w [blueprinty-1.0.json](przyklady/blueprinty-1.0.json)
-do dalszego wykorzystania. To format dokumentacyjny, **nie** wejście
-`arrangement_build` ani uruchamialna receptura brokera. Potrzebne jest jeszcze
-powiązanie rzeczywistych zasobów, patternów, celów i dostępnych operacji.
+The data of the six section maps is also stored in [blueprinty-1.0.json](przyklady/blueprinty-1.0.json)
+for further use. It is a documentation format, **not** input for
+`arrangement_build` or a runnable broker recipe. It is still necessary to
+connect real assets, patterns, targets and available operations.
 
-## Trzy oddzielne warstwy
+## Three separate layers
 
-1. **Studio Base:** role kanałów, sprawdzony routing, referencja, zapis i pomiar.
-   Bez obowiązkowej tonacji, melodii, wybranego brzmienia i limitera.
-2. **Blueprint aranżacji:** długości i funkcje sekcji, paleta ról, wariacje,
-   sposoby przejść. Można zastosować do już istniejących materiałów.
-3. **Przykład edukacyjny:** konkretne własne nuty/audio i ustawienia do porównań.
-   Nie ładuje się domyślnie do każdego projektu.
+1. **Studio Base:** channel roles, verified routing, reference, saving and measurement.
+   Without a mandatory key, melody, chosen sound or limiter.
+2. **Arrangement blueprint:** section lengths and functions, role palette, variations,
+   transition methods. Can be applied to existing material.
+3. **Educational example:** specific own notes/audio and settings for comparisons.
+   It is not loaded into every project by default.
 
-## Wspólna baza techniczna
+## Shared technical base
 
-Role: KICK, DRUMS, PERC, SUB, MID_BASS, CHORDS, LEAD, RESPONSE, PAD, VOCAL,
-ATMOS, FX. Nie każda jest potrzebna w każdym projekcie. Numery kanałów/insertów
-przypisujemy dopiero po sprawdzeniu sesji; numer Playlist nie jest numerem miksera.
+Roles: KICK, DRUMS, PERC, SUB, MID_BASS, CHORDS, LEAD, RESPONSE, PAD, VOCAL,
+ATMOS, FX. Not every one is needed in every project. Channel/insert numbers
+are assigned only after checking the session; a Playlist number is not a mixer number.
 
-Przykładowy graf: źródła → DRUM/BASS/MUSIC/VOCAL BUS → PREMASTER → MASTER.
-FX returns również mają jedną jawną drogę do sumy. Źródło skierowane do BUS
-nie powinno nieświadomie grać drugi raz prosto na Master. Ghost sidechain
-steruje detektorem, ale nie trafia słyszalnie do wyjścia. Referencja ma omijać
-przetwarzanie własnego utworu i nie może przypadkiem wejść do eksportu.
-Jeśli procesory są na Master, wyjście referencji na Master ich nie ominie:
-trzeba zastosować sprawdzony inny tor monitorowania albo przenieść własne
-przetwarzanie na PREMASTER, z pozostawieniem bezpiecznego toru odsłuchu.
+Example graph: sources → DRUM/BASS/MUSIC/VOCAL BUS → PREMASTER → MASTER.
+FX returns also have one explicit path to the sum. A source routed to a BUS
+should not unknowingly play a second time straight to Master. A ghost sidechain
+drives the detector but does not reach the output audibly. The reference should bypass
+the processing of your own track and must not accidentally enter the export.
+If processors are on Master, sending the reference output to Master will not bypass them:
+you must use another verified monitoring path or move your own
+processing to PREMASTER, leaving a safe listening path.
 
-## B01 — Melodyczny extended trance
+## B01 — Melodic extended trance
 
-Inspiracje metody: Ottaviani + Armin, T01/T02/T03/T06/T10. Autorski skrót
-do 176 taktów zamiast automatycznego użycia każdego 192-taktowego przykładu.
-136 BPM → **310,59 s, ok. 5:11**, bez ogona renderu.
+Method inspirations: Ottaviani + Armin, T01/T02/T03/T06/T10. An original shortening
+to 176 bars instead of automatically using every 192-bar example.
+136 BPM → **310.59 s, about 5:11**, without the render tail.
 
-| Takty | Funkcja | Rozwój |
+| Bars | Function | Development |
 |---|---|---|
-| 1–16 | DJ intro | rytm, mało dominującej harmonii |
-| 17–48 | Groove | bas, zapowiedź nut/progresji, krótki pluck |
-| 49–64 | Temat A | rozpoznawalna fraza, bez wszystkich warstw naraz |
-| 65–96 | Breakdown | harmonia, pełniejszy temat, kontrast rejestru i gęstości |
-| 97–112 | Napięcie | odpowiedź/puls, kontrolowany ogon przestrzeni |
-| 113–144 | Kulminacja | pełny groove, temat i późniejszy wariant odpowiedzi |
-| 145–176 | DJ outro | odejmowanie melodii, zostaje czytelny rytm |
+| 1–16 | DJ intro | rhythm, little dominant harmony |
+| 17–48 | Groove | bass, a hint of notes/progression, short pluck |
+| 49–64 | Theme A | recognisable phrase, without all layers at once |
+| 65–96 | Breakdown | harmony, fuller theme, contrast of register and density |
+| 97–112 | Tension | answer/pulse, controlled space tail |
+| 113–144 | Climax | full groove, theme and a later variant of the answer |
+| 145–176 | DJ outro | removing melody, a clear rhythm remains |
 
-Test: temat działa bez FX; lead i odpowiedź mają osobne funkcje; intro/outro
-dają miejsce drugiemu nagraniu. Nie wymusza strojów ani presetów artystów.
+Test: the theme works without FX; lead and answer have separate functions; intro/outro
+leave room for the second record. Does not force artists' tunings or presets.
 
 ## B02 — Groove techno / tech-trance
 
-Inspiracje metody: Cox — jam, Picotto — charakter basu i kontrast,
-T03/T05/T08/T09/T11. 134 BPM, **192 takty, 343,88 s ≈ 5:44**.
+Method inspirations: Cox — jam, Picotto — bass character and contrast,
+T03/T05/T08/T09/T11. 134 BPM, **192 bars, 343.88 s ≈ 5:44**.
 
-| Takty | Funkcja | Rozwój |
+| Bars | Function | Development |
 |---|---|---|
-| 1–16 | Intro | kick i wybrane akcenty |
-| 17–32 | Bas | jeden charakterystyczny rytm |
-| 33–64 | Groove A | riff, filtrowanie, mikrozmiany |
-| 65–96 | Ewolucja | wariant perkusji albo obwiedni, nie kolejny przypadkowy lead |
-| 97–112 | Redukcja | celowe ograniczenie jednej roli, zachowany ruch |
-| 113–144 | Groove B | najlepszy fragment wariantu/jamu |
-| 145–176 | Mutacja | nowy akcent lub odpowiedź istniejącego motywu |
-| 177–192 | Outro | rytmiczna przestrzeń do miksowania |
+| 1–16 | Intro | kick and selected accents |
+| 17–32 | Bass | one characteristic rhythm |
+| 33–64 | Groove A | riff, filtering, micro-changes |
+| 65–96 | Evolution | percussion or envelope variant, not another random lead |
+| 97–112 | Reduction | deliberate limiting of one role, movement preserved |
+| 113–144 | Groove B | best fragment of the variant/jam |
+| 145–176 | Mutation | new accent or answer of an existing motif |
+| 177–192 | Outro | rhythmic space for mixing |
 
-Test: fragment bez leada sam podtrzymuje groove. Wariant tech-trance może mieć
-dłuższy break i womp, ale nie jest to wymagane dla groove techno.
+Test: a fragment without the lead sustains the groove on its own. The tech-trance variant may have
+a longer break and womp, but this is not required for groove techno.
 
 ## B03 — French house / sample laboratory
 
-Inspiracje metody: różne epoki Daft Punk; nie mieszamy ich automatycznie.
-T07/T08/T09/T12. 128 BPM, **176 taktów, 330 s = 5:30**.
+Method inspirations: different eras of Daft Punk; we do not mix them automatically.
+T07/T08/T09/T12. 128 BPM, **176 bars, 330 s = 5:30**.
 
-| Takty | Funkcja |
+| Bars | Function |
 |---|---|
-| 1–16 | Intro perkusyjne |
-| 17–32 | Bas i groove |
-| 33–64 | Główny samplowany motyw, ewolucja filtra |
-| 65–80 | Break, zmiana kombinacji źródeł |
-| 81–112 | Powrót z inną odpowiedzią lub artykulacją |
-| 113–128 | Wariant rytmu/cięć |
-| 129–144 | Finał groove’u |
+| 1–16 | Percussion intro |
+| 17–32 | Bass and groove |
+| 33–64 | Main sampled motif, filter evolution |
+| 65–80 | Break, change of source combination |
+| 81–112 | Return with a different answer or articulation |
+| 113–128 | Rhythm/slice variant |
+| 129–144 | Groove finale |
 | 145–176 | DJ outro |
 
-Test: sample pochodzą z nazwanych źródeł, cięcia są odtwarzalne, filtr i
-kompresja nie zabierają rytmu. Wariant organiczny zachowuje dynamikę wykonania;
-nie wymaga mocnego pompowania tylko dlatego, że inspiracją jest Daft Punk.
+Test: samples come from named sources, slices are reproducible, filter and
+compression do not take away the rhythm. An organic variant keeps the performance dynamics;
+it does not require heavy pumping just because the inspiration is Daft Punk.
 
 ## B04 — Jungle / breakbeat remix
 
-Inspiracja metody: Hype, T04/T09/T12. 174 BPM, **224 takty, 308,97 s ≈ 5:09**.
+Method inspiration: Hype, T04/T09/T12. 174 BPM, **224 bars, 308.97 s ≈ 5:09**.
 
-| Takty | Funkcja |
+| Bars | Function |
 |---|---|
-| 1–32 | Break/perkusja w intro |
-| 33–48 | Teaser basu i sampla |
-| 49–96 | Główna sekcja A, break A/B |
-| 97–112 | Wariacja, odpowiedzi werbla/scratchu |
-| 113–128 | Kontrast |
-| 129–176 | Sekcja B, inne frazowanie basu |
-| 177–192 | Wariacja cięć |
-| 193–224 | Outro perkusyjne |
+| 1–32 | Break/percussion intro |
+| 33–48 | Bass and sample teaser |
+| 49–96 | Main section A, break A/B |
+| 97–112 | Variation, snare/scratch answers |
+| 113–128 | Contrast |
+| 129–176 | Section B, different bass phrasing |
+| 177–192 | Slice variation |
+| 193–224 | Percussion outro |
 
-Test: tempo breaków i half/double-time sprawdzone; ghost notes i ataki
-zachowane; krótkie wokale odpowiadają rytmowi zamiast zakrywać główny werbel.
+Test: break tempo and half/double-time checked; ghost notes and attacks
+preserved; short vocals answer the rhythm instead of covering the main snare.
 
 ## B05 — Dark club / future-rave study
 
-Inspiracja metody: research Guetty, T01/T03/T06/T10. **128 BPM, 160 taktów,
-300 s = 5:00**. To autorska mapa, nie „Titanium” przepisane na Playlist.
+Method inspiration: research on Guetta, T01/T03/T06/T10. **128 BPM, 160 bars,
+300 s = 5:00**. This is an original map, not “Titanium” copied onto the Playlist.
 
-| Takty | Funkcja |
+| Bars | Function |
 |---|---|
 | 1–16 | DJ intro |
-| 17–32 | Groove i krótki motyw |
+| 17–32 | Groove and short motif |
 | 33–48 | Breakdown |
-| 49–64 | Napięcie rytmem/harmonią |
+| 49–64 | Tension through rhythm/harmony |
 | 65–80 | Drop A |
-| 81–96 | Wariant artykulacji |
-| 97–112 | Główny kontrast |
-| 113–128 | Drop B z określoną zmianą |
+| 81–96 | Articulation variant |
+| 97–112 | Main contrast |
+| 113–128 | Drop B with a defined change |
 | 129–160 | DJ outro |
 
-Test: kontrolowany dry/wet, duża przestrzeń nie zasłania ataku. Wycięcie kicka
-nie musi wyłączać ghost-duckingu; zapisz, jakie zachowanie wybrano.
+Test: controlled dry/wet, the large space does not hide the attack. Cutting the kick
+does not have to switch off ghost ducking; record which behaviour was chosen.
 
-## B06 — Dłuższy vocal trance, referencja Playa de Ibiza
+## B06 — Longer vocal trance, Playa de Ibiza reference
 
-Wyłącznie propozycja z czatu o konkretnym Extended Mix. **138 BPM, 240 taktów,
-417,39 s ≈ 6:57**. Zbieżność długości z nagraniem nie dowodzi identycznej mapy.
+Only a proposal from a chat about a specific Extended Mix. **138 BPM, 240 bars,
+417.39 s ≈ 6:57**. A matching length does not prove an identical map.
 
-| Takty | Funkcja |
+| Bars | Function |
 |---|---|
 | 1–32 | Intro |
 | 33–64 | Groove |
-| 65–80 | Zapowiedź motywu |
-| 81–112 | Breakdown i wokal |
-| 113–128 | Powrót pulsu |
-| 129–160 | Kulminacja A |
-| 161–176 | Kontrast |
-| 177–208 | Kulminacja B |
+| 65–80 | Motif announcement |
+| 81–112 | Breakdown and vocal |
+| 113–128 | Return of the pulse |
+| 129–160 | Climax A |
+| 161–176 | Contrast |
+| 177–208 | Climax B |
 | 209–240 | Outro |
 
-Test: tożsamość wersji referencji i siatka potwierdzone na audio; wokal ma
-kotwice początku/środka/końca oraz ocenę relacji z akordami. Nie przypisuj mu
-Spire ani Fm jako pewnej cechy oryginału bez odpowiedniego dowodu.
+Test: identity of the reference version and the grid confirmed on audio; the vocal has
+anchors at start/middle/end and an assessment of its relation to the chords. Do not assign it
+Spire or Fm as a certain feature of the original without suitable evidence.
 
-## Reguły przeliczeń i adaptacji
+## Conversion and adaptation rules
 
-Dla 4/4 i stałego BPM: `sekundy = liczba_taktów × 4 × 60 / BPM`.
-Początek taktu N: `(N−1) × 4 × 60 / BPM`. Koniec zakresu 17–32 wypada na
-początku taktu 33. W eksporcie dochodzi ewentualny ogon efektów.
-Zmiana tempa, pickup lub mapa tempa wymaga innego przeliczenia.
-Skala energii 1–10 w dawnych wykresach jest modelem koncepcyjnym, nie LUFS.
+For 4/4 and constant BPM: `seconds = number_of_bars × 4 × 60 / BPM`.
+Start of bar N: `(N−1) × 4 × 60 / BPM`. The end of the range 17–32 falls at
+the start of bar 33. An export adds any effect tail.
+A tempo change, pickup or tempo map requires a different calculation.
+The 1–10 energy scale in old charts is a conceptual model, not LUFS.
 
-Nie próbuj skracać utworu wyłącznie zwiększeniem BPM. Przedłużając formę,
-zaplanuj rozwój frazy; duplikacja klipu nie skomponuje nowego materiału.
+Do not try to shorten a track solely by raising BPM. When extending the form,
+plan the phrase development; duplicating a clip will not compose new material.
 
-## Powiązanie z MCP — sprawdź kontrakt przed wykonaniem
+## Link to MCP — check the contract before execution
 
-| Etap | Istniejący punkt wejścia | Co nadal trzeba potwierdzić |
+| Stage | Existing entry point | What still needs confirming |
 |---|---|---|
-| Znalezienie instrukcji | local/kb_search i kb_read | karta pasuje do briefu |
-| Rozpoznanie funkcji | local/capability_search, studio_tools | platforma, schemat i dowód live |
-| Materiały/tempo/kotwice | production_preflight, audio_prepare | deklarowane BPM i kotwice nie są pomiarem |
-| Harmonia | harmony_review | rozstrzygnięcie napięć odsłuchem |
-| Paleta | sound_selection_inventory/plan/apply | rzeczywisty cel, preset i odsłuch |
-| Aranżacja offline | local/arrangement_build | nie otwiera sam pliku FLP; osobna walidacja |
-| Zapis kolejnej wersji | postfader/fl_save_new_version | aktywna sesja/mostek, warunki zapisu |
-| Porównanie FLP | local/project_verify | jawne not_compared; nie ocenia muzyki |
-| Odsłuch/eksport | aktualnie potwierdzona droga danego stanowiska | otwieranie/render bez pulpitu nadal wymaga prac; nie oznaczaj gotowe |
+| Finding instructions | local/kb_search and kb_read | the card fits the brief |
+| Discovering functions | local/capability_search, studio_tools | platform, schema and live evidence |
+| Material/tempo/anchors | production_preflight, audio_prepare | declared BPM and anchors are not a measurement |
+| Harmony | harmony_review | resolving tensions by listening |
+| Palette | sound_selection_inventory/plan/apply | actual target, preset and listening |
+| Offline arrangement | local/arrangement_build | does not open the FLP file itself; separate validation |
+| Saving the next version | postfader/fl_save_new_version | active session/bridge, save conditions |
+| FLP comparison | local/project_verify | explicit not_compared; does not judge music |
+| Listening/export | the currently confirmed path of the given workstation | opening/rendering without the desktop still needs work; do not mark as done |
 
-Są to punkty nawigacyjne, nie gotowy JSON do wysłania ani nowa receptura
-brokera. Patcher/Slicex/Project Bones i specjalistyczne funkcje Loopcloud
-mogą wymagać dodatkowego adaptera. Nie utożsamiaj katalogowego wyszukiwania
-sampli z wykonaniem Jamahook AI Search w aplikacji.
+These are navigation points, not ready JSON to send or a new broker
+recipe. Patcher/Slicex/Project Bones and specialised Loopcloud functions
+may require an additional adapter. Do not equate a catalogue search of
+samples with running Jamahook AI Search in the application.
 
-## Kiedy blueprint stanie się gotowym template’em
+## When a blueprint becomes a ready template
 
-Wymagane: wersja FL i wtyczek, manifest zależności/zasobów, źródła presetów,
-graf routingu bez zdwojeń, mapy rzeczywistych celów/parametrów i makr,
-działające zapisz–otwórz–odtwórz na docelowym stanowisku, krótki render kontrolny,
-raport zgodności i odsłuch. Test na nowym folderze/użytkowniku wykazuje brak
-zależności od prywatnych absolutnych ścieżek. Dodatkowo brak sampli bez
-odpowiedniej licencji, brak brakujących wtyczek i niezamierzonych wersji trial.
+Required: FL and plug-in versions, a manifest of dependencies/assets, preset sources,
+a routing graph without doublings, maps of actual targets/parameters and macros,
+working save–open–playback on the target workstation, a short control render,
+a compliance and listening report. A test in a new folder/user shows no
+dependencies on private absolute paths. In addition, no samples without
+an appropriate licence, no missing plug-ins and no unintended trial versions.
 
-Proponowany pakiet: FLP + presety w natywnych formatach + własne testowe MIDI
-i audio + manifest + README + wyniki. Nie generuj pozorowanego pliku FST przez
-zmianę rozszerzenia JSON. Kolejność: lekki Studio Base, jeden testowany blueprint,
-następnie warianty; nie sześć niezweryfikowanych FLP naraz.
+Proposed package: FLP + presets in native formats + own test MIDI
+and audio + manifest + README + results. Do not produce a fake FST file by
+changing the JSON extension. Order: a light Studio Base, one tested blueprint,
+then variants; not six unverified FLPs at once.

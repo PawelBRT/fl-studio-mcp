@@ -464,14 +464,14 @@ class TestBatch(BankRunCase):
         self.assertEqual([r["nr"] for r in result["results"]], [1, 2, 3])
         sheet = (self.root / result["sheet"]).read_text(encoding="utf-8")
         self.assertEqual(result["sheet"], "projects/_bank/LISTEN-2026-11-15.md")
-        self.assertIn("| nr | proponowana rola | nazwa | źródło | plik podglądu | uwagi |", sheet)
+        self.assertIn("| nr | proposed role | name | source | preview file | notes |", sheet)
         rows = [line for line in sheet.splitlines() if line.startswith("| ") and line[2].isdigit()]
         self.assertEqual([row.split("|")[1].strip() for row in rows], ["1", "2", "3"])
         self.assertEqual([row.split("|")[2].strip() for row in rows], ["kick", "clap", "kick"])
-        self.assertIn("próbka: k.wav", sheet)
+        self.assertIn("sample: k.wav", sheet)
         self.assertNotIn(str(self.root), sheet)  # no private paths
         self.assertIn("a caveat", sheet)
-        self.assertIn("trasa:", sheet)
+        self.assertIn("route:", sheet)
         groups = {g["role"]: g for g in result["groups"]}
         self.assertEqual(set(groups), {"kick", "clap"})
         self.assertEqual([o["nr"] for o in groups["kick"]["order"]], [1, 3])  # numbered order inside the role group
@@ -484,7 +484,7 @@ class TestBatch(BankRunCase):
         self.assertEqual(len(data), first.frames + int(round(0.7 * rate)) + second.frames)
         self.assertEqual(groups["kick"]["order"][0]["start_s"], 0.0)
         self.assertAlmostEqual(groups["kick"]["order"][1]["start_s"], first.frames / rate + 0.7, places=2)
-        self.assertIn("kick nr 3: od 0:", sheet)
+        self.assertIn("kick nr 3: from 0:", sheet)
 
     def test_failed_sound_is_recorded_and_the_batch_continues(self):
         k1, k2 = self.kick("Kick A", "aa" * 32), self.kick("Kick B", "bb" * 32)
@@ -496,7 +496,7 @@ class TestBatch(BankRunCase):
         self.assertEqual(self.entry(k1)["auditions"][0]["status"], "failed")
         self.assertEqual(self.entry(k2)["auditions"][0]["status"], "ok")
         sheet = (self.root / result["sheet"]).read_text(encoding="utf-8")
-        self.assertIn("RENDER NIEUDANY", sheet)
+        self.assertIn("RENDER FAILED", sheet)
         self.assertEqual([o["nr"] for o in result["groups"][0]["order"]], [2])
 
     def test_unknown_renderer_state_stops_the_batch(self):

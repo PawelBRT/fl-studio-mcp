@@ -73,6 +73,12 @@ def _states(rows: list[dict]) -> dict[str, dict]:
             for row in rows if isinstance(row, dict) and isinstance(row.get("index"), int)}
 
 
+def _fingerprints(rows: list[dict]) -> dict[str, str]:
+    """Channel index -> identity digest (name, type, colour, plug-in, routing; not mute or solo)."""
+    return {str(row["index"]): row.get("channel_fingerprint") for row in rows
+            if isinstance(row, dict) and isinstance(row.get("index"), int)}
+
+
 # ------------------------------------------------------------------ the composite
 
 class _Failure(Exception):
@@ -154,7 +160,7 @@ def _solo_on(channel: int, session: str, writer: Any, bridge: Any, path: Path, s
     if session in memory["entries"]:
         return _refused("SOLO_ALREADY_ACTIVE", "a solo is already remembered for this session; un-solo first "
                         "(soloed=false) so the stored mute states are not overwritten")
-    memory["entries"][session] = {"channel": channel, "states": _states(rows)}
+    memory["entries"][session] = {"channel": channel, "states": _states(rows), "fingerprints": _fingerprints(rows)}
     try:
         _save_memory(path, memory)
     except OSError as exc:
@@ -196,6 +202,12 @@ def _solo_off(channel: int, session: str, writer: Any, bridge: Any, path: Path, 
     target = _row(rows, channel)
     if target is None or not isinstance(target.get("channel_fingerprint"), str):
         return _refused("CHANNEL_NOT_FOUND", f"channel {channel} is not in the channel rack")
+    known, now = entry.get("fingerprints"), _fingerprints(rows)
+    if isinstance(known, dict) and known != now:   # the states are stored by index: a moved channel would get another's
+        return _refused("CHANNELS_CHANGED", "channels were added, removed, moved or changed since the solo; the stored "
+                        "mute states no longer match by position. Nothing was sent: put the channel rack back (undo) "
+                        "and repeat, or set the mute states by hand",
+                        changed_channels=sorted(key for key in set(known) | set(now) if known.get(key) != now.get(key)))
     receipt = _raw_solo(writer, channel, False, session, target)
     steps.append(receipt)
     if receipt["outcome"] != "applied" or receipt.get("verified") is False:
@@ -568,7 +580,9 @@ def _record_result(failure: dict | None, cleanup: dict, run: dict, writer: Any, 
                                      "false and stop (steps marked pending_latch)")
     if failure is None and cleanup_ok:
         return _auto(True, "applied", **extra)
-    outcome = "unknown" if latch is not None else ("applied" if recorded else "refused")
+    # "refused" means FL was not changed: only when no step of this run may have reached it
+    outcome = "unknown" if latch is not None else (
+        "applied" if recorded or any(_sent(row) for row in run["steps"]) else "refused")
     code = failure["code"] if failure else "CLEANUP_INCOMPLETE"
     message = failure["message"] if failure else "the values were recorded but a cleanup step did not complete"
     detail = {key: value for key, value in (failure or {}).items() if key not in ("code", "message", "latch_id")}

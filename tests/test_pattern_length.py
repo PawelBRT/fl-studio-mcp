@@ -1,7 +1,7 @@
 """Pattern length in the FLP (event 164 / 148 in a pattern's property block) and note-less patterns. No FL is started.
 
 Golden tests need the FL-written pair docs/evidence/samples/patlen-*.flp (git-ignored local copies; pattern 6 went from
-64 to 32 steps = 1536 -> 768 ticks) and are skipped when absent. docs/FLP-AUTOMATION-EVENTS.md, "Dlugosc patternu".
+64 to 32 steps = 1536 -> 768 ticks) and are skipped when absent. docs/FLP-AUTOMATION-EVENTS.md, "Pattern length and the automation lane".
 Run: python -B tests/test_pattern_length.py
 """
 import copy

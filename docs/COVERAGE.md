@@ -1,215 +1,213 @@
-# Pokrycie: co serwer steruje, czym to dowiedziono i czego nie da się sterować (15.11.2026)
+# Coverage: what the server controls, how that was proven, and what cannot be controlled (15.11.2026)
 
-Raport końcowy etapu „sterowanie FL". Stan rejestru: 22 narzędzia, 121 operacji: 117 z dowodem `native_test`
-(86 sprawdzonych na żywym FL 26.1.7, build 5654, i 31 narzędzi plikowych i analitycznych użytych naprawdę na prawdziwych
-danych workspace), 0 z dowodem `synthetic_test`, 4 z dowodem `documented` (nie są wybieralne: surowe `channel.solo`, `automation.record_value`, `channels.rerollLoopStarterLoop` i `project.save`; dla `project.save` powiązanie z sesją (tytuł okna jedynego FL plus podpis zapisanego pliku) dowiedziono na żywo 16.11.2026 na kopii roboczej, ale operacja jest TRWALE wyłączona (decyzja właściciela 19.11.2026 po drugiej recenzji Codexa: powiązanie zapisuje, który plik serwer otworzył, a nie który FL ma otwarty; ręczne „Save as” zmienia cel bez śladu; zapis przez `fl_save_version`)). Próba przyjęcia 16.11.2026 przez strażnika zapisu (`acceptance7-b-20261116.json`, `acceptance7-c-trigger-20261116.json`) dowiodła i uczyniła wybieralnymi `pattern.move` (jeden krok; `verified` true tam, gdzie wiersze się różnią, `null` dla nieodróżnialnych), `channel.swing`, `general.main_swing` i `channel.trigger_note` (`verified` zostaje `null` z założenia), a odczyty `shuffle`, `shuffle_rec` i `channel_swing` mają dowód z `e1-*` i `e2-*` (jednostka swingu nie jest sprawdzona w interfejsie). `pattern.clone` i `arrangement.add_markers` przeszły próbę na żywo 15.11 i są wybieralne, ale weryfikowane tylko częściowo; `creative.prepare_piano_roll` przeszło próbę 15.11 i jest wybieralne, ale tylko dla kanałów z grupy wyświetlanej w Channel Rack, pozostałe są odrzucane przed zmianą. Wybieralnych zapisów na żywo: 48 z 52. Słownik: **dowód na żywo** = próba na działającym FL przez ten serwer, opisana w `docs/evidence/`;
-**dowód na prawdziwych danych** (narzędzia plikowe, bez FL) = wywołanie przez funkcje narzędzia MCP na plikach z
-workspace i porównanie z niezależnym obliczeniem lub wartością przypiętą (`FILE-TOOLS-EVIDENCE-20261115.md`, część
-„Re-check po poprawkach"); to nie jest odsłuch; **atrapy** = tylko testy z fałszywym mostkiem lub plikami; **nie da się** = nie ma trasy albo
-trasa nie została dowiedziona. Pomiar (piki, LUFS) i dobór metadanych nie są odsłuchem.
+Final report of the "FL control" stage. Registry state: 22 tools, 122 operations: 117 with `native_test` evidence
+(86 checked on a live FL 26.1.7, build 5654, and 31 file and analysis tools really used on real
+workspace data), 1 with `synthetic_test` evidence (`audio.ab_pack`, tests only for now), 4 with `documented` evidence (they are not selectable: raw `channel.solo`, `automation.record_value`, `channels.rerollLoopStarterLoop` and `project.save`; for `project.save` the binding to the session (title of the window of the only FL plus the signature of the saved file) was proven live on 16.11.2026 on a working copy, but the operation is PERMANENTLY disabled (owner's decision 19.11.2026 after the second Codex review: the binding records which file the server opened, not which one FL has open; a manual "Save as" changes the target without a trace; save with `fl_save_version`)). The acceptance trial of 16.11.2026 through the write guard proved and made selectable `pattern.move` (one step; `verified` true where the rows differ, `null` for indistinguishable ones), `channel.swing`, `general.main_swing` and `channel.trigger_note` (`verified` stays `null` by design), and the reads `shuffle`, `shuffle_rec` and `channel_swing` have live evidence (the swing unit is not checked in the interface). `pattern.clone` and `arrangement.add_markers` passed a live trial on 15.11 and are selectable, but only partially verified; `creative.prepare_piano_roll` passed a trial on 15.11 and is selectable, but only for channels of the group displayed in the Channel Rack, the others are refused before any change. Selectable live writes: 48 of 52. Glossary: **live evidence** = a trial on a running FL through this server, with its date;
+**evidence on real data** (file tools, no FL) = a call through the MCP tool functions on files from the
+workspace and a comparison with an independent computation or a pinned value (first run 15.11.2026, re-checked after fixes); this is not a listening test; **fakes** = only tests with a fake bridge or files; **cannot be done** = there is no route or
+the route has not been proven. A measurement (peaks, LUFS) and a metadata match are not a listening test.
 
-## a) Podsumowanie według obszaru
+## a) Summary by area
 
-| Obszar | Trasa | Stan | Dowód |
+| Area | Route | State | Evidence |
 |---|---|---|---|
-| Odczyt stanu FL (`fl_state`, 25 zakresów) | MIDI | na żywo: 25 z 25 (`api_inventory` i `markers` odczytane na żywo 15.11; `channel_swing`, `shuffle` i `shuffle_rec` na żywo 16.11, jednostka swingu niesprawdzona w interfejsie) | `LIVE-ACCEPTANCE-20261113.md`, `-20261114.md` |
-| Zapis miksera, kanałów, wtyczek (parametr, preset), patternów, sekwencera kroków, transportu, tempa, metrum, cofnij/ponów | MIDI | na żywo: 48 z 52 operacji zapisu (w tym `arrangement.add_markers` i `pattern.clone`, weryfikowane tylko częściowo, oraz `creative.prepare_piano_roll` tylko dla kanałów z wyświetlanej grupy), z odciskiem sesji, odczytem przed i po | `LIVE-ACCEPTANCE-20261113.md`, `-20261114.md` (próby 2, 3, 4, korekta po recenzji) |
-| Solo bez utraty wyciszeń (`channel.solo_safe`) | MIDI (złożona) | na żywo | `LIVE-ACCEPTANCE-20261114.md` (próba 4) |
-| Zapis nowej wersji projektu (`fl_save_version`) | MIDI | na żywo; zawartość pliku porównana `flp verify`, różnica stanu wtyczek nierozdzielona | `LIVE-ACCEPTANCE-20261114.md` (próba 2) |
-| Otwarcie zapisanego FLP w działającym FL (`fl_open_project`) | plik + uruchomienie `FL64.exe` | na żywo; `verified` zawsze `null` (FL nie podaje ścieżki projektu, jest tylko podpis treści) | `LIVE-ACCEPTANCE-20261114.md` (próba 4 i korekta po recenzji) |
-| Nuty i klipy playlisty w otwartym projekcie (`fl_edit_project`) | plik + otwarcie | na żywo, jedna pełna pętla: 11 → 12 patternów, tryb zapisu po wczytaniu wyłączony; treści nut nie da się odczytać z FL, dowodem jest plik | `LIVE-ACCEPTANCE-20261115.md`, `raw/edit-loop-20261115.json` |
-| Gopher: `status`, `ask` (pytanie i akcja), `reply` | Gopher | na żywo | `LIVE-ACCEPTANCE-20261114.md` (próba 4), `GOPHER-COVERAGE-20261114.md` |
-| Gopher: `approve` | Gopher | na żywo (jedna prośba „Allow review of project state?"), tylko z przełącznikiem polityki właściciela | `GOPHER-COVERAGE-20261114.md` (uzupełnienie), `raw/gopher-session2-20261114.json` |
-| Gopher: `open_panel` (Alt+F1) | Gopher (PostMessage do okna FL) | na żywo, bez zmiany fokusu; poziom B (SendInput) niepotrzebny, nie sprawdzony | `LIVE-ACCEPTANCE-20261114.md` (próby nocą) |
-| Gopher: `deny`, `new_chat`, `resolve` | Gopher | na żywo (15.11; `new_chat` na pustym czacie zwraca `ok: false`) | `LIVE-ACCEPTANCE-20261115.md` |
-| Gopher w trybie akcji: kanał z wtyczką, efekt w slocie miksera, routing, sekwencer | Gopher | na żywo, potwierdzone odczytem MIDI | `GOPHER-COVERAGE-20261114.md` (sondy 2, 3, 5) |
-| Gopher w trybie akcji: nuty, klipy playlisty, automatyzacja, znaczniki, preset | Gopher | nie da się (Gopher odmawia i podaje instrukcję ręczną) | `GOPHER-COVERAGE-20261114.md` (sondy 4, 6, 7, 8, uzupełnienie) |
-| Plan, FLP, render, pomiar (`music_run`), w tym instrumenty z dawcy (MusicPlan 1.3) | render przy zamkniętym FL | na żywo (render natywny FL); surowe wyniki M1/M2 w lokalnym archiwum | `LIVE-ACCEPTANCE-20261114.md` (donor, nocą), `CHANGELOG.md` (13.11, M1/M2) |
-| Budowa FLP offline (`flp build`), podmiana próbki, poziomy offline | pliki | render potwierdza poziomy i podmianę; `flp build` dodatkowo: plik z planu m1 jest bajt w bajt równy plikowi z renderu 13.11 | `CHANGELOG.md` (13.11), `docs/FLP-*.md` |
-| Katalog Loopcloud (`samples_find`), `audio_prepare`, `audio_analyze`, `plan_check`, `kb`, `music_measure`, `music_validate`, `flp` (inspect, verify, build, scan_template, list_donor_channels, save_template), `sound_bank` (list, get, pick, verdict, audition) | pliki / analiza | na prawdziwych danych workspace (bez FL): 31 operacji; pierwsza próba 15.11 znalazła osiem błędów, po poprawkach powtórzona i przeszła (`bank.verdict` tylko na kopii banku, `bank.audition` jeden render na kopii banku) | `FILE-TOOLS-EVIDENCE-20261115.md`, `raw/file-tools-recheck-20261115.json`, `scripts/file_tools_recheck.py` |
-| Nuty Piano Roll, klipy playlisty, klipy automatyzacji, znaczniki bezpośrednio na żywo | MIDI / Gopher | nie da się (zob. część c) | część c |
+| Reading FL state (`fl_state`, 25 scopes) | MIDI | live: 25 of 25 (`api_inventory` and `markers` read live 15.11; `channel_swing`, `shuffle` and `shuffle_rec` live 16.11, swing unit not checked in the interface) | live check 13.11.2026, 14.11.2026 |
+| Writing mixer, channels, plug-ins (parameter, preset), patterns, step sequencer, transport, tempo, time signature, undo/redo | MIDI | live: 48 of 52 write operations (including `arrangement.add_markers` and `pattern.clone`, only partially verified, and `creative.prepare_piano_roll` only for channels of the displayed group), with session fingerprint, read before and after | live check 13.11.2026, 14.11.2026 (trials 2, 3, 4, correction after review) |
+| Solo without losing mutes (`channel.solo_safe`) | MIDI (composite) | live | live check 14.11.2026 (trial 4) |
+| Saving a new project version (`fl_save_version`) | MIDI | live; file content compared with `flp verify`, the plug-in state difference not separated | live check 14.11.2026 (trial 2) |
+| Opening a saved FLP in a running FL (`fl_open_project`) | file + starting `FL64.exe` | live; `verified` always `null` (FL does not give the project path, there is only a content signature) | live check 14.11.2026 (trial 4 and correction after review) |
+| Notes and playlist clips in the open project (`fl_edit_project`) | file + open | live, one full loop: 11 → 12 patterns, write mode off after loading; note content cannot be read from FL, the evidence is the file | live check 15.11.2026 |
+| Gopher: `status`, `ask` (question and action), `reply` | Gopher | live | live check 14.11.2026 (trial 4) |
+| Gopher: `approve` | Gopher | live (one request "Allow review of project state?"), only with the owner's policy switch | live check 14.11.2026 (supplement) |
+| Gopher: `open_panel` (Alt+F1) | Gopher (PostMessage to the FL window) | live, no focus change; level B (SendInput) not needed, not checked | live check 14.11.2026 (night trials) |
+| Gopher: `deny`, `new_chat`, `resolve` | Gopher | live (15.11; `new_chat` on an empty chat returns `ok: false`) | live check 15.11.2026 |
+| Gopher in action mode: channel with a plug-in, effect in a mixer slot, routing, sequencer | Gopher | live, confirmed by a MIDI read | live check 14.11.2026 (probes 2, 3, 5) |
+| Gopher in action mode: notes, playlist clips, automation, markers, preset | Gopher | cannot be done (Gopher refuses and gives manual instructions) | live check 14.11.2026 (probes 4, 6, 7, 8, supplement) |
+| Plan, FLP, render, measurement (`music_run`), including donor instruments (MusicPlan 1.3) | render with FL closed | live (native FL render) | live check 14.11.2026 (donor, at night; M1/M2 on 13.11) |
+| Offline FLP build (`flp build`), sample swap, offline levels | files | a render confirms levels and the swap; `flp build` additionally: the file from plan m1 is byte for byte equal to the file from the render of 13.11 | live check 13.11.2026 |
+| Loopcloud catalogue (`samples_find`), `audio_prepare`, `audio_analyze`, `plan_check`, `kb`, `music_measure`, `music_validate`, `flp` (inspect, verify, build, scan_template, list_donor_channels, save_template), `sound_bank` (list, get, pick, verdict, audition) | files / analysis | on real workspace data (no FL): 31 operations; the first trial on 15.11 found eight bugs, after fixes it was repeated and passed (`bank.verdict` only on a copy of the bank, `bank.audition` one render on a copy of the bank) | live check 15.11.2026 |
+| Piano Roll notes, playlist clips, automation clips, markers directly on the live project | MIDI / Gopher | cannot be done (see section c) | section c |
 
-## b) Pełna tabela operacji (z rejestru)
+## b) Full operation table (from the registry)
 
-Generowana: `python scripts/gen_coverage.py` (`--write` odświeża blok poniżej, `--check` sprawdza). Test
-`tests/test_coverage_doc.py` pilnuje, żeby wklejony blok był aktualny. „Wybieralna" znaczy, że dowód jest wyższy niż
-`documented` (operacja nie jest odrzucana z `EVIDENCE_TOO_LOW`); warunki chwili (FL działa, mostek) sprawdza
+Generated: `python scripts/gen_coverage.py` (`--write` refreshes the block below, `--check` verifies it). The test
+`tests/test_coverage_doc.py` makes sure the pasted block is current. "Selectable" means the evidence is higher than
+`documented` (the operation is not refused with `EVIDENCE_TOO_LOW`); the conditions of the moment (FL running, bridge) are checked by
 `capabilities`.
 
 <!-- COVERAGE-TABLE:BEGIN (generated by scripts/gen_coverage.py, do not edit by hand) -->
-| Operacja | Narzędzie | Dowód | Dowód na żywo (data, źródło) | Wybieralna | Powód, gdy nie |
+| Operation | Tool | Evidence | Proven live on | Selectable | Reason if not |
 |---|---|---|---|---|---|
-| `music.validate` | `music_validate` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `music.run` | `music_run` | native_test | render natywny FL, zob. część a | tak |  |
-| `music.measure` | `music_measure` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `kb.search` | `kb` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `kb.read` | `kb` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `samples.find` | `samples_find` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `samples.similar` | `samples_find` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `samples.details` | `samples_find` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `samples.tags` | `samples_find` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `samples.stats` | `samples_find` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `audio.prepare` | `audio_prepare` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `audio.slice` | `audio_prepare` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `audio.normalize` | `audio_prepare` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `connection` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `project` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `history` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `selection` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `mixer` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `mixer_track` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `peaks` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `channels` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `patterns` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `empty_pattern` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `playlist` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `sequencer` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `plugin_params` | `fl_state` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `plugin_scan` | `fl_state` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `preset_count` | `fl_state` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `presets` | `fl_state` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `current_preset` | `fl_state` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `pad_map` | `fl_state` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `piano_roll_target` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `shuffle` | `fl_state` | native_test | 2026-11-16, `docs/evidence/raw/e2-shuffle-096-final-20261116.json` | tak |  |
-| `api_candidates` | `fl_state` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `api_inventory` | `fl_state` | native_test | 2026-11-15, `docs/evidence/raw/bridge-reads-20261115.json` | tak |  |
-| `markers` | `fl_state` | native_test | 2026-11-15, `docs/evidence/raw/bridge-reads-20261115.json` | tak |  |
-| `channel_swing` | `fl_state` | native_test | 2026-11-16, `docs/evidence/raw/e2-shuffle-096-final-20261116.json` | tak |  |
-| `shuffle_rec` | `fl_state` | native_test | 2026-11-16, `docs/evidence/raw/e2-shuffle-096-final-20261116.json` | tak |  |
-| `mixer.volume` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `mixer.pan` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `mixer.mute` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `mixer.solo` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `mixer.arm` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `mixer.color` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `mixer.name` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `mixer.stereo_separation` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `mixer.send` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `mixer.send_level` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `mixer.volume_db` | `fl_set` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `mixer.eq` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `mixer.select_track` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `channel.mix` | `fl_set` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `channel.solo` | `fl_set` | documented |  | nie | live run 2026-11-14: un-soloing does not restore the previous mute state of other channels (channel 16 differed); not selectable until the side effect is handled |
-| `channel.pitch` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `channel.identity` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `channel.select` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `channel.route_to_mixer` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `pattern.select` | `fl_patterns` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `pattern.identity` | `fl_patterns` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `pattern.length` | `fl_patterns` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `playlist.identity` | `fl_patterns` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `playlist.state` | `fl_patterns` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `sequencer.set` | `fl_patterns` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `transport.playing` | `fl_transport` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `transport.stop` | `fl_transport` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `transport.song_position` | `fl_transport` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `transport.loop_mode` | `fl_transport` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `transport.tempo` | `fl_transport` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `transport.recording` | `fl_transport` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `transport.metronome` | `fl_transport` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `transport.precount` | `fl_transport` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `project.time_signature_numerator` | `fl_transport` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `project.undo` | `fl_transport` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `project.redo` | `fl_transport` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `plugin.param` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `plugin.param_display` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `plugin.param_option` | `fl_set` | native_test | 2026-11-15, `docs/evidence/LIVE-ACCEPTANCE-20261115.md` | tak |  |
-| `plugin.select_preset` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `project.save_new_version` | `fl_save_version` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `session.write_mode` | `fl_write_mode` | native_test | 2026-11-13, `docs/evidence/LIVE-ACCEPTANCE-20261113.md` | tak |  |
-| `arrangement.add_markers` | `fl_patterns` | native_test | 2026-11-15, `docs/evidence/raw/live-trial6c-20261115.json` | tak |  |
-| `automation.record_value` | `fl_set` | documented |  | nie | live run 2026-11-15 (docs/evidence/LIVE-ACCEPTANCE-20261115.md, raw/automation-record-20261115*.json): the handler refuses unless FL is BOTH playing and in record mode ('automation capture requires active playback', then 'requires FL recording to be enabled'); with record mode on, starting playback through the bridge did not verify as playing (the precount countdown is the likely cause, unconfirmed) and the stack latched. The handler also hard-codes verified=false and the automation point is unobservable. Not proven; not selectable through any MCP tool. Update 2026-11-15 (raw/automation-record-20261115-ordered.json): with the order precount off, playing, recording on while playing, the call worked once; only fl_studio.composite (fl_set automation.record) may use it, with the narrow documented allowance, and ignores the hard-coded verified=false only when the proofs in bridge_verified_ignored_when hold |
-| `channel.trigger_note` | `fl_set` | native_test | 2026-11-16, `docs/evidence/raw/acceptance7-c-trigger-20261116.json` | tak |  |
-| `channels.rerollLoopStarterLoop` | `fl_set` | documented |  | nie | live run 2026-11-20 on a copy of FL's factory template 'Launch Loop Starter.flp' (docs/evidence/raw/e10-loop-starter-reroll-20261120.json): the template holds one plain sampler and FL answers channels.rerollLoopStarterLoop(0, True) with 'Index out of range'; nothing changed. Loop Starter loops come into being only through the Loop Starter panel (no API creates or detects them), so the operation cannot be proven without manual setup in FL; non-selectable |
-| `pattern.clone` | `fl_patterns` | native_test | 2026-11-15, `docs/evidence/raw/live-trial6c-20261115.json` | tak |  |
-| `pattern.move` | `fl_patterns` | native_test | 2026-11-19, `docs/evidence/raw/acceptance8-c-20261119.json` | tak |  |
-| `channel.swing` | `fl_set` | native_test | 2026-11-19, `docs/evidence/raw/acceptance8-c-20261119.json` | tak |  |
-| `general.main_swing` | `fl_set` | native_test | 2026-11-16, `docs/evidence/raw/acceptance7-b-20261116.json` | tak |  |
-| `project.save` | `fl_save_project` | documented |  | nie | permanently non-selectable (decision 2026-11-19 after the second Codex review): the binding records the file the server opened, not the file FL has open; a manual Save as inside the same session changes the target without a trace and FPT_Save would overwrite it; FL exposes no project path. Live runs on scratch copies (docs/evidence/raw/acceptance7-b-20261116.json, acceptance8-c-20261119.json) show the guards working for the cases they cover. Use fl_save_version. |
-| `creative.prepare_piano_roll` | `fl_patterns` | native_test | 2026-11-19, `docs/evidence/raw/live-trial6-r-20261119.json` | tak |  |
-| `gopher.status` | `gopher_ask` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `gopher.ask` | `gopher_ask` | native_test | 2026-11-14, `docs/evidence/GOPHER-COVERAGE-20261114.md` | tak |  |
-| `gopher.reply` | `gopher_ask` | native_test | 2026-11-14, `docs/evidence/GOPHER-COVERAGE-20261114.md` | tak |  |
-| `gopher.new_chat` | `gopher_ask` | native_test | 2026-11-15, `docs/evidence/LIVE-ACCEPTANCE-20261115.md` | tak |  |
-| `gopher.resolve` | `gopher_ask` | native_test | 2026-11-15, `docs/evidence/LIVE-ACCEPTANCE-20261115.md` | tak |  |
-| `gopher.approve` | `gopher_ask` | native_test | 2026-11-14, `docs/evidence/GOPHER-COVERAGE-20261114.md` | tak |  |
-| `gopher.open_panel` | `gopher_ask` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `gopher.deny` | `gopher_ask` | native_test | 2026-11-15, `docs/evidence/LIVE-ACCEPTANCE-20261115.md` | tak |  |
-| `audio.bars` | `audio_analyze` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `audio.loudness` | `audio_analyze` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `audio.compare` | `audio_analyze` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `audio.masking` | `audio_analyze` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `audio.tempo_key` | `audio_analyze` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `flp.inspect` | `flp` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `flp.verify` | `flp` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `flp.build` | `flp` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `flp.scan_template` | `flp` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `flp.list_donor_channels` | `flp` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `flp.save_template` | `flp` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `plan.preflight` | `plan_check` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `plan.harmony` | `plan_check` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `plan.structure` | `plan_check` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `open` | `fl_open_project` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `edit_notes` | `fl_edit_project` | native_test | 2026-11-15, `docs/evidence/LIVE-ACCEPTANCE-20261115.md` | tak |  |
-| `channel.solo_safe` | `fl_set` | native_test | 2026-11-14, `docs/evidence/LIVE-ACCEPTANCE-20261114.md` | tak |  |
-| `automation.record` | `fl_set` | native_test | 2026-11-15, `docs/evidence/LIVE-ACCEPTANCE-20261115.md` | tak |  |
-| `bank.list` | `sound_bank` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `bank.get` | `sound_bank` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `bank.audition` | `sound_bank` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `bank.verdict` | `sound_bank` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
-| `bank.pick` | `sound_bank` | native_test | 2026-11-15, `docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md` | tak |  |
+| `music.validate` | `music_validate` | native_test | 2026-11-15 | yes |  |
+| `music.run` | `music_run` | native_test | native FL render, see section a | yes |  |
+| `music.measure` | `music_measure` | native_test | 2026-11-15 | yes |  |
+| `kb.search` | `kb` | native_test | 2026-11-15 | yes |  |
+| `kb.read` | `kb` | native_test | 2026-11-15 | yes |  |
+| `samples.find` | `samples_find` | native_test | 2026-11-15 | yes |  |
+| `samples.similar` | `samples_find` | native_test | 2026-11-15 | yes |  |
+| `samples.details` | `samples_find` | native_test | 2026-11-15 | yes |  |
+| `samples.tags` | `samples_find` | native_test | 2026-11-15 | yes |  |
+| `samples.stats` | `samples_find` | native_test | 2026-11-15 | yes |  |
+| `audio.prepare` | `audio_prepare` | native_test | 2026-11-15 | yes |  |
+| `audio.slice` | `audio_prepare` | native_test | 2026-11-15 | yes |  |
+| `audio.normalize` | `audio_prepare` | native_test | 2026-11-15 | yes |  |
+| `audio.ab_pack` | `audio_prepare` | synthetic_test |  | yes |  |
+| `connection` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `project` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `history` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `selection` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `mixer` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `mixer_track` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `peaks` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `channels` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `patterns` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `empty_pattern` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `playlist` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `sequencer` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `plugin_params` | `fl_state` | native_test | 2026-11-14 | yes |  |
+| `plugin_scan` | `fl_state` | native_test | 2026-11-14 | yes |  |
+| `preset_count` | `fl_state` | native_test | 2026-11-14 | yes |  |
+| `presets` | `fl_state` | native_test | 2026-11-14 | yes |  |
+| `current_preset` | `fl_state` | native_test | 2026-11-14 | yes |  |
+| `pad_map` | `fl_state` | native_test | 2026-11-14 | yes |  |
+| `piano_roll_target` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `shuffle` | `fl_state` | native_test | 2026-11-16 | yes |  |
+| `api_candidates` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `api_inventory` | `fl_state` | native_test | 2026-11-15 | yes |  |
+| `markers` | `fl_state` | native_test | 2026-11-15 | yes |  |
+| `channel_swing` | `fl_state` | native_test | 2026-11-16 | yes |  |
+| `shuffle_rec` | `fl_state` | native_test | 2026-11-16 | yes |  |
+| `mixer.volume` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `mixer.pan` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `mixer.mute` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `mixer.solo` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `mixer.arm` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `mixer.color` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `mixer.name` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `mixer.stereo_separation` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `mixer.send` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `mixer.send_level` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `mixer.volume_db` | `fl_set` | native_test | 2026-11-13 | yes |  |
+| `mixer.eq` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `mixer.select_track` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `channel.mix` | `fl_set` | native_test | 2026-11-13 | yes |  |
+| `channel.solo` | `fl_set` | documented |  | no | live run 2026-11-14: un-soloing does not restore the previous mute state of other channels (channel 16 differed); not selectable until the side effect is handled |
+| `channel.pitch` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `channel.identity` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `channel.select` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `channel.route_to_mixer` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `pattern.select` | `fl_patterns` | native_test | 2026-11-14 | yes |  |
+| `pattern.identity` | `fl_patterns` | native_test | 2026-11-14 | yes |  |
+| `pattern.length` | `fl_patterns` | native_test | 2026-11-14 | yes |  |
+| `playlist.identity` | `fl_patterns` | native_test | 2026-11-14 | yes |  |
+| `playlist.state` | `fl_patterns` | native_test | 2026-11-14 | yes |  |
+| `sequencer.set` | `fl_patterns` | native_test | 2026-11-14 | yes |  |
+| `transport.playing` | `fl_transport` | native_test | 2026-11-14 | yes |  |
+| `transport.stop` | `fl_transport` | native_test | 2026-11-14 | yes |  |
+| `transport.song_position` | `fl_transport` | native_test | 2026-11-14 | yes |  |
+| `transport.loop_mode` | `fl_transport` | native_test | 2026-11-14 | yes |  |
+| `transport.tempo` | `fl_transport` | native_test | 2026-11-13 | yes |  |
+| `transport.recording` | `fl_transport` | native_test | 2026-11-14 | yes |  |
+| `transport.metronome` | `fl_transport` | native_test | 2026-11-14 | yes |  |
+| `transport.precount` | `fl_transport` | native_test | 2026-11-14 | yes |  |
+| `project.time_signature_numerator` | `fl_transport` | native_test | 2026-11-14 | yes |  |
+| `project.undo` | `fl_transport` | native_test | 2026-11-14 | yes |  |
+| `project.redo` | `fl_transport` | native_test | 2026-11-14 | yes |  |
+| `plugin.param` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `plugin.param_display` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `plugin.param_option` | `fl_set` | native_test | 2026-11-15 | yes |  |
+| `plugin.select_preset` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `project.save_new_version` | `fl_save_version` | native_test | 2026-11-14 | yes |  |
+| `session.write_mode` | `fl_write_mode` | native_test | 2026-11-13 | yes |  |
+| `arrangement.add_markers` | `fl_patterns` | native_test | 2026-11-15 | yes |  |
+| `automation.record_value` | `fl_set` | documented |  | no | live run 2026-11-15: the handler refuses unless FL is BOTH playing and in record mode ('automation capture requires active playback', then 'requires FL recording to be enabled'); with record mode on, starting playback through the bridge did not verify as playing (the precount countdown is the likely cause, unconfirmed) and the stack latched. The handler also hard-codes verified=false and the automation point is unobservable. Not proven; not selectable through any MCP tool. Update 2026-11-15: with the order precount off, playing, recording on while playing, the call worked once; only fl_studio.composite (fl_set automation.record) may use it, with the narrow documented allowance, and ignores the hard-coded verified=false only when the proofs in bridge_verified_ignored_when hold |
+| `channel.trigger_note` | `fl_set` | native_test | 2026-11-16 | yes |  |
+| `channels.rerollLoopStarterLoop` | `fl_set` | documented |  | no | live run 2026-11-20 on a copy of FL's factory template 'Launch Loop Starter.flp': the template holds one plain sampler and FL answers channels.rerollLoopStarterLoop(0, True) with 'Index out of range'; nothing changed. Loop Starter loops come into being only through the Loop Starter panel (no API creates or detects them), so the operation cannot be proven without manual setup in FL; non-selectable |
+| `pattern.clone` | `fl_patterns` | native_test | 2026-11-15 | yes |  |
+| `pattern.move` | `fl_patterns` | native_test | 2026-11-19 | yes |  |
+| `channel.swing` | `fl_set` | native_test | 2026-11-19 | yes |  |
+| `general.main_swing` | `fl_set` | native_test | 2026-11-16 | yes |  |
+| `project.save` | `fl_save_project` | documented |  | no | permanently non-selectable (decision 2026-11-19 after the second Codex review): the binding records the file the server opened, not the file FL has open; a manual Save as inside the same session changes the target without a trace and FPT_Save would overwrite it; FL exposes no project path. Live runs on scratch copies show the guards working for the cases they cover. Use fl_save_version. |
+| `creative.prepare_piano_roll` | `fl_patterns` | native_test | 2026-11-19 | yes |  |
+| `gopher.status` | `gopher_ask` | native_test | 2026-11-14 | yes |  |
+| `gopher.ask` | `gopher_ask` | native_test | 2026-11-14 | yes |  |
+| `gopher.reply` | `gopher_ask` | native_test | 2026-11-14 | yes |  |
+| `gopher.new_chat` | `gopher_ask` | native_test | 2026-11-15 | yes |  |
+| `gopher.resolve` | `gopher_ask` | native_test | 2026-11-15 | yes |  |
+| `gopher.approve` | `gopher_ask` | native_test | 2026-11-14 | yes |  |
+| `gopher.open_panel` | `gopher_ask` | native_test | 2026-11-14 | yes |  |
+| `gopher.deny` | `gopher_ask` | native_test | 2026-11-15 | yes |  |
+| `audio.bars` | `audio_analyze` | native_test | 2026-11-15 | yes |  |
+| `audio.loudness` | `audio_analyze` | native_test | 2026-11-15 | yes |  |
+| `audio.compare` | `audio_analyze` | native_test | 2026-11-15 | yes |  |
+| `audio.masking` | `audio_analyze` | native_test | 2026-11-15 | yes |  |
+| `audio.tempo_key` | `audio_analyze` | native_test | 2026-11-15 | yes |  |
+| `flp.inspect` | `flp` | native_test | 2026-11-15 | yes |  |
+| `flp.verify` | `flp` | native_test | 2026-11-15 | yes |  |
+| `flp.build` | `flp` | native_test | 2026-11-15 | yes |  |
+| `flp.scan_template` | `flp` | native_test | 2026-11-15 | yes |  |
+| `flp.list_donor_channels` | `flp` | native_test | 2026-11-15 | yes |  |
+| `flp.save_template` | `flp` | native_test | 2026-11-15 | yes |  |
+| `plan.preflight` | `plan_check` | native_test | 2026-11-15 | yes |  |
+| `plan.harmony` | `plan_check` | native_test | 2026-11-15 | yes |  |
+| `plan.structure` | `plan_check` | native_test | 2026-11-15 | yes |  |
+| `open` | `fl_open_project` | native_test | 2026-11-14 | yes |  |
+| `edit_notes` | `fl_edit_project` | native_test | 2026-11-15 | yes |  |
+| `channel.solo_safe` | `fl_set` | native_test | 2026-11-14 | yes |  |
+| `automation.record` | `fl_set` | native_test | 2026-11-15 | yes |  |
+| `bank.list` | `sound_bank` | native_test | 2026-11-15 | yes |  |
+| `bank.get` | `sound_bank` | native_test | 2026-11-15 | yes |  |
+| `bank.audition` | `sound_bank` | native_test | 2026-11-15 | yes |  |
+| `bank.verdict` | `sound_bank` | native_test | 2026-11-15 | yes |  |
+| `bank.pick` | `sound_bank` | native_test | 2026-11-15 | yes |  |
 <!-- COVERAGE-TABLE:END -->
 
-Decyzja z 15.11 o `channel.trigger_note`: mostek potwierdził wysłanie nuty i jej wyłączenie (próba 4, 14.11), ale
-skutku nie da się odczytać, więc `verified` byłoby zawsze `null`. Zostaje `documented` (niewybieralna), bo daje
-tylko dźwięk w otwartym projekcie, którego model nie usłyszy, a jej dopuszczenie nic nie dowodzi. Do zmiany tylko
-na wyraźną prośbę właściciela.
+Decision of 15.11 on `channel.trigger_note`: the bridge confirmed sending the note and turning it off (trial 4, 14.11), but
+the effect cannot be read, so `verified` would always be `null`. It stays `documented` (not selectable), because it only produces
+sound in the open project, which the model will not hear, and admitting it proves nothing. To be changed only
+at the owner's explicit request.
 
-## c) Czego nie da się sterować
+## c) What cannot be controlled
 
-| Czego | Dlaczego | Najbliższe obejście |
+| What | Why | Closest workaround |
 |---|---|---|
-| Nuty w Piano Roll na żywo | wymagają skrótu klawiszowego z pulpitu; polityka (`FL_BRIDGE_ALLOW_DESKTOP_INPUT=0`) go wyłącza; Gopher odmawia (sonda 4) | `fl_edit_project`: zapis nowej wersji, edycja pliku, ponowne otwarcie (dowód 15.11) albo `music_run` przy zamkniętym FL |
-| Klipy playlisty na żywo | brak komendy mostka; Gopher odmawia (sonda 6); `fl_state playlist` czyta tylko listę ścieżek | `fl_edit_project` (klipy w pliku) |
-| Klipy automatyzacji | brak dowiedzionej trasy dla klipów (format zdarzeń 234 i 227 nieznany); zdarzenia automatyzacji 223 i 216 są odczytane z jednej pary plików zapisanych przez FL i zapisywane offline (`docs/FLP-AUTOMATION-EVENTS.md`), czy FL je stosuje, rozstrzygnie render; Gopher odmawia (sonda 7) | render zapisanego pliku z MusicPlan 1.5 `automation` |
-| `automation.record_value` | uchwyt odmawia, dopóki FL nie gra ORAZ nie jest w trybie nagrywania; kolejność precount wyłączony, odtwarzanie, nagrywanie w trakcie odtwarzania zadziałała 15.11 (`raw/automation-record-20261115-ordered.json`); `fl_set automation.record` składa ją w jedną operację (próba na żywo 15.11, `native_test`); mostek na sztywno zgłasza `verified=false`, więc zdarzenie widać tylko w zapisanym pliku | próba nadzorcy na żywo |
-| Czasy znaczników (`arrangement.add_markers`) | zapis działa i jest wybieralny (próba na żywo 15.11: licznik i nazwy potwierdzone odczytem `fl_state markers`; historia cofania urosła o 3, nie o 2, więc cofania nie próbowano); CZASÓW znaczników nie da się odczytać, `verified_complete` jest false | brak dla czasów; Gopher też odmawia (sonda 8) |
-| Render otwartej sesji | FL nie renderuje z poziomu mostka, Gopher też nie; render wymaga zamkniętego FL | zapis nowej wersji (`fl_save_version`), potem `music_run`/render zapisanego pliku przy zamkniętym FL |
-| Zmiana kolejności i usuwanie slotów efektów, usuwanie patternów, usuwanie kanałów, wczytanie próbki do kanału, klipy playlisty, czasy znaczników | spis API FL 26.1.7 (`raw/bridge-reads-20261115.json`) nie zawiera odpowiednich funkcji (zob. `KNOWN-ISSUES.md`); klonowanie patternów (`pattern.clone`) dodała faza 2 skryptu i działa na żywo (15.11, liczba i kolejność dotychczasowych patternów, treść kopii niesprawdzona); `pattern.move` działa od 16.11 jako jeden krok o jedno miejsce (próba przez strażnika na kopii 16.11) | ręcznie w FL; w pliku: zbudować projekt od nowa |
-| Głośność wstawki miksera powyżej wartości domyślnej, offline | w pliku dowiedziona tylko skala w dół (raw/16000, 12800 = 0 dB); brak dowodu wartości powyżej | `audio_prepare normalize` (głośniejsza próbka) lub zapis na żywo `mixer.volume` |
-| Surowe `channel.solo` | zdjęcie solo nie przywraca wcześniejszych wyciszeń (kanał 16) | `channel.solo_safe` |
-| `channels.rerollLoopStarterLoop` | próba 20.11 na kopii fabrycznego szablonu „Launch Loop Starter": FL odpowiada `Index out of range`; pętle Loop Startera powstają tylko w jego panelu, API ich nie tworzy ani nie rozpoznaje | ręcznie w FL (przycisk kostki w Loop Starterze) |
-| `shuffle` w `fl_state` | brak `channels.getShuffle` w FL 26.1.7 (F48); odczyt idzie przez `channels.getSwing()` (od 16.11) | `shuffle_rec` pokazuje wartość natywną |
-| FL Remote | nie jest osobną trasą: to to samo API MIDI skryptu, a skróty klawiszowe to globalne wejście z pulpitu | brak |
+| Piano Roll notes live | they need a desktop keyboard shortcut; the policy (`FL_BRIDGE_ALLOW_DESKTOP_INPUT=0`) disables it; Gopher refuses (probe 4) | `fl_edit_project`: save a new version, edit the file, reopen (proof 15.11), or `music_run` with FL closed |
+| Playlist clips live | no bridge command; Gopher refuses (probe 6); `fl_state playlist` reads only the track list | `fl_edit_project` (clips in the file) |
+| Automation clips | no proven route for clips (format of events 234 and 227 unknown); automation events 223 and 216 were read from one pair of files saved by FL and are written offline, a render will decide whether FL applies them; Gopher refuses (probe 7) | render of the saved file with MusicPlan 1.5 `automation` |
+| `automation.record_value` | the handler refuses until FL is playing AND in record mode; the order precount off, playing, recording on while playing worked on 15.11; `fl_set automation.record` composes it into one operation (live trial 15.11, `native_test`); the bridge hard-codes `verified=false`, so the event is visible only in a saved file | a live trial by the supervisor |
+| Marker times (`arrangement.add_markers`) | the write works and is selectable (live trial 15.11: count and names confirmed by reading `fl_state markers`; the undo history grew by 3, not 2, so undo was not tried); marker TIMES cannot be read, `verified_complete` is false | none for times; Gopher also refuses (probe 8) |
+| Rendering the open session | FL does not render from the bridge, neither does Gopher; a render needs FL closed | save a new version (`fl_save_version`), then `music_run`/render of the saved file with FL closed |
+| Reordering and removing effect slots, removing patterns, removing channels, loading a sample into a channel, playlist clips, marker times | the FL 26.1.7 API inventory (checked live 15.11.2026) has no such functions (see `KNOWN-ISSUES.md`); pattern cloning (`pattern.clone`) was added by script phase 2 and works live (15.11, count and order of existing patterns, copy content not checked); `pattern.move` has worked since 16.11 as one step by one position (trial through the guard on a copy 16.11) | by hand in FL; in a file: build the project again |
+| Mixer insert volume above the default, offline | only downward scaling is proven in the file (raw/16000, 12800 = 0 dB); no proof of values above | `audio_prepare normalize` (a louder sample) or a live write of `mixer.volume` |
+| Raw `channel.solo` | removing the solo does not restore earlier mutes (channel 16) | `channel.solo_safe` |
+| `channels.rerollLoopStarterLoop` | trial 20.11 on a copy of the factory template "Launch Loop Starter": FL answers `Index out of range`; Loop Starter loops are created only in its panel, the API neither creates nor detects them | by hand in FL (the dice button in Loop Starter) |
+| `shuffle` in `fl_state` | no `channels.getShuffle` in FL 26.1.7 (F48); the read goes through `channels.getSwing()` (since 16.11) | `shuffle_rec` shows the native value |
+| FL Remote | not a separate route: it is the same script MIDI API, and keyboard shortcuts are global desktop input | none |
 
-## d) Koszty i ograniczenia
+## d) Costs and limits
 
-- Jeden strzeżony zapis trwa ok. 7 s (ping, odczyt przed, zapis, odczyt po; każde wywołanie MIDI 0,8-2 s).
-- Jedna mutacja naraz między procesami: blokada systemowa `state/mutation.lock`; zajęta daje `BUSY`.
-- Port MIDI jest współdzielony: zwalniany po 15 s bezczynności (`FL_BRIDGE_IDLE_RELEASE_S`) i nigdy w trakcie
-  wieloetapowej operacji; zajęty port czeka do 20 s (`FL_BRIDGE_PORT_WAIT_S`), potem `PORT_OWNED`.
-- Każde wczytanie projektu resetuje tryb zapisu mostka (po `fl_open_project` i `fl_edit_project` trzeba włączyć
-  `fl_write_mode` od nowa) i historię cofania; okna wtyczek są zamykane.
-- `fl_edit_project` zostawia dwa pliki (zapisana wersja i edytowana) i wymaga projektu zapisanego oraz czystego.
-- Odpowiedzi `fl_state`, `samples_find`, `flp` i `gopher_ask` większe niż `max_chars` (domyślnie 20000) wracają jako
-  widok z `truncated=true`; wewnętrzne kontrole serwera czytają pełny wynik (błąd z 15.11 naprawiony, zob.
+- One guarded write takes about 7 s (ping, read before, write, read after; each MIDI call 0.8-2 s).
+- One mutation at a time across processes: the system lock `state/mutation.lock`; a busy one gives `BUSY`.
+- The MIDI port is shared: released after 15 s idle (`FL_BRIDGE_IDLE_RELEASE_S`) and never during
+  a multi-step operation; a busy port is waited for up to 20 s (`FL_BRIDGE_PORT_WAIT_S`), then `PORT_OWNED`.
+- Every project load resets the bridge write mode (after `fl_open_project` and `fl_edit_project` `fl_write_mode`
+  must be turned on again) and the undo history; plug-in windows are closed.
+- `fl_edit_project` leaves two files (the saved version and the edited one) and needs a saved and clean project.
+- Replies of `fl_state`, `samples_find`, `flp` and `gopher_ask` larger than `max_chars` (default 20000) come back as
+  a view with `truncated=true`; the server's internal checks read the full result (bug of 15.11 fixed, see
   `KNOWN-ISSUES.md`).
-- Zatwierdzanie próśb Gophera (`approve`) działa tylko przy włączonym przełączniku polityki właściciela
-  (`state/gopher/policy.json`) i tylko dla monitów z listy `fl_studio/data/gopher_prompts.json`.
-- FL 2026 nie pamięta otwartego panelu Gophera między uruchomieniami; służy do tego `gopher_ask open_panel`.
-- Tożsamość otwartego projektu nie jest dowodliwa: `fl_open_project` i `fl_edit_project` zwracają `verified: null`,
-  `identity_proof: "none"` i `signature_match` (podpis treści).
-- Treść nut i klipów playlisty nie jest czytelna z żywego FL: dowodem jest plik i liczba patternów.
-- Po wyniku `unknown` albo `applied` z `verified: false` wszystkie zapisy są zablokowane do `fl_write_ack`.
+- Approving Gopher requests (`approve`) works only with the owner's policy switch on
+  (`state/gopher/policy.json`) and only for prompts on the list `fl_studio/data/gopher_prompts.json`.
+- FL 2026 does not remember an open Gopher panel between runs; `gopher_ask open_panel` serves that.
+- The identity of the open project cannot be proven: `fl_open_project` and `fl_edit_project` return `verified: null`,
+  `identity_proof: "none"` and `signature_match` (content signature).
+- The content of notes and playlist clips is not readable from a live FL: the evidence is the file and the pattern count.
+- After an `unknown` result or `applied` with `verified: false` all writes are blocked until `fl_write_ack`.
 
-## e) Czego potrzeba od właściciela na następny etap
+## e) What is needed from the owner for the next stage
 
-1. Dwa lub trzy projekty zapisane przez FL (nie zbudowane offline) z prostą, znaną automatyzacją: np. klip głośności
-   wstawki miksera od 0 do 1 na jednym takcie, ten sam dla innej wstawki i klip z trzema punktami; podać, co
-   dokładnie narysowano. Bez nich automatyzacji w pliku nie da się zapisać (zob. `docs/FLP-DONOR-CHANNELS.md`).
-2. Ocena odsłuchowa studiów (model mierzy, ale nie słucha) i uwagi, które mają wejść do pętli sprzężenia zwrotnego.
-3. Wybór presetów i próbek z odsłuchu do banku brzmień oraz projekty-szablony (w tym Growler).
-
-Some files cited here are not included in the public release / część cytowanych plików jest poza wydaniem publicznym.
+1. Two or three projects saved by FL (not built offline) with simple, known automation: e.g. a volume clip
+   of a mixer insert from 0 to 1 over one bar, the same for another insert, and a clip with three points; state
+   exactly what was drawn. Without them automation cannot be written into a file.
+2. A listening assessment of the studies (the model measures but does not listen) and the remarks that should go into the feedback loop.
+3. A choice of presets and samples from listening for the sound bank, and template projects (including Growler).

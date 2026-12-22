@@ -933,7 +933,7 @@ class TestDocsAndRulesFiles(unittest.TestCase):
         for name in ("pattern.move", "channel.swing", "general.main_swing", "channel.trigger_note"):
             reason = by_name["fl.write." + name].rules["evidence_reason"]
             self.assertIn("live run 2026-11-16", reason, name)
-            self.assertIn("acceptance7-", reason, name)
+            self.assertIn("scratch copy", reason, name)
         for name in ("channel.swing", "general.main_swing"):
             self.assertIn("SIDE EFFECTS", by_name["fl.write." + name].rules["args_note"], name)
         save = by_name["fl.write.project.save"]
@@ -942,7 +942,7 @@ class TestDocsAndRulesFiles(unittest.TestCase):
         self.assertIn("permanently non-selectable", save.rules["evidence_reason"])
         self.assertIn("Save as", save.rules["evidence_reason"])
         self.assertIn("fl_save_version", save.rules["evidence_reason"])
-        self.assertIn("acceptance8-c-20261119", save.rules["evidence_reason"])
+        self.assertIn("scratch copies", save.rules["evidence_reason"])
         clone = by_name["fl.write.pattern.clone"]
         self.assertEqual(clone.rules["verify"]["unchecked_always"], ["clone content"])
 

@@ -6,9 +6,9 @@ One MCP server (`fl-studio`, Python package `fl_studio/`) that lets an AI model 
 - make guarded live changes (mixer, channels, plug-in parameters, patterns, playlist, transport), one write per call, each with a receipt;
 - inspect, verify and build FLP project files offline, render them with FL closed and measure the audio;
 - talk to FL's built-in assistant (Gopher) through its panel;
-- search a local Loopcloud catalogue (read-only) and a production knowledge base (`knowledge/`, in Polish).
+- search a local Loopcloud catalogue (read-only) and a production knowledge base (`knowledge/`).
 
-22 tools, 121 operations. Start every session with the `capabilities` tool: it says what is usable right now, what
+22 tools, 122 operations. Start every session with the `capabilities` tool: it says what is usable right now, what
 blocks the rest, and how each operation was proven. Tool reference: `docs/TOOLS.md`.
 
 ## Status of this release
@@ -16,10 +16,10 @@ blocks the rest, and how each operation was proven. Tool reference: `docs/TOOLS.
 - Developed and tested on **one** computer: Windows 11, FL Studio 2026 Producer Edition 26.1.7, Python 3.12–3.14.
   It has not been installed by anyone else yet. Expect rough edges and please report them.
 - Windows only (the bridge installer reads the Windows registry; rendering starts `FL64.exe`).
-- 117 of the 121 operations have `native_test` evidence: 86 were exercised on a running FL Studio 26.1.7, the other
-  31 are file and analysis tools run on real data (`docs/COVERAGE.md`, `docs/evidence/`);
+- 117 of the 122 operations have `native_test` evidence: 86 were exercised on a running FL Studio 26.1.7, the other
+  31 are file and analysis tools run on real data (`docs/COVERAGE.md`);
   4 are documented but not usable (`docs/KNOWN-ISSUES.md`).
-- Most documentation is in Polish (the author's language); code, tool descriptions and error messages are in English.
+- Documentation, code, tool descriptions and error messages are in English.
 - Building new projects (`music_run`, `sound_bank` auditions, `flp build`) needs an FLP **template of your own**:
   none is shipped, because a project file carries its author's sounds and samples. See `docs/TEMPLATES.md`
   (`flp scan_template` / `save_template`). Reading, live control, measuring and FLP inspection work without one.
@@ -136,12 +136,10 @@ Instructions for the model itself are in `AGENTS.md`; give that file to your ass
 
 ## Documentation
 
-- `docs/TOOLS.md` tools and examples; `docs/FL-STATE.md` read scopes; `docs/WRITE-STACK.md`, `docs/WRITE-OPERATIONS.md`,
-  `docs/BRIDGE-WRITE-CONTRACTS.md` the write path.
-- `docs/COVERAGE.md` what is controlled and how it was proven; `docs/KNOWN-ISSUES.md`; `docs/CHANGELOG.md`;
-  `docs/evidence/` reports of the live trials.
-- `docs/MUSIC-PLAN-1.0.md` the plan format; `docs/TEMPLATES.md` templates; `docs/EDIT-LOOP.md` notes without the Piano Roll;
-  `docs/FLP-*.md` notes on the FLP format.
+- `docs/TOOLS.md` tools and examples; `docs/FL-STATE.md` read scopes; `docs/WRITE-STACK.md`, `docs/WRITE-OPERATIONS.md`
+  the write path.
+- `docs/COVERAGE.md` what is controlled and how it was proven; `docs/KNOWN-ISSUES.md`; `docs/CHANGELOG.md`.
+- `docs/MUSIC-PLAN-1.0.md` the plan format; `docs/TEMPLATES.md` templates; `docs/EDIT-LOOP.md` notes without the Piano Roll.
 - `docs/BRIDGE-INSTALL.md`, `docs/TROUBLESHOOTING-MIDI.md`, `docs/VENDORED.md`.
 - `knowledge/README.md` the production knowledge base served by the `kb` tool.
 

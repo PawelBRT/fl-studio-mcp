@@ -1,7 +1,7 @@
 # One guarded write stack (stage C)
 
-Design by Claude Code, 13.11.2026. Input: `docs/BRIDGE-WRITE-CONTRACTS.md`
-and `fl_studio/data/bridge_write_contracts.json` (47 non-read commands).
+Design by Claude Code, 13.11.2026. Input: the bridge write contracts in
+`fl_studio/data/bridge_write_contracts.json` (47 non-read commands).
 Replaces, for the new server, the two Python writer stacks of postfader
 (`verified_writer` and `performance.TrackBController`) and the broker's
 `write_policy`. The bridge script inside FL is not changed.
@@ -146,8 +146,8 @@ per-command Python function.
 | Tool | Operations (bridge commands) |
 |---|---|
 | `fl_write_mode` | session.set_write_mode |
-| `fl_set` | mixer.set_* (volume, volume_db, pan, mute, solo, arm, color, stereo_separation, name, eq, send, send_level), mixer.select_track, channel.set_mix / set_solo / set_pitch / set_identity / select / route_to_mixer, channel.swing (documented), general.main_shuffle_set = operacja `general.main_swing` (documented; swing główny Channel Rack), plugin.set_param / set_param_display / set_param_option, plugin.select_preset |
-| `fl_patterns` | pattern.select / set_identity / set_length, playlist.set_identity / set_state, sequencer.set, pattern.clone / pattern.move (jeden krok, argument `direction`; od 19.11.2026 tylko przy aktywnej grupie „All patterns”, sprawdzenie zaznaczenia w całej dziedzinie w jednym wywołaniu z ruchem) / creative.prepare_piano_roll (tylko kanały z wyświetlanej grupy; indeks globalny jawnie) |
+| `fl_set` | mixer.set_* (volume, volume_db, pan, mute, solo, arm, color, stereo_separation, name, eq, send, send_level), mixer.select_track, channel.set_mix / set_solo / set_pitch / set_identity / select / route_to_mixer, channel.swing (documented), general.main_shuffle_set = operation `general.main_swing` (documented; Channel Rack main swing), plugin.set_param / set_param_display / set_param_option, plugin.select_preset |
+| `fl_patterns` | pattern.select / set_identity / set_length, playlist.set_identity / set_state, sequencer.set, pattern.clone / pattern.move (one step, argument `direction`; since 19.11.2026 only with the "All patterns" group active, the selection is checked over the whole domain in the same call as the move) / creative.prepare_piano_roll (only channels of the displayed group; global index given explicitly) |
 | `fl_transport` | transport.set_playing / stop / set_song_position / set_loop_mode / set_tempo / set_recording / set_metronome / set_precount, project.set_time_signature_numerator, project.undo / redo |
 | `fl_save_version` | project.save_new_version, then `flp.verify` of the saved file when the path is readable |
 | `fl_save_project` | project.save (documented, PERMANENTLY disabled through MCP: owner's decision 19.11.2026 after the second Codex review; the binding records the file the server opened, not the file FL has open, so a manual Save as to a same-named file in another folder would redirect the overwrite; use `fl_save_version`; the code stays for in-process scratch-copy trials): OVERWRITES the project file; `fl_studio/project_save.py` pins the file by content signature and, since 16.11.2026, by the title of the one running FL window (`fl_studio/fl_window.py`; read-only), needs, as a necessary condition only (not proof of the open path), the full path from a load done by `fl_open_project` (it records session fingerprint -> resolved path in `session-binding.json` of the state directory, `fl_studio/session_binding.py`; otherwise `SESSION_NOT_BOUND`, nothing sent), checks the proof again after the send and requires the saved file to match the live project (`SESSION_NOT_BOUND` / `FILE_CONTENT_MISMATCH` / `POSTREAD_FAILED` are unknown + latch), and compares the file before and after (a changed size or sha256 counts, a new mtime alone does not; a separate tool so that `fl_save_version` keeps its "never overwrites" contract) |
@@ -158,36 +158,36 @@ where `operation` is the short name (`mixer.volume_db`). `capabilities`
 lists every operation with its argument spec and required guards, so a model
 never has to guess.
 
-## Kroki poza pojedynczym zapisem (14.11.2026)
+## Steps beyond a single write (14.11.2026)
 
-- Odczyt bazowy (15.11, faza 2 skryptu): reguła `verify.baseline` (`write_rules.json`) każe writerowi wykonać odczyt weryfikujący
-  także jeden raz PRZED wysłaniem (odczyt związany z sesją jak inne; jego błąd to odmowa `PREREAD_FAILED` bez wysłania) i podać go
-  sprawdzeniom: `count` z `from_baseline` + `add_len_of_arg`, `markers_added` (multizbiór nazw), `pattern_moved` (od 16.11 jeden krok:
-  cel = `pattern` + `direction`, dwa sąsiednie wiersze (nazwa, kolor, długość) zamieniają się miejscami; gdy te dwa wiersze wyglądają
-  tak samo, wiersz ma `indeterminate` i werdykt to `null`, nigdy `true`). Pole `scale` w sprawdzeniu `exact` liczy oczekiwaną wartość
-  jako `round(arg * scale)` (surowe jednostki natywne, `channel.swing` i `general.main_swing`: 128). Wpis operacji może mieć `short`
-  (nazwa krótka inna niż wynikająca z komendy: `general.main_swing` dla `general.main_shuffle_set`). `verify.unchecked_always` zawsze trafia na listę niesprawdzonego, a sprawdzenie może
-  zgłosić `partial` (identyczne wzorce) z tym samym skutkiem. Rodzaj `singleton_list` porównuje listę jednoelementową.
-  `arrangement.add_markers` używa tego i `bridge_verified_ignored_when` (dowód `names_verified`, czasy niesprawdzone).
-- Reguła `bridge_verified_ignored_when` (`write_rules.json`, 15.11, `automation.record_value` i `arrangement.add_markers`): mostek na sztywno
-  zwraca `verified: false`, bo FL nie ma odczytu punktów automatyzacji. Writer odkłada to na bok (paragon: `outcome`
+- Baseline read (15.11, script phase 2): the `verify.baseline` rule (`write_rules.json`) tells the writer to run the verification read
+  also once BEFORE sending (a read bound to the session like any other; its failure is the refusal `PREREAD_FAILED` with nothing sent)
+  and to pass it to the checks: `count` with `from_baseline` + `add_len_of_arg`, `markers_added` (multiset of names), `pattern_moved` (since 16.11 one step:
+  target = `pattern` + `direction`, two neighbouring rows (name, colour, length) swap places; when those two rows look
+  the same, the row gets `indeterminate` and the verdict is `null`, never `true`). The `scale` field in an `exact` check computes the expected value
+  as `round(arg * scale)` (native raw units, `channel.swing` and `general.main_swing`: 128). An operation entry may have `short`
+  (a short name different from the one the command implies: `general.main_swing` for `general.main_shuffle_set`). `verify.unchecked_always` always goes to the unchecked list, and a check may
+  report `partial` (identical patterns) with the same effect. The `singleton_list` kind compares a one-element list.
+  `arrangement.add_markers` uses this and `bridge_verified_ignored_when` (proof `names_verified`, times unchecked).
+- The `bridge_verified_ignored_when` rule (`write_rules.json`, 15.11, `automation.record_value` and `arrangement.add_markers`): the bridge hard-codes
+  `verified: false`, because FL has no read of automation points. The writer sets that aside (receipt: `outcome`
   `applied`, `verified` `null`, `verified_complete` `false`, `not_independently_checked: ["automation_point"]`,
-  `bridge_verified_ignored`) tylko, gdy wszystkie dowody z reguły zachodzą w wyniku mostka
-  (`control_value_verified` i `capture_conditions_held` prawdziwe, `after_normalized` w granicach 0,003 od żądania);
-  w przeciwnym razie `verified: false` i zwykły zatrzask. `fl_studio.composite.automation_record` (`fl_set
-  automation.record`) trzyma blokadę mutacji i most przez cały przebieg i nie omija writera.
+  `bridge_verified_ignored`) only when all proofs of the rule hold in the bridge result
+  (`control_value_verified` and `capture_conditions_held` true, `after_normalized` within 0.003 of the request);
+  otherwise `verified: false` and the usual latch. `fl_studio.composite.automation_record` (`fl_set
+  automation.record`) holds the mutation lock and the bridge for the whole run and does not bypass the writer.
 
-- `fl_studio/composite.py`: `channel.solo_safe` (patrz `docs/TOOLS.md`) składa kilka zapisów przez ten sam
-  `GuardedWriter`. Jedyny sposób na obniżenie progu dowodu to słowo kluczowe `allow_documented_for`
-  w `GuardedWriter.write`: dozwolone tylko dla `channel.set_solo` i `automation.record_value`
-  (`DOCUMENTED_ALLOWED`), każde tylko dla własnej komendy (`DOCUMENTED_NOT_ALLOWED` inaczej). `min_evidence` (też tylko słowo kluczowe, dla skryptów prób
-  na żywo) ustawia próg wprost. Ani narzędzia MCP, ani `tools.py` / `server.py` ich nie przekazują
-  (test sprawdza podpisy, schematy i tekst źródeł); paragon niesie `evidence_floor`, gdy próg obniżono.
-- `fl_open_project` nie wysyła komendy mostka: uruchamia plik wykonywalny FL i zapisuje paragon
-  `project_open` przez `GuardedWriter.record`; niepotwierdzone wczytanie zakłada tę samą blokadę. Cała próba
-  (od sprawdzenia blokady do końcowego dowodu) trzyma wspólny zamek mutacji. FL nie udostępnia odczytu ścieżki
-  wczytanego projektu, więc wynik to `verified: null`, `identity_proof: "none"` i `signature_match` (podpis treści);
-  kopia pliku o tej samej treści jest nieodróżnialna.
+- `fl_studio/composite.py`: `channel.solo_safe` (see `docs/TOOLS.md`) composes several writes through the same
+  `GuardedWriter`. The only way to lower the evidence floor is the keyword argument `allow_documented_for`
+  of `GuardedWriter.write`: allowed only for `channel.set_solo` and `automation.record_value`
+  (`DOCUMENTED_ALLOWED`), each only for its own command (`DOCUMENTED_NOT_ALLOWED` otherwise). `min_evidence` (also keyword only, for live
+  trial scripts) sets the floor directly. Neither the MCP tools nor `tools.py` / `server.py` pass them
+  (a test checks signatures, schemas and source text); the receipt carries `evidence_floor` when the floor was lowered.
+- `fl_open_project` sends no bridge command: it starts the FL executable and writes a `project_open` receipt
+  through `GuardedWriter.record`; an unconfirmed load sets the same latch. The whole attempt
+  (from the latch check to the final proof) holds the shared mutation lock. FL offers no read of the path of the
+  loaded project, so the result is `verified: null`, `identity_proof: "none"` and `signature_match` (content signature);
+  a copy of the file with the same content cannot be told apart.
 
 ## Comparison rules
 

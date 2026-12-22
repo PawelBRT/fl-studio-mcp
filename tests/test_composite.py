@@ -94,6 +94,22 @@ class TestSoloSafe(SoloCase):
         self.assertEqual(len(self.log), 3)  # one receipt per raw write
         json.dumps(off)
 
+    def test_off_after_the_rack_changed_sends_nothing_and_keeps_the_memory(self):
+        self.assertTrue(self.solo(2, True)["ok"])
+        self.rack.row(3)["channel_fingerprint"] = "ff" * 32
+        off = self.solo(2, False)
+        self.assertEqual((off["outcome"], off["code"], off["changed_channels"]), ("refused", "CHANNELS_CHANGED", ["3"]))
+        self.assertEqual(len(self.client.sent("channel.set_solo")), 1)
+        self.assertIn(SESSION, self.memory_entries())
+
+    def test_a_second_doubt_keeps_the_first_latch(self):
+        first = self.writer.latch_now({"operation": "first"}, "first doubt")
+        second = self.writer.latch_now({"operation": "second \ud83d"}, "second doubt")
+        self.assertEqual(second["latch_id"], first["latch_id"])
+        latch = self.writer.latch()
+        self.assertEqual((latch["operation"], latch["further"][0]["reason"]), ("first", "second doubt"))
+        self.assertTrue(self.writer.ack(first["latch_id"])["ok"])
+
     def test_off_without_memory_is_refused_and_sends_nothing(self):
         off = self.solo(2, False)
         self.assertEqual((off["ok"], off["outcome"], off["code"]), (False, "refused", "NO_SOLO_MEMORY"))

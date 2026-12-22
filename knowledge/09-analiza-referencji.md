@@ -1,45 +1,45 @@
-# Analiza utworów referencyjnych
+# Reference track analysis
 
-Cel: zrozumieć, jak zbudowany jest dobry utwór, i przenieść te wnioski na własny, a nie kopiować go.
+Goal: understand how a good track is built and carry those lessons over to your own, not copy it.
 
-## Procedura (narzędzia MCP)
-1. **Plik**: najwyższa jakość, kupiony WAV lub FLAC, a nie zapis ze streamingu. Pliki stratne brzmią o około 0,8–1 dB głośniej (Sonarworks).
-2. **Pomiar całości**: `postfader/audio_analyze_file` daje LUFS, TP, LRA, pasma, stereo i dynamikę.
-3. **Tempo i tonacja**: `postfader/audio_estimate_tempo_and_key`, potem potwierdzenie słuchem i zapis kodu Camelot.
-4. **Struktura**: `local/analyze_structure` z podanym BPM i offsetem pierwszego taktu. Wynik to energia na takt, pasma (sub, bas, środek, góra) na takt, granice sekcji (zmiany energii na granicach 8 taktów) i proponowane etykiety.
-5. **Melodia i hook**: `postfader/audio_transcribe_melody` daje szkic, który poprawiasz słuchem.
-6. **Mapa referencji**: wypełnij szablon niżej i zapisz go w `knowledge/referencje/<artysta - tytuł>.md`.
+## Procedure (MCP tools)
+1. **File**: the highest quality, a purchased WAV or FLAC, not a capture from streaming. Lossy files sound about 0.8–1 dB louder (Sonarworks).
+2. **Whole-track measurement**: `postfader/audio_analyze_file` gives LUFS, TP, LRA, bands, stereo and dynamics.
+3. **Tempo and key**: `postfader/audio_estimate_tempo_and_key`, then confirmation by ear and noting the Camelot code.
+4. **Structure**: `local/analyze_structure` with the given BPM and first-bar offset. The result is energy per bar, bands (sub, bass, mids, highs) per bar, section boundaries (energy changes on 8-bar boundaries) and suggested labels.
+5. **Melody and hook**: `postfader/audio_transcribe_melody` gives a sketch that you correct by ear.
+6. **Reference map**: fill in the template below and save it in `knowledge/referencje/<artist - title>.md`.
 
-## Czego słuchać (Sonarworks, praktyka)
-- **Dół**: kto niesie sub (stopa czy bas), jak siedzą razem, ile jest poniżej 40 Hz.
-- **Element prowadzący**: na wierzchu czy w środku miksu, jak jasny.
-- **Balans tonalny**: pasma względem siebie (porównaj `spectrum.bands`).
-- **Szerokość**: co jest szerokie, co mono.
-- **Dynamika**: o ile drop jest głośniejszy od breakdownu (short-term LUFS i energia na takt), jak bardzo ściśnięte jest całe nagranie (crest factor, LRA).
-- **Aranżacja**: co wchodzi i wychodzi na granicach, jak zbudowane są przejścia (odejmowanie? filtr? harmonia?).
+## What to listen for (Sonarworks, practice)
+- **Low end**: who carries the sub (kick or bass), how they sit together, how much there is below 40 Hz.
+- **Leading element**: on top or inside the mix, how bright.
+- **Tonal balance**: bands relative to each other (compare `spectrum.bands`).
+- **Width**: what is wide, what is mono.
+- **Dynamics**: how much louder the drop is than the breakdown (short-term LUFS and energy per bar), how squashed the whole recording is (crest factor, LRA).
+- **Arrangement**: what enters and leaves at the boundaries, how transitions are built (subtraction? filter? harmony?).
 
-**Zawsze porównuj przy wyrównanej głośności.** Master komercyjny bywa około 9 dB głośniejszy od roboczego miksu (Sonarworks).
+**Always compare at matched loudness.** A commercial master can be about 9 dB louder than a working mix (Sonarworks).
 
-## Szablon mapy referencji
+## Reference map template
 ```
-# <Artysta – Tytuł>  (plik, sha256)
-BPM: ...   Tonacja: ... (Camelot ...)   Długość: ... taktów
-LUFS int: ...  TP: ...  LRA: ...  crest: ...  korelacja: ...
-Pasma (energy_share): sub ... low ... low_mid ... mid ... high_mid ... presence ... air ...
+# <Artist – Title>  (file, sha256)
+BPM: ...   Key: ... (Camelot ...)   Length: ... bars
+LUFS int: ...  TP: ...  LRA: ...  crest: ...  correlation: ...
+Bands (energy_share): sub ... low ... low_mid ... mid ... high_mid ... presence ... air ...
 
-| Takty | Sekcja | Energia 1–10 | Co gra / co się zmienia | Przejście |
+| Bars | Section | Energy 1–10 | What plays / what changes | Transition |
 |---|---|---|---|---|
-| 1–16 | Intro | 3 | stopa, hh | — |
+| 1–16 | Intro | 3 | kick, hh | — |
 ...
 
-Hook: (opis, rytm, zakres, ile taktów)
-Progresja: (stopnie)
-Wnioski do przeniesienia (max 5):
+Hook: (description, rhythm, range, how many bars)
+Progression: (degrees)
+Lessons to carry over (max 5):
 1. ...
-Czego NIE kopiować: ...
+What NOT to copy: ...
 ```
 
-## Pułapki
-- Za dużo referencji i gubienie własnej wizji. Referencja ma być sprawdzianem, nie kulą.
-- Ocenianie „na oko” bez pomiaru. Zmęczenie słuchu: rób przerwy i krótkie A/B.
-- `analyze_structure` wskazuje zmiany energii, a nie intencję. Etykiety sekcji to hipotezy do potwierdzenia słuchem.
+## Pitfalls
+- Too many references and losing your own vision. A reference should be a check, not a crutch.
+- Judging “by eye” without measurement. Ear fatigue: take breaks and do short A/Bs.
+- `analyze_structure` shows energy changes, not intent. Section labels are hypotheses to be confirmed by ear.

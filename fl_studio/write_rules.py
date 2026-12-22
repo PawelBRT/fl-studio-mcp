@@ -230,7 +230,7 @@ def _evidence_cell(entry: dict, native: dict[str, dict]) -> str:
     if reason:
         return "NOT SELECTABLE: " + " ".join(reason.split())
     item = native.get(entry["name"])
-    return f"{item['source']} ({item['date']})" if item else "-"
+    return item['date'] if item else "-"
 
 
 def _cell(text: str) -> str:
@@ -251,8 +251,8 @@ def operations_markdown() -> str:
         "Evidence `documented` operations are not selectable by default. A verify rule of `null` means no independent "
         "comparison is derivable with certainty: the receipt then reports `verified: null` and only the bridge's own "
         "readback counts. The Evidence column is the effective registry level (`fl_studio/data/native_evidence.json` raises "
-        "`synthetic_test` to `native_test`); the last column names that file's live-proof source and date, or `-` when "
-        "the operation has none. The older catalogue notes are in `docs/BRIDGE-WRITE-CONTRACTS.md` (historical).",
+        "`synthetic_test` to `native_test`); the last column gives the date of the live proof, or `-` when "
+        "the operation has none.",
         "",
         f"{len(entries)} operations; deliberately excluded: "
         + "; ".join(f"`{name}` ({reason})" for name, reason in excluded().items()),

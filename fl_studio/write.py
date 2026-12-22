@@ -585,13 +585,20 @@ class GuardedWriter:
         return self._memory_latch
 
     def _set_latch(self, receipt: dict, reason: str) -> dict:
-        latch = {"latch_id": uuid.uuid4().hex, "created_at": self._clock(), "reason": reason,
-                 "operation": receipt.get("operation"), "command": receipt.get("command"),
-                 "outcome": receipt.get("outcome"), "verified": receipt.get("verified"), "receipt": receipt}
+        active = self.latch()
+        if active is not None and active.get("latch_id") is not None:
+            # A later doubt must not hide the first one: its id and receipt stay, the new reason is added.
+            latch = dict(active, further=list(active.get("further", [])) + [
+                {"time": self._clock(), "reason": reason, "operation": receipt.get("operation"),
+                 "outcome": receipt.get("outcome")}])
+        else:
+            latch = {"latch_id": uuid.uuid4().hex, "created_at": self._clock(), "reason": reason,
+                     "operation": receipt.get("operation"), "command": receipt.get("command"),
+                     "outcome": receipt.get("outcome"), "verified": receipt.get("verified"), "receipt": receipt}
         try:
             self._latch_path.parent.mkdir(parents=True, exist_ok=True)
             temp = self._latch_path.with_suffix(".tmp")
-            temp.write_text(json.dumps(latch, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+            temp.write_text(json.dumps(latch, ensure_ascii=True, indent=1, default=str), encoding="utf-8")
             os.replace(temp, self._latch_path)
         except OSError as exc:
             self._memory_latch = latch
@@ -646,7 +653,7 @@ class GuardedWriter:
         try:
             self._log_path.parent.mkdir(parents=True, exist_ok=True)
             with open(self._log_path, "a", encoding="utf-8", newline="\n") as handle:
-                handle.write(json.dumps(line, ensure_ascii=False, default=str) + "\n")
+                handle.write(json.dumps(line, ensure_ascii=True, default=str) + "\n")
                 handle.flush()
                 os.fsync(handle.fileno())
         except OSError as exc:

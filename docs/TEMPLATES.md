@@ -1,59 +1,56 @@
-# Szablony MusicPlan z własnych projektów
+# MusicPlan templates from your own projects
 
-Potok muzyczny (`MusicPlan` -> FLP -> WAV) nie jest związany z jednym szablonem. Dowolny zapisany FLP można zamienić
-na deskryptor szablonu: plik `templates/<id>.template.json` w katalogu głównym workspace. Deskryptory z `templates/`
-są szukane PRZED pakietowymi z `fl_studio/templates/` (np. `rhythm-techno-v4`). Plan wskazuje szablon polem
+The music pipeline (`MusicPlan` -> FLP -> WAV) is not tied to a single template. Any saved FLP can be turned
+into a template descriptor: the file `templates/<id>.template.json` in the workspace root. Descriptors from `templates/`
+are searched BEFORE the packaged ones in `fl_studio/templates/` (e.g. `rhythm-techno-v4`). A plan names the template with the field
 `"template": "<id>"` (`id`: `[a-z0-9][a-z0-9-]*`).
 
-## Jak zrobić szablon ze swojego projektu
+## How to make a template from your project
 
-1. Zapisz projekt w FL (FL zamknięty lub projekt zapisany; narzędzie czyta tylko plik) i połóż go w workspace.
-2. Wywołaj `flp` z akcją `scan_template` (nic nie zapisuje):
+1. Save the project in FL (FL closed or the project saved; the tool only reads the file) and put it in the workspace.
+2. Call `flp` with the action `scan_template` (writes nothing):
    `{"request": {"action": "scan_template", "flp": "projects/moj/projekt.flp"}}`.
-   Wynik: `descriptor` (szkic) i `report`. Raport mówi, DLACZEGO każda rola, rodzaj (`kind`), slot patternu,
-   ścieżka playlisty i insert zostały dobrane (`report.roles.<rola>.why`), co pominięto (`not_proposed`) oraz
-   `blockers`. `report.usable` jest `true`, gdy nie ma blokady na poziomie pliku i jest co najmniej jedna rola.
-3. Popraw, jeśli trzeba, nadpisaniami ról: `"roles": {"stabs": 4}` (rola `stabs` = kanał 4), `{"lead": null}`
-   (usuń rolę), albo pełny obiekt roli (zostaje bez zmian i jest walidowany).
-4. Zapisz: `{"request": {"action": "save_template", "flp": "...", "id": "moj-szablon", "roles": {...}}}`.
-   Deskryptor powstaje dopiero po udanym dry-run: dla każdej roli budowany jest przez prawdziwy builder
-   (`fl_studio.flp.build`, `dry_run`) mały plan jednego taktu, potem wszystkie role razem. Nic nie jest zapisywane
-   do FLP; błąd = `DRY_RUN_REJECTED` i brak pliku. Istniejącego deskryptora (także pakietowego) nigdy nie
-   nadpisuje (`DESCRIPTOR_EXISTS`); inny `id`, jeśli chcesz nową wersję.
-5. Użyj w planie `"template": "moj-szablon"`; `music_validate` i `pipeline` znajdą deskryptor same.
+   Result: `descriptor` (a draft) and `report`. The report says WHY each role, kind (`kind`), pattern slot,
+   playlist track and insert were chosen (`report.roles.<role>.why`), what was left out (`not_proposed`) and
+   the `blockers`. `report.usable` is `true` when there is no file-level blocker and there is at least one role.
+3. Correct, if needed, with role overrides: `"roles": {"stabs": 4}` (role `stabs` = channel 4), `{"lead": null}`
+   (remove the role), or a full role object (stays unchanged and is validated).
+4. Save: `{"request": {"action": "save_template", "flp": "...", "id": "moj-szablon", "roles": {...}}}`.
+   The descriptor is created only after a successful dry run: for every role a small one-bar plan is built by the real builder
+   (`fl_studio.flp.build`, `dry_run`), then all roles together. Nothing is written
+   to the FLP; an error = `DRY_RUN_REJECTED` and no file. An existing descriptor (also a packaged one) is never
+   overwritten (`DESCRIPTOR_EXISTS`); use another `id` if you want a new version.
+5. Use `"template": "moj-szablon"` in a plan; `music_validate` and `pipeline` find the descriptor themselves.
 
-## Co wykrywa skan
+## What the scan detects
 
-- Kanały generatorów (sampler, plugin): nazwa, typ, nazwa wtyczki (zdarzenie 201), sample (maskowany: ścieżki spoza
-  workspace i FL jako `<path>\plik.wav`) wraz z kontrolą istnienia, insert miksera i jego nazwa, surowa głośność.
-- Role: z nazwy kanału, potem nazwy sampla, nazwy patternu, nazwy ścieżki playlisty, na której leży pattern tylko tego
-  kanału (kick, clap, snare, hat, perc, bass, lead, pad, stabs, arp, fx; nieznane = slug nazwy kanału).
-  `kind`: sampler z rolą perkusyjną = `drum` (`key` 60), reszta `pitched` (bas 28..60, pozostałe 48..96).
-  Zakres jest zachowawczy; gdy istniejące nuty wychodzą poza niego, raport ostrzega (rozszerz własnym obiektem roli).
-- Kanały bez nut, gdy plik ma gdzieś nuty, i powtórzenie rodziny roli: pomijane (`not_proposed`); powtórzenie
-  z nutami dostaje przyrostek `-2`.
-- `pattern_slot`: najniższy pattern z jednym blokiem partytury, w którym grają nuty tylko tego kanału. Brak takiego =
-  `null`: pierwsza partia tej roli staje się zwykłym NOWYM patternem (numerowanym po najwyższym patternie szablonu),
-  bez schematu 1.2; kolejne partie tej roli wymagają, jak zawsze, schematu 1.2.
-- `track`: kolejne wolne, włączone ścieżki playlisty od 1 (ścieżki z kilkoma etykietami są pomijane).
+- Generator channels (sampler, plugin): name, type, plug-in name (event 201), sample (masked: paths outside
+  the workspace and FL as `<path>\file.wav`) with an existence check, mixer insert and its name, raw volume.
+- Roles: from the channel name, then the sample name, the pattern name, the name of the playlist track holding a pattern of only that
+  channel (kick, clap, snare, hat, perc, bass, lead, pad, stabs, arp, fx; unknown = slug of the channel name).
+  `kind`: a sampler with a percussion role = `drum` (`key` 60), the rest `pitched` (bass 28..60, others 48..96).
+  The range is conservative; when existing notes go outside it, the report warns (widen it with your own role object).
+- Channels without notes, when the file has notes somewhere, and a repeat of a role family: skipped (`not_proposed`); a repeat
+  with notes gets the suffix `-2`.
+- `pattern_slot`: the lowest pattern with one score block in which only that channel's notes play. None =
+  `null`: the first part of this role becomes an ordinary NEW pattern (numbered after the template's highest pattern),
+  without schema 1.2; further parts of this role require, as always, schema 1.2.
+- `track`: the next free, enabled playlist tracks from 1 (tracks with several labels are skipped).
 
-## Blokady (czego builder nie przyjmie)
+## Blockers (what the builder will not accept)
 
-Poziom pliku (cały szablon odpada): `NO_PLAYLIST_CLIP` (playlista bez żadnego klipu), `TEMPO_AUTOMATION`,
-`PLAYLIST_UNSUPPORTED` (wersja FL spoza zwalidowanych profili), `TEMPO_MISSING`, `METER_NOT_WHOLE_TICKS`,
-`NO_GENERATOR_CHANNELS`, `NO_TRACK_RECORDS`. Poziom kanału (odpada rola tego kanału):
-`DUPLICATE_CHANNEL_NAME` (builder szuka kanału po nazwie, nazwa musi być unikalna w całym pliku; osobny insert nie
-pomaga), `EMPTY_CHANNEL_NAME`, `SAMPLE_MISSING` (sampler bez pliku na tym komputerze, render byłby cichy).
-Za mało wolnych ścieżek playlisty to `problems` raportu i odmowa przy zapisie.
+File level (the whole template drops out): `NO_PLAYLIST_CLIP` (a playlist without any clip), `TEMPO_AUTOMATION`,
+`PLAYLIST_UNSUPPORTED` (FL version outside the validated profiles), `TEMPO_MISSING`, `METER_NOT_WHOLE_TICKS`,
+`NO_GENERATOR_CHANNELS`, `NO_TRACK_RECORDS`. Channel level (that channel's role drops out):
+`DUPLICATE_CHANNEL_NAME` (the builder looks a channel up by name, the name must be unique in the whole file; a separate insert does not
+help), `EMPTY_CHANNEL_NAME`, `SAMPLE_MISSING` (a sampler without a file on this computer, the render would be silent).
+Too few free playlist tracks is in the report's `problems` and a refusal on save.
 
-## Granice
+## Limits
 
-- To szkic z heurystyk, nie odsłuch: nazwa kanału nie dowodzi brzmienia presetu, zakresy nut to ostrożne
-  przybliżenie. Dry-run dowodzi tylko, że builder przyjmie plan, nie że efekt brzmi dobrze.
-- Role perkusyjne to samplery (jedna nuta, wymiana sampla działa); wtyczki są zawsze `pitched`.
-- Szablon jest przypięty do sha256 pliku: po ponownym zapisaniu projektu w FL deskryptor przestaje pasować
-  (`TEMPLATE_HASH_MISMATCH`); zrób nowy skan i nowy `id`.
-- Plik FLP musi leżeć w workspace. Chronione projekty nie są zmieniane: skan i dry-run tylko czytają.
-- Wyniki skanu projektów z `projects/`: `docs/TEMPLATE-SCAN-RESULTS.md`†.
-
-† Not included in the public release / poza wydaniem publicznym.
+- This is a draft from heuristics, not listening: a channel name does not prove the sound of a preset, note ranges are a cautious
+  approximation. A dry run proves only that the builder accepts the plan, not that the result sounds good.
+- Percussion roles are samplers (one note, sample swap works); plug-ins are always `pitched`.
+- A template is pinned to the sha256 of the file: after the project is saved again in FL the descriptor stops matching
+  (`TEMPLATE_HASH_MISMATCH`); make a new scan and a new `id`.
+- The FLP file must lie in the workspace. Protected projects are not changed: the scan and dry run only read.

@@ -176,10 +176,10 @@ def _render(renderer: Renderer, flp: Path, out_dir: Path, expected_sha256: str) 
             "return_code": info["return_code"], **provenance}, None
 
 
-def _measure(wav: Path, bpm: float, bars: int) -> tuple[dict | None, str | None]:
+def _measure(wav: Path, bpm: float, bars: int, beats_per_bar: float = 4.0) -> tuple[dict | None, str | None]:
     from . import measure  # lazy: numpy is only needed once there is audio
     try:
-        return measure.measure_wav(wav, bpm, bars), None
+        return measure.measure_wav(wav, bpm, bars, beats_per_bar), None
     except (RuntimeError, OSError, ValueError) as exc:
         return None, f"{wav}: {exc}"
 
@@ -254,7 +254,7 @@ def _stem(plan: dict, template: dict, out_dir: Path, root: Path, renderer: Rende
             record["render"][name] = failure["provenance"]
         return failure
     record["render"][name] = _render_record(render)
-    measured, error = _measure(render["wav"], plan["bpm"], plan["bars"])
+    measured, error = _measure(render["wav"], plan["bpm"], plan["bars"], music_plan.beats_per_bar(template))
     if error:
         return _failure("MEASURE_FAILED", error)
     record["measurements"][name] = measured
@@ -343,7 +343,7 @@ def run(plan_path: str | Path, out_dir: str | Path, *, stems: bool = False,
     if failure:
         return _fail_run(record, out_dir, failure)
     record["render"]["mix"] = _render_record(render)
-    measured, error = _measure(render["wav"], plan["bpm"], plan["bars"])
+    measured, error = _measure(render["wav"], plan["bpm"], plan["bars"], music_plan.beats_per_bar(template))
     if error:
         record["checks"].append(_check("MEASURE_FAILED", False, error))
     else:

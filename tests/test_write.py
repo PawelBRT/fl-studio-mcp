@@ -1217,7 +1217,7 @@ class TestExecutionProof(WriterCase):
                             "plugin.set_param_display", "plugin.set_param_option"})
         for op in TestRegistry.OPS:
             if op.rules.get("proof"):
-                self.assertIn("archive/audit/restructure", op.rules["proof"]["cite"], op.name)
+                self.assertIn("recorded live", op.rules["proof"]["cite"], op.name)
 
 
 class TestPartialVerification(WriterCase):

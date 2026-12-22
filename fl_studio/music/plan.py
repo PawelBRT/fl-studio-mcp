@@ -341,10 +341,10 @@ def _check_key(res: Result, key: object) -> set[int] | None:
         return None
     tonic, mode = key.get("tonic"), key.get("mode")
     ok = True
-    if tonic not in TONICS:
+    if not isinstance(tonic, str) or tonic not in TONICS:
         res.error("key.tonic", "INVALID_VALUE", f"key.tonic: {tonic!r} is not one of {sorted(TONICS)}")
         ok = False
-    if mode not in MODES:
+    if not isinstance(mode, str) or mode not in MODES:
         res.error("key.mode", "INVALID_VALUE", f"key.mode: {mode!r} is not one of {sorted(MODES)}")
         ok = False
     if not ok:
@@ -1128,10 +1128,12 @@ def to_arrangement_plan(plan: dict, template: dict, output_flp: Path, root: Path
             continue
         spec = template["roles"][role]
         scale = part.get("velocity_scale", 1.0)
+        # MusicPlan counts quarter notes; the builder counts beats of the time signature (6/8: eighths)
+        unit = template["time_signature"][1] / 4
         pattern = {
             "id": part_id, "channel": spec["channel"], "expected_channel_name": spec["channel_name"],
             "transpose": 0,
-            "notes": [{"start_beats": n["start_beats"], "length_beats": n["length_beats"],
+            "notes": [{"start_beats": n["start_beats"] * unit, "length_beats": n["length_beats"] * unit,
                        "key": n["key"], "velocity": scaled_velocity(n["velocity"], scale)}
                       for n in part["notes"]],
         }

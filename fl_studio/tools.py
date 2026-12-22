@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path, PureWindowsPath
 from typing import Any, Callable
 
-from . import (argspec, session_binding, audio_prep, capability_view, composite, edit_loop, knowledge, limits, open_project,
+from . import (argspec, session_binding, audio_prep, capability_view, composite, edit_loop, diagnose, knowledge, limits, open_project,
                project_save, registry, sample_paths, write, write_rules)
 from .bank import audition as bank_audition, store as bank_store
 from .file_tools import audio_analyze, plan_check  # noqa: F401  (tools served by fl_studio.server)
@@ -216,14 +216,22 @@ def _script_outdated_proof(message: str, command: str, live_bridge: midi.MidiBri
 
 
 def fl_state(scope: str, args: dict | None = None, max_chars: int | None = limits.DEFAULT_MAX_CHARS, *,
-             bridge: midi.MidiBridge | None = None, predicates: registry.Predicates | None = None) -> dict:
+             bridge: midi.MidiBridge | None = None, predicates: registry.Predicates | None = None,
+             diagnoser: Callable[..., dict] | None = None) -> dict:
     """Read FL Studio state through the MIDI bridge. Reads only; nothing here can write.
 
     Returns ``{"ok": True, "scope", "result", "session", "route"}`` where ``result`` is the bridge's
     own JSON. Failures are ``{"ok": False, "code", "message"}``; a bridge failure also carries
     ``outcome`` ("refused" | "failed" | "unknown") and is never retried here. A result larger than ``max_chars``
     (default 20000) comes back as a structured view with ``truncated: true`` and a hint (see fl_studio.limits).
+    A failed ``scope="connection"`` also carries ``diagnosis``: the checks, the likely cause and the next step
+    (see fl_studio.diagnose; it opens no port and sends nothing).
     """
+    def failure(code: str, message: str, **extra) -> dict:
+        if scope == "connection":
+            extra["diagnosis"] = (diagnoser or diagnose.diagnose)(code)
+        return _error(code, message, **extra)
+
     reason = None if max_chars is None else limits.check_max_chars(max_chars)
     if reason:
         return _error("INVALID_ARGUMENT", reason, path="max_chars")
@@ -239,7 +247,7 @@ def fl_state(scope: str, args: dict | None = None, max_chars: int | None = limit
     try:
         route = registry.select_route(operation.name, predicates=predicates)
     except registry.NoRoute as exc:
-        return _error("NO_ROUTE", str(exc), unmet=exc.unmet)
+        return failure("NO_ROUTE", str(exc), unmet=exc.unmet)
     try:
         answer = (bridge or _get_default_bridge()).read(operation.command, args)
     except midi.BridgeError as exc:
@@ -250,7 +258,7 @@ def fl_state(scope: str, args: dict | None = None, max_chars: int | None = limit
                           "installed copy of device_UniversalBridge.py. Install the current script and restart FL "
                           "(or reload the script); see docs/BRIDGE-INSTALL.md. Nothing was changed in FL.",
                           outcome="refused")
-        return _error(exc.code, exc.message, outcome=exc.outcome)
+        return failure(exc.code, exc.message, outcome=exc.outcome)
     reply = {"ok": True, "scope": scope, "result": answer["result"], "session": answer["session"],
              "route": {"provider": route.provider, "evidence": route.evidence}}
     if max_chars is None:  # internal callers (signature checks) need the whole result, never a view
@@ -336,6 +344,8 @@ def _prepared_output_dir(root: Path, requested: object, source: Path, now: datet
         folder = base
         for attempt in range(2, 100):
             if not folder.exists():
+                if not folder.resolve().is_relative_to(root):   # projects/_prepared may be a junction
+                    return ("PATH_OUTSIDE_WORKSPACE", "the default output folder resolves outside the workspace root")
                 return folder
             folder = base.with_name(f"{base.name}-{attempt}")
         return ("OUTPUT_EXISTS", f"no free output folder next to {base.name}")
@@ -360,8 +370,8 @@ def audio_prepare(request: dict, *, root: Path | None = None, now: Callable[[], 
     if not isinstance(request, dict):
         return _error("INVALID_ARGUMENT", "request must be an object")
     action = request.get("action")
-    if action not in ("prepare", "slice", "normalize"):
-        return _error("UNKNOWN_ACTION", f"unknown action {action!r}", actions=["prepare", "slice", "normalize"])
+    if action not in ("prepare", "slice", "normalize", "ab_pack"):
+        return _error("UNKNOWN_ACTION", f"unknown action {action!r}", actions=["prepare", "slice", "normalize", "ab_pack"])
     operation = next(op for op in registry.operations() if op.name == f"audio.{action}")
     args = {key: value for key, value in request.items() if key != "action"}
     violation = _validate_args(args, operation.args)
@@ -373,6 +383,8 @@ def audio_prepare(request: dict, *, root: Path | None = None, now: Callable[[], 
     except registry.NoRoute as exc:
         return _error("NO_ROUTE", str(exc), unmet=exc.unmet)
     root = (Path(root) if root else WORKSPACE_ROOT).resolve()
+    if action == "ab_pack":
+        return _ab_pack(args, root, (now or (lambda: datetime.now(timezone.utc)))())
     source = Path(args["source"])
     if action == "normalize" and args["source"].upper().startswith(sample_paths.FACTORY_TOKEN.upper() + "\\"):
         factory = sample_paths.factory_root()
@@ -408,6 +420,25 @@ def audio_prepare(request: dict, *, root: Path | None = None, now: Callable[[], 
     except (RuntimeError, OSError) as exc:
         return _error("AUDIO_PREPARE_FAILED", f"{type(exc).__name__}: {exc}")
     return {"ok": True, "action": action, "result": result}
+
+
+def _ab_pack(args: dict, root: Path, stamp: datetime) -> dict:
+    sources = [Path(item) if Path(item).is_absolute() else root / item for item in args["sources"]]
+    if not sources or not all(source.is_file() for source in sources):
+        return _error("FILE_NOT_FOUND", "every entry of sources must be a file")
+    # a neutral default name: the folder must not tell which source is inside
+    folder = _prepared_output_dir(root, args.get("output_dir"), Path("ab-pack"), stamp)
+    if isinstance(folder, tuple):
+        return _error(*folder)
+    try:
+        result = audio_prep.ab_pack(sources, folder)
+    except FileExistsError:
+        return _error("OUTPUT_EXISTS", "the output folder exists already; give a new one")
+    except (ValueError, TypeError) as exc:
+        return _error("AUDIO_PREPARE_REJECTED", str(exc))
+    except (RuntimeError, OSError) as exc:
+        return _error("AUDIO_PREPARE_FAILED", type(exc).__name__)   # the text of an OSError names files
+    return {"ok": True, "action": "ab_pack", "result": result}
 
 
 # ------------------------------------------------------------------ guarded writes (docs/WRITE-STACK.md)

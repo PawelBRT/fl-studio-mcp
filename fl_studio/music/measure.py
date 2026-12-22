@@ -74,7 +74,7 @@ def _bar_row(np, index: int, segment, rate: int, channels) -> dict:
     return row
 
 
-def measure_wav(path: str | Path, bpm: float, bars: int) -> dict:
+def measure_wav(path: str | Path, bpm: float, bars: int, beats_per_bar: float = 4.0) -> dict:
     """Measure a WAV: overall levels, clipping, per-bar bands and silent bars.
 
     Bars are ``240 / bpm`` seconds (4/4). ``silent_bars`` lists bars within the
@@ -90,7 +90,7 @@ def measure_wav(path: str | Path, bpm: float, bars: int) -> dict:
     data = path.read_bytes()  # one read: the hash and the samples describe the same bytes
     samples, rate = _read_wav(np, data, path)
     mono = samples.mean(axis=1)
-    bar_len = int(round(rate * 240 / bpm))
+    bar_len = int(round(rate * 60 * beats_per_bar / bpm))
     rows = [_bar_row(np, i + 1, mono[i * bar_len:(i + 1) * bar_len], rate, samples[i * bar_len:(i + 1) * bar_len])
             for i in range(int(np.ceil(len(mono) / bar_len)))]
     tail_mono = mono[bars * bar_len:]
@@ -99,7 +99,7 @@ def measure_wav(path: str | Path, bpm: float, bars: int) -> dict:
             "silent": tail_rms is not None and tail_rms < SILENT_BAR_DB}
     return {
         "sample_rate": int(rate), "channels": int(samples.shape[1]),
-        "duration_s": round(len(mono) / rate, 3), "expected_music_s": round(bars * 240 / bpm, 3),
+        "duration_s": round(len(mono) / rate, 3), "expected_music_s": round(bars * 60 * beats_per_bar / bpm, 3),
         "sha256": hashlib.sha256(data).hexdigest(),
         "clipped_samples": int((np.abs(samples) >= CLIP_LEVEL).sum()),
         "peak_db": _db(np, float(np.abs(samples).max())) if len(mono) else _db(np, 0.0),

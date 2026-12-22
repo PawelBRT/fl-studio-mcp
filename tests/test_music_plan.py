@@ -318,6 +318,16 @@ class TestConversion(unittest.TestCase):
         self.assertEqual(out["clips"][0]["bars"], 1.0)
         self.assertEqual([t["name"] for t in out["tracks"]], ["Kick", "Clap", "Hat", "Bass", "Stabs", "Arp"])
 
+    def test_quarter_beats_become_the_builders_beats_in_six_eight(self):
+        template = dict(TEMPLATE, time_signature=[6, 8])
+        plan = base_plan()
+        plan["parts"][0]["notes"] = [note(start=1.0, length=0.5)]
+        for part in plan["parts"][1:]:      # a 6/8 bar holds three quarter notes, not four
+            part["notes"] = [dict(n, start_beats=0.0) for n in part["notes"][:1]]
+        out = music_plan.to_arrangement_plan(plan, template, Path("out/mix.flp"), ROOT, only_roles=["kick"])
+        [converted] = out["new_patterns"][0]["notes"]
+        self.assertEqual((converted["start_beats"], converted["length_beats"]), (2.0, 1.0))
+
     def test_velocity_scaling_and_clamp(self):
         plan = base_plan()
         plan["parts"][0]["velocity_scale"] = 0.01

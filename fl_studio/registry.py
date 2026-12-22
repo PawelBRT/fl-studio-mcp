@@ -296,6 +296,9 @@ _AUDIO_OPERATIONS = (
               args={"source": {"type": "str", "required": True},
                     "peak_dbfs": {"type": "number", "min": -60, "max": 0},
                     "output_dir": {"type": "str"}}),
+    Operation("audio.ab_pack", "Loudness-matched copies of 2..8 WAVs in random order for a blind comparison.",
+              "audio_prepare", (Route("files", "synthetic_test", ("always",)),), command="ab_pack",
+              args={"sources": {"type": "str_list", "required": True}, "output_dir": {"type": "str"}}),
 )
 
 

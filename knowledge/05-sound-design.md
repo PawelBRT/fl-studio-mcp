@@ -1,41 +1,41 @@
-# Sound design z syntezy
+# Sound design from synthesis
 
-Ten rozdział dotyczy syntezy, gdy pasuje ona do briefu. Nie ustanawia globalnego zakazu sampli. Wartości są propozycjami do odsłuchu; dostępne parametry zależą od instrumentu. Sprawdź instalację, polifonię i preset. Nie zakładaj, że FLEX albo każdy inny instrument pozwoli edytować wszystkie etapy syntezy. Nieprofilowanych parametrów nie zmieniaj „na ślepo”. Zobacz `12-brzmienia-presety-template.md`.
+This chapter covers synthesis, when it suits the brief. It does not set a global ban on samples. The values are suggestions to be judged by ear; which parameters are available depends on the instrument. Check the installation, polyphony and preset. Do not assume that FLEX or any other instrument will let you edit every stage of synthesis. Do not change unprofiled parameters “blind”. See `12-brzmienia-presety-template.md`.
 
-## Bas: sub + saturowana piła
-- Warstwa sub: sinus lub trójkąt, oktawa niżej, mono, bez efektów stereo.
-- Warstwa środka: piła (1–2 oscylatory, lekki detune 5–10 centów), low-pass 300–800 Hz z envelope (szybki attack, decay 100–250 ms), saturacja albo distortion po filtrze.
-- High-pass warstwy środka w okolicy 100–150 Hz, żeby nie dublowała subu.
-- Glide lub portamento 20–60 ms w liniach legato.
+## Bass: sub + saturated saw
+- Sub layer: sine or triangle, an octave lower, mono, no stereo effects.
+- Mid layer: saw (1–2 oscillators, light detune 5–10 cents), low-pass 300–800 Hz with an envelope (fast attack, decay 100–250 ms), saturation or distortion after the filter.
+- High-pass the mid layer around 100–150 Hz so that it does not double the sub.
+- Glide or portamento 20–60 ms in legato lines.
 
-## Supersaw / lead trance
-- 7–9 głosów piły, detune umiarkowany, stereo spread szeroki.
-- Low-pass otwarty z lekką rezonansem, envelope z attackiem 5–20 ms.
-- Chorus lub unison, potem pogłos (send, długi) i delay 1/8 lub 3/16 (send).
-- High-pass na leadzie w okolicy 150–250 Hz, żeby zrobić miejsce basowi.
+## Supersaw / trance lead
+- 7–9 saw voices, moderate detune, wide stereo spread.
+- Open low-pass with light resonance, envelope with 5–20 ms attack.
+- Chorus or unison, then reverb (send, long) and 1/8 or 3/16 delay (send).
+- High-pass the lead around 150–250 Hz to make room for the bass.
 
 ## Pluck
-- Piła lub kwadrat, envelope filtra z decayem 150–400 ms, sustain 0.
-- Delay synchronizowany (1/8 kropkowana) i krótki pogłos.
+- Saw or square, filter envelope with 150–400 ms decay, sustain 0.
+- Synced delay (dotted 1/8) and a short reverb.
 
 ## Pad
-- 2 oscylatory (piła i kwadrat lub wavetable), wolny attack (300–1500 ms), długi release.
-- Low-pass z wolnym LFO (0,1–0,5 Hz) albo automatyzacja filtra między sekcjami.
-- High-pass w okolicy 200–300 Hz w miksie z basem.
+- 2 oscillators (saw and square or wavetable), slow attack (300–1500 ms), long release.
+- Low-pass with a slow LFO (0.1–0.5 Hz) or filter automation between sections.
+- High-pass around 200–300 Hz when mixed with bass.
 
-## Arpeggio modularne (TEKFOLK)
-- Krótki dźwięk (pluck, piła z filtrem), wzorzec 1/16 lub 1/8 trioli, ruch filtra przez LFO zsynchronizowane z taktem (2–8 taktów na cykl).
-- Zmieniaj długość nuty i otwarcie filtra między sekcjami zamiast dokładać nowe instrumenty.
+## Modular arpeggio (TEKFOLK)
+- Short sound (pluck, filtered saw), 1/16 or 1/8 triplet pattern, filter movement from an LFO synced to bars (2–8 bars per cycle).
+- Change note length and filter opening between sections instead of adding new instruments.
 
-## Ostinato „skrzypiec” bez sampla
-- Piła z formantem lub filtr band-pass (1–3 kHz), vibrato 5–6 Hz z opóźnieniem, krótkie glide'y między dźwiękami.
-- Alternatywa: sampel skrzypiec z Loopcloud, jeżeli pasuje do aktualnego briefu.
+## “Violin” ostinato without a sample
+- Saw with a formant or band-pass filter (1–3 kHz), 5–6 Hz vibrato with delay, short glides between notes.
+- Alternative: a violin sample from Loopcloud, if it fits the current brief.
 
-## Perkusja
-- Stopa: wybierz w Loopcloud (`find_samples` z tagami kick, tonacja z `02-harmonia.md`) albo zsyntetyzuj (sinus z envelope wysokości, 150 Hz → 45–55 Hz w 30–80 ms, plus klik).
-- Stopę dostrój do tonacji (`06-miks.md`). Clap i snare warstwuj z krótkim pogłosem.
-- Hi-haty: szum z high-passem albo sample. Różnicuj velocity i dodaj swing.
+## Drums
+- Kick: choose one in Loopcloud (`find_samples` with kick tags, key from `02-harmonia.md`) or synthesize it (sine with a pitch envelope, 150 Hz → 45–55 Hz in 30–80 ms, plus a click).
+- Tune the kick to the key (`06-miks.md`). Layer clap and snare with a short reverb.
+- Hi-hats: high-passed noise or samples. Vary velocity and add swing.
 
-## Saturacja taśmowa / analogowy charakter
-- Lekka saturacja na grupach (perkusja, bas, synthy), a nie mocna na sumie.
-- Wow/flutter tylko na pojedynczych elementach i słyszalnie celowo.
+## Tape saturation / analog character
+- Light saturation on groups (drums, bass, synths), not heavy saturation on the master bus.
+- Wow/flutter only on individual elements and audibly on purpose.

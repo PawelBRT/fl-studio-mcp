@@ -1,30 +1,30 @@
-# Melodia, hook, linia basu, groove
+# Melody, hook, bass line, groove
 
-## Hook i melodia (Point Blank, praktyka)
-- **Krótko i powtarzalnie.** Hook ma 1–2 takty i powtarza się z wariacją. Za długi zaczyna brzmieć jak zwrotka.
-- **Najpierw rytm.** Zbuduj rytm frazy, potem dopisz dźwięki. Słaby rytm sprawia, że nawet dobra melodia nie zostaje w głowie.
-- **Pytanie i odpowiedź.** Fraza A (kończy się w zawieszeniu, na 2., 4. lub 5. stopniu), potem fraza B (wraca do toniki lub tercji). Typowy schemat: A A' A B albo A B A B'.
-- **Kontur.** Jeden wyraźny kierunek (łuk w górę albo opadanie) plus jeden charakterystyczny skok (kwarta, kwinta, seksta), a dalej ruch krokowy.
-- **Motyw zamiast nowych pomysłów.** Jeden motyw rozwijaj przez transpozycję, zmianę rytmu, skrócenie, augmentację i inwersję. Pasuje to do zasady właściciela „bez powtarzania w kółko”: ten sam motyw, ale każda sekcja go zmienia.
-- **Kontrast z resztą.** Hook w innym rejestrze lub rytmie niż zwrotka i wokal.
-- **Melodia wynika z akordów.** Na mocnych częściach taktu stawiaj dźwięki akordu, a dźwięki obce na słabych częściach, jako przejściowe.
-- **Prostota.** Mniej dźwięków, więcej rytmu.
+## Hook and melody (Point Blank, practice)
+- **Short and repeatable.** A hook is 1–2 bars long and repeats with variation. If it is too long it starts to sound like a verse.
+- **Rhythm first.** Build the rhythm of the phrase, then add the pitches. A weak rhythm means even a good melody does not stick.
+- **Question and answer.** Phrase A (ends suspended, on the 2nd, 4th or 5th degree), then phrase B (returns to the tonic or third). Typical scheme: A A' A B or A B A B'.
+- **Contour.** One clear direction (an arc upwards or a descent) plus one characteristic leap (fourth, fifth, sixth), and stepwise motion after that.
+- **A motif instead of new ideas.** Develop one motif through transposition, rhythm change, shortening, augmentation and inversion. This matches the owner's rule of “no repeating over and over”: the same motif, but every section changes it.
+- **Contrast with the rest.** The hook in a different register or rhythm from the verse and vocal.
+- **The melody follows the chords.** Put chord tones on the strong parts of the bar, and non-chord tones on the weak parts, as passing tones.
+- **Simplicity.** Fewer notes, more rhythm.
 
-## Linia basu (praktyka)
-- **Off-beat bass** (trance, techno): bas na „i” między stopami, w ósemkach (1/8 po stopie), z prymą akordu. Wzorzec z etapu 22 (Groove01) to 16 nut off-beat na F1.
-- **Rolling bass** (trance, psy, melodic techno): szesnastki „stopa – bas – bas – bas”, przy czym pierwsza szesnastka jest zostawiona stopie. Sidechain jest tu obowiązkowy.
-- **Sustained sub** (pop, progressive): długie nuty na prymach. Uważaj na kolizję ze stopą.
-- **Funk / disco**: oktawy (prima, oktawa w górę, prima), synkopy, ghost notes.
-- **Rejestr**: sub i bas w okolicy E1–A2 (41–110 Hz). Część basu powyżej około 120 Hz może być szersza w stereo, ale sub pozostaje mono (`06-miks.md`).
-- **Jeden właściciel dołu.** W remiksie jest tylko jeden bas. Oryginalny bas ze stemu wycisz albo zastąp.
+## Bass line (practice)
+- **Off-beat bass** (trance, techno): bass on the “and” between kicks, in eighths (1/8 after the kick), with the chord root. The pattern from stage 22 (Groove01) is 16 off-beat notes on F1.
+- **Rolling bass** (trance, psy, melodic techno): sixteenths “kick – bass – bass – bass”, with the first sixteenth left to the kick. Sidechain is mandatory here.
+- **Sustained sub** (pop, progressive): long notes on the roots. Watch for collisions with the kick.
+- **Funk / disco**: octaves (root, octave up, root), syncopation, ghost notes.
+- **Register**: sub and bass around E1–A2 (41–110 Hz). The part of the bass above about 120 Hz may be wider in stereo, but the sub stays mono (`06-miks.md`).
+- **One owner of the low end.** A remix has only one bass. Mute or replace the original bass from the stem.
 
-## Perkusja i groove
-- **Four-on-the-floor**: stopa na każdej ćwierćnucie, clap lub snare na 2 i 4, otwarty hi-hat na off-beatach, zamknięty w szesnastkach z akcentami.
-- **Swing i shuffle.** Lekki swing na szesnastkach (w FL parametr shuffle kanału albo patternu) usuwa „maszynowość”. Stopa zostaje prosto, swing dostają hi-haty i perkusjonalia.
-- **Velocity.** Różnicuj dynamikę hi-hatów (na przykład 100/70/85/70), bo jednakowa velocity brzmi sztucznie.
-- **Fill.** Dobierz go do briefu i granicy frazy. Odjęcie stopy, zmiana rytmu i sampel filla to możliwe warianty; unikaj mechanicznego powtarzania bez uzasadnienia. Nie zakładaj globalnego zakazu użytkownika.
-- **Ghost notes i ruch.** Zmiana jednego elementu perkusji co 8 taktów (dodanie lub odjęcie shakera, otwarcie hi-hatu filtrem) utrzymuje uwagę bez fill-klisz.
+## Drums and groove
+- **Four-on-the-floor**: kick on every quarter note, clap or snare on 2 and 4, open hi-hat on the off-beats, closed in sixteenths with accents.
+- **Swing and shuffle.** A light swing on the sixteenths (in FL the shuffle parameter of the channel or pattern) removes the “machine” feel. The kick stays straight, the swing goes to hi-hats and percussion.
+- **Velocity.** Vary the hi-hat dynamics (for example 100/70/85/70), because uniform velocity sounds artificial.
+- **Fill.** Match it to the brief and the phrase boundary. Removing the kick, changing the rhythm and a fill sample are possible options; avoid mechanical repetition without a reason. Do not assume a global ban from the user.
+- **Ghost notes and movement.** Changing one drum element every 8 bars (adding or removing a shaker, opening the hi-hat with a filter) holds attention without fill clichés.
 
-## Liczby pomocnicze
-- Długość taktu: 60 / BPM × 4 s. Przy 130 BPM to 1,846 s, przy 138 BPM 1,739 s, przy 132 BPM 1,818 s.
-- W FL przy PPQ 96 takt 4/4 ma 384 ticki, a szesnastka 24 ticki.
+## Helpful numbers
+- Bar length: 60 / BPM × 4 s. At 130 BPM that is 1.846 s, at 138 BPM 1.739 s, at 132 BPM 1.818 s.
+- In FL at PPQ 96 a 4/4 bar is 384 ticks, and a sixteenth is 24 ticks.

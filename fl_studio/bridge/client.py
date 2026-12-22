@@ -917,7 +917,7 @@ class _MidiTransport:
             "client requires MIDI wire protocol %d. No command was sent, "
             "because the legacy contract lacks response correlation, so a "
             "downgrade could accept an abandoned reply.%s "
-            "Run: postfader-install-bridge\n"
+            "Run: python -m fl_studio.bridge.install\n"
             "Expected bridge target: %s\n"
             "Then in FL Studio open View > Script output and click Reload "
             "script before retrying."

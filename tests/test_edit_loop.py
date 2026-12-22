@@ -262,6 +262,18 @@ class TestDryRun(Case):
         self.assertIn("would_save", receipt["plan"])
         self.assertEqual(receipt["plan"]["changes"]["patterns_added"], 1)
 
+    def test_preview_lists_the_new_notes_and_the_new_clip(self):
+        receipt = self.call(self.request(dry_run=True), session=None)
+        preview = receipt["preview"]
+        [pattern] = preview["patterns"]
+        self.assertEqual((pattern["notes_before"], pattern["notes_after"]), (0, len(NOTES)))
+        self.assertEqual(pattern["added"]["count"], len(NOTES))
+        self.assertEqual(pattern["removed"]["count"], 0)
+        self.assertTrue(pattern["added"]["rows"][0].startswith("1:1 "), pattern["added"]["rows"])
+        self.assertEqual(preview["clips_added"]["count"], 1)
+        self.assertIn("track 8 from 1:1, 1 bars", preview["clips_added"]["rows"][0])
+        self.assertEqual(preview["clips_removed"]["count"], 0)
+
     def test_unknown_channel_lists_the_names_that_exist(self):
         receipt = self.call(self.request(dry_run=True, patterns=[{"id": "p1", "channel_name": "Nope", "notes": NOTES}]))
         self.assertEqual((receipt["outcome"], receipt["code"]), ("refused", "CHANNEL_NOT_FOUND"))

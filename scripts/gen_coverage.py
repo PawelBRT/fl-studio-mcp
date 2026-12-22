@@ -31,17 +31,17 @@ def _cell(text: str) -> str:
 def table() -> str:
     """Markdown table, one row per registered operation, in registry order."""
     native = registry.native_evidence_overrides()
-    rows = ["| Operacja | Narzędzie | Dowód | Dowód na żywo (data, źródło) | Wybieralna | Powód, gdy nie |",
+    rows = ["| Operation | Tool | Evidence | Proven live on | Selectable | Reason if not |",
             "|---|---|---|---|---|---|"]
     for item in registry.describe(predicates={}):
         level = max((route["evidence"] for route in item["routes"]), key=registry.EVIDENCE_ORDER.index)
         proof = native.get(item["name"])
-        live = (f"{proof['date']}, `{proof['source']}`" if proof else
-                "render natywny FL, zob. część a" if level == "native_test" else "")
+        live = (proof['date'] if proof else
+                "native FL render, see section a" if level == "native_test" else "")
         selectable = level != "documented"
         reason = "" if selectable else (item.get("evidence_reason") or "documented only, no live proof")
         rows.append(f"| `{registry.short_name(item['name'])}` | `{item['tool']}` | {level} | {_cell(live)} | "
-                    f"{'tak' if selectable else 'nie'} | {_cell(reason)} |")
+                    f"{'yes' if selectable else 'no'} | {_cell(reason)} |")
     return "\n".join(rows)
 
 

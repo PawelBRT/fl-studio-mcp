@@ -83,7 +83,8 @@ def build_server() -> MCPServer:
         channels, patterns, empty_pattern, playlist, sequencer, plugin_params, plugin_scan, preset_count,
         presets, current_preset, pad_map, piano_roll_target, shuffle, api_candidates. args per docs/FL-STATE.md.
         A result larger than max_chars (default 20000, 1000..200000) comes back as a view with truncated=true,
-        list lengths, the first items and a hint how to narrow it; it is never cut silently."""
+        list lengths, the first items and a hint how to narrow it; it is never cut silently. A failed scope=connection
+        also returns diagnosis: the checks, the likely cause and the next step."""
         return await anyio.to_thread.run_sync(lambda: tools.fl_state(scope, args, max_chars))
 
     @mcp.tool(name="fl_write_mode", annotations=WRITES_LIVE.model_copy(update={"title": "Switch FL write mode"}))
@@ -198,7 +199,7 @@ def build_server() -> MCPServer:
     async def sound_bank(request: dict) -> dict:
         """Candidate sounds (docs/SOUND-BANK.md). request.action: list (role, kind, status, limit), get (id), pick (role,
         include_untested, limit: the owner's keepers first, then maybes), audition (ids: renders the test phrase of each
-        sound with FL CLOSED, writes level-matched previews, a Polish listening sheet and one concatenated file per
+        sound with FL CLOSED, writes level-matched previews, a listening sheet and one concatenated file per
         role under projects/_bank/), verdict (id, status keep|reject|maybe, decided_by 'owner', roles, note, quote).
         Verdict: the model may only record what the OWNER said after listening to the previews; it is refused without
         decided_by 'owner' and his words (quote or note). Measurements describe a render, they never judge it."""
@@ -224,7 +225,9 @@ def build_server() -> MCPServer:
         """Write NEW WAV files under projects/_prepared/ (or an output_dir inside the workspace); never
         overwrites, the source is read-only. request.action: prepare (source, source_bpm, target_bpm, start_s,
         end_s, fade_in_ms, fade_out_ms, output_dir) or slice (source, regions [{start_s, end_s}], fade_in_ms,
-        fade_out_ms, output_dir) or normalize (source, peak_dbfs, output_dir; peak-normalised copy)."""
+        fade_out_ms, output_dir) or normalize (source, peak_dbfs, output_dir; peak-normalised copy) or ab_pack
+        (sources [2..8 WAVs], output_dir; loudness-matched copies A.wav, B.wav, ... in random order; which is which
+        is only in key.json, do not read it to the listener before they choose)."""
         return await anyio.to_thread.run_sync(tools.audio_prepare, request)
 
     @mcp.tool(name="audio_analyze", annotations=READ_ONLY.model_copy(update={"title": "Measure audio files"}))

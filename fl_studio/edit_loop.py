@@ -28,7 +28,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from . import file_tools, session_binding
+from . import edit_preview, file_tools, session_binding
 from .flp import build as flp_build, format as flp_format, verify as flp_verify
 from .open_project import IDENTITY_NOTE, _SESSION, _is_flag, compare_loaded
 from .write import MutationBusy
@@ -191,6 +191,14 @@ def run_builder(plan: dict, root: Path) -> dict:
         raise _Invalid("BUILD_FAILED", f"{type(exc).__name__}: {exc}", stage="build") from exc
 
 
+def _preview(before: flp_format.Project, edited: Path) -> dict | None:
+    """The readable before/after of a dry run; None when it cannot be made (the comparison still stands)."""
+    try:
+        return edit_preview.preview(before, flp_format.Project.parse(edited.read_bytes()))
+    except Exception:  # noqa: BLE001 - a missing preview must not turn a good dry run into a failure
+        return None
+
+
 # ------------------------------------------------------------------ comparison saved version vs edited file
 
 def edit_differences(saved: Path, edited: Path, report: dict, replace_playlist: bool, clip_count: int) -> dict:
@@ -337,11 +345,13 @@ def edit_project(request: object, session_fingerprint: object, *, root: Path, wr
                 out = Path(tmp) / f"{source.stem}-edit-dry.flp"
                 report = run_builder(make_plan(request, source_flp, indexes, source, _sha(source), out, False), root)
                 differences = edit_differences(source, out, report, replace, len(request["clips"]))
+                changes = _preview(source_flp, out)
         except _Invalid as exc:
             step("validate_and_build", "refused", code=exc.code)
             return refuse(exc.code, exc.message, **exc.extra)
         step("validate_and_build", "ok", changes=report["changes"])
         receipt["comparison"] = differences
+        receipt["preview"] = changes
         receipt["plan"] = {
             "would_save": f"a new version next to {source.name} (FL's <stem>_<n>.flp)",
             "would_build": f"{source.stem}_<n>-edit-<UTC time>.flp in the same folder, from THAT saved version "

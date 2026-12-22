@@ -309,11 +309,11 @@ def _short_source(source: dict) -> str:
     if source["type"] == "donor":
         name = re.split(r"[\\/]", source["flp"])[-1]
         plugin = f", {source['plugin']}" if source.get("plugin") else ""
-        return f"dawca: {name}, kanał {source['channel']} ({source['channel_name']}{plugin})"
+        return f"donor: {name}, channel {source['channel']} ({source['channel_name']}{plugin})"
     path = source["path"]
-    factory = "fabryczna, " if path.upper().startswith("%FLSTUDIOFACTORYDATA%") else ""
+    factory = "factory, " if path.upper().startswith("%FLSTUDIOFACTORYDATA%") else ""
     file_name = re.split(r"[\\/]", path)[-1]
-    return f"próbka: {file_name} ({factory}{source['sha256'][:8]})"
+    return f"sample: {file_name} ({factory}{source['sha256'][:8]})"
 
 
 def _clock(seconds: float) -> str:
@@ -360,7 +360,7 @@ def _build_group(root: Path, role: str, items: list[tuple[int, Path]], date: str
 
 def write_listening_sheet(root: Path, results: list[dict], data: dict, *, ffmpeg: str | None | bool = True,
                           now: Callable[[], datetime] | None = None) -> dict:
-    """``projects/_bank/LISTEN-<date>.md`` (Polish) and the ``GROUP-<role>-<date>`` previews. Returns their paths."""
+    """``projects/_bank/LISTEN-<date>.md`` (English) and the ``GROUP-<role>-<date>`` previews. Returns their paths."""
     root = Path(root).resolve()
     date = _stamp(now).date().isoformat()
     exe = find_ffmpeg() if ffmpeg is True else (ffmpeg or None)
@@ -371,12 +371,12 @@ def write_listening_sheet(root: Path, results: list[dict], data: dict, *, ffmpeg
         audition = result["audition"]
         notes = list(entry["caveats"])
         if audition["status"] != "ok":
-            notes.insert(0, f"RENDER NIEUDANY: {audition.get('error_code')}")
+            notes.insert(0, f"RENDER FAILED: {audition.get('error_code')}")
         elif audition.get("failed_checks"):
-            notes.insert(0, f"kontrole techniczne niezaliczone: {', '.join(audition['failed_checks'])}")
+            notes.insert(0, f"technical checks failed: {', '.join(audition['failed_checks'])}")
         if audition.get("preview_note"):
             notes.append(audition["preview_note"])
-        notes.append(f"trasa: {audition['route']}")
+        notes.append(f"route: {audition['route']}")
         role = entry["proposed_roles"][0]
         rows.append((result["number"], role, entry["name"], _short_source(entry["source"]),
                      Path(audition["preview"]).name if audition["preview"] else "-", "; ".join(notes)))
@@ -389,20 +389,20 @@ def write_listening_sheet(root: Path, results: list[dict], data: dict, *, ffmpeg
         made = _build_group(root, role, items, date, exe)
         if made:
             built[role] = made
-    lines = [f"# Lista odsłuchowa {date}", "",
-             "Pomiary opisują nagranie, nie oceniają go. Decyzję (zostaje / odpada / może) podajesz Ty po odsłuchu, "
-             "odpowiadając numerami, np. „bas 13 zostaje, 14 odpada”. Podglądy mają wyrównane RMS (-20 dBFS, szczyt "
-             "do -1 dBFS), więc porównujesz brzmienie, nie głośność; to nie jest wyrównanie LUFS.", "",
-             "| nr | proponowana rola | nazwa | źródło | plik podglądu | uwagi |", "|---|---|---|---|---|---|"]
+    lines = [f"# Listening list {date}", "",
+             "Measurements describe the recording, they do not judge it. You give the verdict (keep / reject / maybe) after "
+             "listening, answering with numbers, e.g. \"bass 13 keep, 14 reject\". The previews are RMS-matched (-20 dBFS, peak "
+             "up to -1 dBFS), so you compare the sound, not the loudness; this is not LUFS matching.", "",
+             "| nr | proposed role | name | source | preview file | notes |", "|---|---|---|---|---|---|"]
     for number, role, name, source, preview, notes in rows:
         cells = [str(number), role, name, source, preview, notes]
         lines.append("| " + " | ".join(cell.replace("|", "/") for cell in cells) + " |")
-    lines += ["", "## Pliki zbiorcze według roli", ""]
+    lines += ["", "## Group files by role", ""]
     if not built:
-        lines.append("Brak udanych podglądów.")
+        lines.append("No successful previews.")
     for role, (path, offsets) in built.items():
-        lines.append(f"### {role}: `{path.name}` (przerwa {GROUP_GAP_S} s między podglądami)")
-        lines += [f"- {role} nr {number}: od {_clock(start)}" for number, start in offsets]
+        lines.append(f"### {role}: `{path.name}` ({GROUP_GAP_S} s gap between previews)")
+        lines += [f"- {role} nr {number}: from {_clock(start)}" for number, start in offsets]
         lines.append("")
     sheet = _free(root / BANK_DIR / f"LISTEN-{date}.md")
     sheet.parent.mkdir(parents=True, exist_ok=True)

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 (2026-12-22)
+
+- `fl_state` scope `connection`: a failed call returns a `diagnosis` with the checks, the likely cause and the next step.
+- `audio_prepare` action `ab_pack`: loudness-matched copies of 2..8 files in random order for a blind comparison.
+- `fl_edit_project` dry run returns a `preview` of the notes and clips that would appear and disappear.
+- Safety: un-solo refuses when the channel rack changed since the solo; a second doubt no longer replaces the first
+  write latch; `automation.record` no longer reports `refused` after it sent something.
+- Fixed: MusicPlan and render measurement in meters other than 4/4; a new audio channel could copy pattern metadata;
+  out-of-range clips, regions and `key` values crashed instead of being refused; messages named commands that do not
+  exist.
+- The documentation is now in English.
+- The release no longer contains the internal trial records and research notes of earlier versions.
+
 ## 0.2.2 (2026-12-22)
 
 - `capabilities` no longer times out: every live condition is checked once per answer (the overview listed the

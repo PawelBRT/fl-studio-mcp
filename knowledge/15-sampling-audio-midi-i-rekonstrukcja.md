@@ -1,68 +1,68 @@
-# Sampling, audio, MIDI i rekonstrukcja
+# Sampling, audio, MIDI and reconstruction
 
-## Sampling a synteza
+## Sampling and synthesis
 
-Sampler odtwarza nagrany fragment, syntezator wytwarza go przez algorytm.
-Można zsamplować syntezator, zbudować instrument multisamplowany albo przetworzyć
-audio w wavetable. W gotowym miksie granice tych kategorii mogą być niesłyszalne.
-Do rekonstrukcji wybierz drogę, która zachowuje potrzebną funkcję muzyczną.
+A sampler plays back a recorded fragment, a synthesizer generates it with an algorithm.
+You can sample a synthesizer, build a multisampled instrument or turn audio
+into a wavetable. In a finished mix the boundaries between these categories may be inaudible.
+For reconstruction choose the route that preserves the needed musical function.
 
-## Dobry wycinek
+## A good slice
 
-Ustal transient/frazę, rzeczywisty początek (cisza w pliku nie jest taktem 1),
-wybrzmienie i rolę. Kick ucięty przed końcem ogona może trzasnąć lub stracić dół.
-Crossing w okolicy zera i krótkie fades pomagają; każde ucho i długość materiału
-wymagają sprawdzenia. Zbyt długi fade-in usuwa atak. Zachowaj oryginał i metadane.
+Settle the transient/phrase, the real start (silence in a file is not bar 1),
+the decay and the role. A kick cut before the end of its tail may click or lose low end.
+A zero crossing and short fades help; every case and length of material
+needs checking. Too long a fade-in removes the attack. Keep the original and metadata.
 
-`slice_wav` służy dokładnemu wycinaniu. `audio_prepare` tworzy nowy 24-bit WAV
-z fragmentu do 120 s, zmienia stałe tempo bez zamierzonej transpozycji i dodaje
-fades. Wynik zawiera hashe, metodę i kontrolę długości. To nie jest automatyczny
-warp zmiennego tempa ani dowód braku słyszalnych artefaktów.
+`slice_wav` is for exact cutting. `audio_prepare` creates a new 24-bit WAV
+from a fragment of up to 120 s, changes a constant tempo without intended transposition and adds
+fades. The result includes hashes, the method and a length check. It is not an automatic
+warp of variable tempo, nor proof of the absence of audible artifacts.
 
-Źródło mechanizmu: [FFmpeg atempo i afade](https://ffmpeg.org/ffmpeg-filters.html#atempo).
-Tool używa istniejącego FFmpeg, nie instaluje aplikacji. Raportowane BPM wejścia
-pochodzi od wywołującego; zmierz je przed przetwarzaniem.
+Source of the mechanism: [FFmpeg atempo and afade](https://ffmpeg.org/ffmpeg-filters.html#atempo).
+The tool uses the existing FFmpeg, it does not install applications. The reported input BPM
+comes from the caller; measure it before processing.
 
-## Tempo i wysokość
+## Tempo and pitch
 
-- Zmiana szybkości odtwarzania bez kompensacji zmienia czas i wysokość razem.
-- Time stretch zachowuje zamierzoną wysokość przy zmianie czasu, lecz może tworzyć artefakty.
-- Pitch shift zmienia wysokość; zachowanie formantów jest osobną decyzją.
-- Przy stałym tempie długość po przetworzeniu = długość wejścia × BPM źródła / BPM celu.
-- Przy dryfie potrzebna jest mapa kotwic i lokalne rozciąganie, nie jeden współczynnik.
+- Changing playback speed without compensation changes time and pitch together.
+- Time stretch keeps the intended pitch while changing time, but may create artifacts.
+- Pitch shift changes pitch; preserving formants is a separate decision.
+- At a constant tempo the length after processing = input length × source BPM / target BPM.
+- With drift you need an anchor map and local stretching, not a single factor.
 
-Źródło FL: [Image-Line Stretch/Pitch](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/editortool_stretch.htm).
+FL source: [Image-Line Stretch/Pitch](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/editortool_stretch.htm).
 
-## Audio → nuty
+## Audio → notes
 
-Odróżniaj transkrypcję monofoniczną, pojedynczego instrumentu polifonicznego,
-perkusji oraz pełnego miksu. Zestawienie ich pod hasłem „audio-to-MIDI” ukrywa
-różne poziomy trudności. Najpierw wybierz lub wyodrębnij potrzebną partię, potem
-transkrybuj i porównaj rytm/nuty. Przesłuchy stemów mogą dawać fałszywe nuty.
+Distinguish transcription of monophonic material, of a single polyphonic instrument,
+of drums and of a full mix. Lumping them together as “audio-to-MIDI” hides
+different levels of difficulty. First choose or extract the needed part, then
+transcribe and compare rhythm/notes. Stem bleed can produce false notes.
 
-PostFader wystawia `audio_transcribe_melody` dla monofonicznego audio.
-Kandydat dodatkowy: [Spotify Basic Pitch](https://github.com/spotify/basic-pitch).
-Autorzy opisują transkrypcję polifoniczną, najlepiej jednego instrumentu naraz.
-Nie jest to rozpoznawanie oryginalnych presetów. Nie jest zainstalowany w naszym
-runtime 3.13; deklarowana zgodność środowiska wymaga osobnego workera, nie
-instalowania pakietów w ciemno do działającego PostFadera.
+PostFader exposes `audio_transcribe_melody` for monophonic audio.
+An additional candidate: [Spotify Basic Pitch](https://github.com/spotify/basic-pitch).
+The authors describe polyphonic transcription, best on one instrument at a time.
+It does not recognize original presets. It is not installed in our
+3.13 runtime; the declared environment compatibility requires a separate worker, not
+installing packages blindly into a working PostFader.
 
-## Kick i bas
+## Kick and bass
 
-Sprawdź najpierw role: długość niskiego ogona kicka, atak basu, nakładanie nut,
-pitch envelope i przebieg fazy. Bas po kicku/offbeat jest wariantem aranżacji,
-nie uniwersalną zasadą. Ducking może działać także przy nutach zaczynających się
-wspólnie ze stopą. Dobierz czas powrotu do obwiedni i rytmu, nie nazwy artysty.
+Check the roles first: length of the kick's low tail, bass attack, note overlap,
+pitch envelope and phase behaviour. Bass after the kick/off-beat is an arrangement variant,
+not a universal rule. Ducking can also work with notes that start
+together with the kick. Match the recovery time to the envelope and rhythm, not to an artist's name.
 
-Dla cytowanej techniki producenta zapisz dokładny tutorial i timestamp, typ
-utworu, parametry oraz sytuacje, w których technika nie działa. Pomiar szczytów
-i porównanie przy wyrównanej głośności sprawdzają inną rzecz niż sam rysunek fali.
-Jeśli użytkownik nie pamięta nazwiska, zapisuj kandydatów jako niepotwierdzonych;
-nie przypisuj mu źródła na podstawie podobnego opisu porady.
+For a cited producer technique record the exact tutorial and timestamp, the type of
+track, the parameters and the situations in which the technique does not work. Measuring peaks
+and comparing at matched loudness check something different from the drawing of the waveform alone.
+If the user does not remember a name, record candidates as unconfirmed;
+do not attribute a source to them on the basis of a similar description of the tip.
 
-## Warunek ukończenia rekonstrukcji
+## Completion condition for a reconstruction
 
-Tempo/frazy, rytm, głosy MIDI, artykulacja, rejestr i routing są sprawdzane osobno.
-Podobieństwo barwy oceniaj na identycznej frazie, w solo i w miksie. Oryginalny
-preset nie jest konieczny do podobnej funkcji brzmienia, ale nie nazywaj dowolnej
-imitacji wiernym odtworzeniem bez porównania. Raport zawiera zakres zgodności.
+Tempo/phrases, rhythm, MIDI voices, articulation, register and routing are checked separately.
+Judge timbral similarity on an identical phrase, solo and in the mix. The original
+preset is not necessary for a similar sound function, but do not call just any
+imitation a faithful reproduction without comparison. The report states the scope of fidelity.

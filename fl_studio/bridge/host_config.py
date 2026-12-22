@@ -322,7 +322,7 @@ def require_midi_port_query(
     if query is None:
         raise HostConfigurationError(
             "FL_BRIDGE_MIDI_PORT must name the user-configured virtual MIDI "
-            "endpoint on Windows; PostFader does not install or select a MIDI "
+            "endpoint on Windows; this server does not install or select a MIDI "
             "driver automatically"
         )
     return query

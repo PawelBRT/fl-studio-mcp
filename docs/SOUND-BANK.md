@@ -1,79 +1,77 @@
-# Bank dźwięków (sound bank)
+# Sound bank
 
-Stan: 15.11.2026. Kod: `fl_studio/bank/` (`store.py`, `phrases.py`, `audition.py`), narzędzie MCP `sound_bank`,
-skrypty `scripts/bank_seed.py`† i `scripts/bank_audition.py`, dane `sounds/bank.json` (w gicie), wyniki w
-`projects/_bank/` (poza gitem). Poziom dowodu: `synthetic_test` (atrapa renderera); prawdziwy render jeszcze nie był
-uruchomiony.
+State: 15.11.2026. Code: `fl_studio/bank/` (`store.py`, `phrases.py`, `audition.py`), MCP tool `sound_bank`,
+script `scripts/bank_audition.py`, data `sounds/bank.json`, results in
+`projects/_bank/`. Evidence level: `synthetic_test` (fake renderer); a real render has not been
+run yet.
 
-## Po co
+## What for
 
-Zebrać brzmienia, które mogą trafić do utworu (próbki perkusyjne, kanały-dawcy z projektów właściciela), dać każdemu tę samą
-krótką frazę testową, żeby brzmienia jednej roli dało się porównać na słuch, i zapisać **jego** decyzję.
+To collect sounds that may go into a track (percussion samples, donor channels from the owner's projects), give each the same
+short test phrase so that sounds of one role can be compared by ear, and record **the owner's** decision.
 
-## Zasada: decyduje tylko odsłuch właściciela
+## Rule: only the owner's listening decides
 
-Pomiar (LUFS, szczyt, centroid, udział sub) opisuje nagranie; nazwa presetu lub kanału niczego nie dowodzi
-(`AGENTS.md` reguła 5). Dlatego:
+A measurement (LUFS, peak, centroid, sub share) describes the recording; the name of a preset or channel proves nothing
+(`AGENTS.md` rule 5). Therefore:
 
-- każdy wpis zaczyna jako `untested`; odsłuch automatyczny nigdy nie zmienia werdyktu,
-- werdykt `keep` / `reject` / `maybe` przyjmuje tylko `sound_bank` action `verdict` z `decided_by: "owner"` i słowami
-  właściciela (`quote` albo `note`); model zapisuje to, co właściciel powiedział, nigdy własną ocenę z pomiarów,
-- poprzedni werdykt trafia do `history` wpisu (data zastąpienia), nic nie jest nadpisywane bez śladu.
+- every entry starts as `untested`; an automatic audition never changes the verdict,
+- a `keep` / `reject` / `maybe` verdict is accepted only by `sound_bank` action `verdict` with `decided_by: "owner"` and the owner's
+  words (`quote` or `note`); the model records what the owner said, never its own assessment from measurements,
+- the previous verdict goes to the entry's `history` (date of replacement), nothing is overwritten without a trace.
 
-## Jak odsłuchać
+## How to audition
 
-FL musi być zamknięty (ten sam warunek co `music_run`). Przez skrypt (prawdziwy render, ok. 20-40 s na brzmienie):
+FL must be closed (the same condition as `music_run`). Through the script (a real render, about 20-40 s per sound):
 
 ```
-python scripts/bank_audition.py --untested            # wszystkie bez odsłuchu i werdyktu
-python scripts/bank_audition.py --ids <id> <id>       # wskazane
+python scripts/bank_audition.py --untested            # all without an audition or verdict
+python scripts/bank_audition.py --ids <id> <id>       # the given ones
 python scripts/bank_audition.py --untested --limit 5 --dry-run
 ```
 
-albo `sound_bank {"action": "audition", "ids": [...]}`. Każde brzmienie:
+or `sound_bank {"action": "audition", "ids": [...]}`. Each sound:
 
-1. Plan MusicPlan 1.4 budowany w kodzie na szablonie `rhythm-techno-v4`; `replace_playlist` potoku sprawia, że gra
-   tylko to brzmienie. Próbka idzie przez kanał sampler szablonu (kick, clap, hat; snare przez kanał clap, bo szablon
-   nie ma sampler snare'a) przez `"sound"` w części; kanał-dawca staje się wpisem `instruments` (nowy kanał, insert 0).
-2. Fraza testowa z `phrases.py` (2 lub 4 takty, powtarzana do 4 taktów, ok. 7 s): `kick-4x4-2bar`, `clap-snare-2-4`,
-   `hat-8-16-open`, `bass-a1-a2`, `lead-pluck-motif`, `pad-stab-triad`; każda z opisem, co ma odsłonić.
-3. Render potokiem `music.pipeline.run` (bez stemów), potem pomiary `providers.analysis`: `lufs_integrated`,
+1. A MusicPlan 1.4 plan built in code on the `rhythm-techno-v4` template; the pipeline's `replace_playlist` makes only
+   this sound play. A sample goes through the template's sampler channel (kick, clap, hat; snare through the clap channel, because the template
+   has no snare sampler) through `"sound"` in a part; a donor channel becomes an `instruments` entry (new channel, insert 0).
+2. A test phrase from `phrases.py` (2 or 4 bars, repeated to 4 bars, about 7 s): `kick-4x4-2bar`, `clap-snare-2-4`,
+   `hat-8-16-open`, `bass-a1-a2`, `lead-pluck-motif`, `pad-stab-triad`; each with a description of what it should reveal.
+3. Render through the `music.pipeline.run` pipeline (without stems), then `providers.analysis` measurements: `lufs_integrated`,
    `true_peak_dbtp`, `rms_db`, `peak_db`, `crest_factor_db`, `spectral_centroid_hz`, `sub_share`, `stereo_width`,
-   `stereo_correlation` (tylko pola, które istnieją; brak analizatora to `analysis_error`).
-4. Podgląd z wyrównanym RMS (-20 dBFS całego pliku, szczyt najwyżej -1 dBFS, jedno stałe wzmocnienie): to wyrównanie RMS,
-   nie LUFS; służy do porównania barwy, nie głośności. MP3 przez ffmpeg (jeśli jest w PATH), inaczej WAV, w
-   `projects/_bank/previews/<nn>-<rola>-<id>.mp3`.
-5. Odsłuch dopisany do wpisu. Nieudany render jest zapisany jako odsłuch ze statusem `failed` i nie jest ponawiany;
-   partia idzie dalej. Wynik `render_unknown` zatrzymuje partię (renderer mógł jeszcze działać).
+   `stereo_correlation` (only the fields that exist; a missing analyzer is `analysis_error`).
+4. An RMS-matched preview (-20 dBFS of the whole file, peak at most -1 dBFS, one constant gain): this is RMS matching,
+   not LUFS; it serves to compare timbre, not loudness. MP3 through ffmpeg (if it is in PATH), otherwise WAV, in
+   `projects/_bank/previews/<nn>-<role>-<id>.mp3`.
+5. The audition is appended to the entry. A failed render is recorded as an audition with status `failed` and is not retried;
+   the batch goes on. A `render_unknown` result stops the batch (the renderer might still be running).
 
-Po partii: `projects/_bank/LISTEN-<data>.md` (numerowana tabela: nr, proponowana rola, nazwa, źródło bez prywatnych
-ścieżek, plik podglądu, uwagi) i po jednym pliku `GROUP-<rola>-<data>.mp3` na rolę (podglądy w kolejności numerów,
-0,7 s ciszy między nimi; w liście są czasy startu, więc „bas nr 3" da się znaleźć po czasie).
+After the batch: `projects/_bank/LISTEN-<date>.md` (a numbered table: no., proposed role, name, source without private
+paths, preview file, remarks) and one `GROUP-<role>-<date>.mp3` file per role (previews in number order,
+0,7 s of silence between them; the list has start times, so "bass no. 3" can be found by time).
 
-## Jak podać werdykty
+## How to give verdicts
 
-Odpowiadasz w czacie numerami z listy, np. „bas 13 zostaje, 14 odpada, 15 może". Model zamienia to na
-`sound_bank verdict` (`id`, `status`, `roles`, `note` / `quote` z Twoich słów, `decided_by: "owner"`). `pick` (rola)
-zwraca najpierw `keep`, potem `maybe`; `untested` tylko z `include_untested: true`; `reject` nigdy.
+You reply in the chat with numbers from the list, e.g. "bass 13 stays, 14 is out, 15 maybe". The model turns this into
+`sound_bank verdict` (`id`, `status`, `roles`, `note` / `quote` from your words, `decided_by: "owner"`). `pick` (role)
+returns `keep` first, then `maybe`; `untested` only with `include_untested: true`; `reject` never.
 
-## Użycie w planie (MusicPlan 1.4)
+## Use in a plan (MusicPlan 1.4)
 
-`"sound": "<id>"` w części (brzmienie-próbka, zamiast `sample`) lub we wpisie `instruments` (brzmienie-dawca, zamiast
-`kind` i `donor`). Nieznane id to błąd `SOUND_UNKNOWN`; werdykt inny niż `keep` daje ostrzeżenie `SOUND_NOT_KEPT`.
-Rekord przebiegu (`run.json`) ma listę `sounds`. Szczegóły: `docs/MUSIC-PLAN-1.0.md`, sekcja 1.4.
+`"sound": "<id>"` in a part (a sample sound, instead of `sample`) or in an `instruments` entry (a donor sound, instead of
+`kind` and `donor`). An unknown id is the error `SOUND_UNKNOWN`; a verdict other than `keep` gives the warning `SOUND_NOT_KEPT`.
+The run record (`run.json`) has a `sounds` list. Details: `docs/MUSIC-PLAN-1.0.md`, section 1.4.
 
-## Ograniczenia
+## Limitations
 
-- Efekty insertów projektu-dawcy nie są kopiowane: brzmienie dawcy może brzmieć inaczej niż w jego projekcie.
-- Próbka gra przez kanał szablonu i jego insert; poziom zależy od głośności tego kanału (np. stockowy hat jest cichy).
-- Presety FLEX, które istnieją tylko w paczkach, nie dadzą się odsłuchać offline, dopóki FL nie zapisze ich w
-  projekcie (stan presetu jest w zdarzeniu 213 kanału).
-- Próbka musi być PCM/float WAV (podmiana próbki to sprawdza). Większość fabrycznych próbek FL (np. `909 Kick`,
-  `Chromo Kick`, `909 Clap`) to WAV skompresowany Ogg Vorbis (znacznik formatu 0x674F): ani narzędzia, ani
-  `soundfile`, ani ffmpeg ich nie czytają, więc `bank_seed.py` je pomija z powodem. Czytelne są m.in. `Basic 808 *`
-  i ok. 80 kicków w `Drums\Kicks`.
-- Pomiary opisują, nie oceniają; brak pomiarów długości ataku, zaniku i spadku wysokości 808 (luka z inwentarza).
-- Fraza basowa gra A1-A2 (MIDI 33-45, C4 = 60), poniżej zakresu roli `bass` szablonu (36-67); kanał-dawca dostaje
-  własny zakres 12-108.
-
-† Not included in the public release / poza wydaniem publicznym.
+- Insert effects of the donor project are not copied: a donor sound may sound different from how it does in its project.
+- A sample plays through the template's channel and its insert; the level depends on that channel's volume (e.g. the stock hat is quiet).
+- FLEX presets that exist only in packs cannot be auditioned offline until FL saves them in a
+  project (the preset state is in the channel's event 213).
+- A sample must be a PCM/float WAV (the sample swap checks this). Most FL factory samples (e.g. `909 Kick`,
+  `Chromo Kick`, `909 Clap`) are WAVs compressed with Ogg Vorbis (format tag 0x674F): neither the tools nor
+  `soundfile` nor ffmpeg read them, so they are skipped with a reason. Readable ones include `Basic 808 *`
+  and about 80 kicks in `Drums\Kicks`.
+- Measurements describe, they do not judge; there are no measurements of attack length, decay or 808 pitch drop (a gap from the inventory).
+- The bass phrase plays A1-A2 (MIDI 33-45, C4 = 60), below the range of the template's `bass` role (36-67); a donor channel gets
+  its own range 12-108.

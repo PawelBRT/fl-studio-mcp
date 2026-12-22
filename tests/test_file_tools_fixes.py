@@ -298,8 +298,8 @@ class TestStructureRms(unittest.TestCase):
 
 class TestKnowledgeBase(unittest.TestCase):
     def test_search_ignores_diacritics_and_case(self):
-        plain = knowledge.kb_search("aranzacja", 50)
-        accented = knowledge.kb_search("ARANŻACJA", 50)
+        plain = knowledge.kb_search("arrangement", 50)
+        accented = knowledge.kb_search("ÁRRANGEMENT", 50)
         self.assertEqual(plain["total_matches"], accented["total_matches"])
         self.assertIn("04-aranzacja.md", [hit["path"] for hit in plain["results"]])
 

@@ -1,7 +1,7 @@
 # Vendored PostFader code
 
 `fl_studio` is self-contained: the parts of the PostFader FL Studio MCP server (Apache-2.0, upstream commit
-`480bedd1cde98fe272c5e02f66efd7aa83315d0b`, "PostFader V10, 2026-09-13", pinned commit recorded here; the upstream tree is kept only in the local archive) that
+`480bedd1cde98fe272c5e02f66efd7aa83315d0b`, "PostFader V10, 2026-09-13", pinned commit recorded here) that
 it needs are copied here, so the old `postfader/` tree can be moved out of the repository. The licence and
 notice are in `fl_studio/bridge/LICENSE-POSTFADER` and `NOTICE-POSTFADER`. Every vendored Python file starts with
 a two-line header comment (origin, pinned commit, what was modified); the headers shift line numbers by 2
@@ -46,14 +46,14 @@ Host side: the new hash pins the catalogue (`fl_studio/data/bridge_write_contrac
 `write_rules.json` `contracts_source_sha256`); `write_rules.accepted_source_hashes()` accepts exactly the LF hash and the
 CRLF form of the new script, so the old upstream hash is no longer accepted for writes. `fl_studio/bridge/client.py`
 (vendored) got the three commands in `IDEMPOTENT_READ_COMMANDS` so a lost read reply may be replayed. Line references
-(`L....`) in the catalogue and in `docs/BRIDGE-WRITE-CONTRACTS.md` point to the upstream text and are valid for every
+(`L....`) in the catalogue point to the upstream text and are valid for every
 handler that existed before; only lines after `HANDLERS` moved (by 141 after phase 1; the phase-2 block is also before `HANDLERS`, so lines after `HANDLERS` moved by a further 410 and the catalogue entries of phase 2 carry line 0).
 Tests: `tests/vendored/test_bridge_reads_ext.py` (72 checks, fake FL), `tests/test_bridge_fork.py`.
 
 ### Phase 2 (15.11.2026): one read and four write handlers
 
 Same rules as phase 1: every FL function used is listed in the live API inventory
-(`docs/evidence/raw/bridge-reads-20261115.json`†), no existing handler body, write command set entry or `HANDLERS` entry was
+(taken 15.11.2026), no existing handler body, write command set entry or `HANDLERS` entry was
 touched. `git diff --stat` against the phase-1 script: 410 added lines and two changed lines (the two constant lines that
 gained names on the same line, so no existing line number moved: `READ_ONLY_COMMANDS` got `"channel.swing_get"` and
 `LEAN_WRITE_COMMANDS` got the four writes). The new block sits directly before `HANDLERS`; the script is now 7937 lines.
@@ -82,8 +82,7 @@ would open a Save As dialog) from a saved one. The host therefore pins the file:
 
 ### Changes of 19.11.2026 (fixes after the Codex review of commit ebb6846)
 
-Proven live on scratch copies on 19.11.2026 (FL 26.1.7; `docs/evidence/raw/acceptance8-a/-b/-c-20261119.json`†, `e8-swing-survey-20261119.json`,
-`e8-swing-survey-global-20261119.json`, `e9-swing-global-20261119.json`, `live-trial6-r-20261119.json`):
+Proven live on scratch copies on 19.11.2026 (FL 26.1.7):
 
 - `pattern.move` refuses unless the pattern group "All patterns" is active (`patterns.getActivePatternGroup() == -1`). The Picker selection is read over the whole
   domain 1..`patternMax`. After `deselectAll`, `selectPattern`, one idle tick and the undo point, the final check (selection == the one pattern, group still
@@ -104,8 +103,8 @@ Hashes of the script after this change: LF `6038340d7982d7c8cd9b127dd828d915f3f5
 
 ### Changes of 16.11.2026 (swing, pattern.move, activity trace)
 
-Proven live on scratch copies on 16.11.2026 (FL 26.1.7; `docs/evidence/raw/e1-swing-*`, `e3-e6-writes-lab-a`, `e5b-pattern-move`,
-written through the research harness, not through the guarded writer): `pattern.move`, `channel.swing` and `channel.swing_get` are
+Proven live on scratch copies on 16.11.2026 (FL 26.1.7;
+through the research harness, not through the guarded writer): `pattern.move`, `channel.swing` and `channel.swing_get` are
 enabled and `general.main_shuffle_set` is new (table above); `general.main_shuffle_rec` is schema 1.1 (`native_max_assumed` 128,
 `shuffle_normalized` = raw / 128, `get_swing`, `get_swing_error`); `channels.main_shuffle` falls back to `channels.getSwing()` when
 `getShuffle` is missing (`observation_basis` says which); `channel.trigger_note` reports `activity_before`, `activity_peak`,
@@ -183,12 +182,10 @@ the unvendored inspector); `test_mp3_eof` lost the advisory import.
 
 Skipped (marked `unittest.skip`, with reason): `test_bridge_install`: `test_missing_windows_endpoint_is_refused_without_a_native_probe`,
 `test_user_data_override_reaches_every_runtime_consumer` (diagnostics/advisory), `test_clone_installer_uses_shared_paths_without_overwriting_client_config`
-(`scripts/install.sh`†); `test_mp3_eof`: `test_eof_metadata_fits_public_response_contract` (advisory).
+(the upstream install script); `test_mp3_eof`: `test_eof_metadata_fits_public_response_contract` (advisory).
 
 Not ported, because they need modules that are not vendored: `test_request_budget` (budget_server), `test_mixer_failure`,
 `test_parameter_failure`, `test_mixer_execution_guard`, `test_idle_race_harness`, `test_channel_session_races`
 (all import `test_readonly`: inspector, verified_writer, performance), `test_connection_health`, `test_creative`
 (transcription half), and everything about sound selection, atlas, creation review and production runs.
 No fixture over 2 MB was needed; `tests/fixtures/creation_review/` was not copied.
-
-† Not included in the public release / poza wydaniem publicznym.

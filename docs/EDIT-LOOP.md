@@ -1,64 +1,72 @@
-# Pętla edycji: nuty i klipy w otwartym projekcie (`fl_edit_project`)
+# Edit loop: notes and clips in the open project (`fl_edit_project`)
 
-Luka: nuty Piano Roll na żywo wymagają skrótu z pulpitu, którego polityka nie dopuszcza. Pętla obchodzi to plikami:
+The gap: live Piano Roll notes require a desktop shortcut, which the policy does not allow. The loop works around this with files:
 
-1. żywy projekt zapisywany jako NOWA wersja przez most (`project.save_new_version`, GuardedWriter);
-2. zapisany plik edytowany OFFLINE builderem FLP (nowe lub zastąpione patterny z nutami na istniejących kanałach,
-   nowe klipy playlisty) do kolejnego nowego pliku obok: `<zapisany>-edit-<UTC>.flp`, nigdy nie nadpisuje;
-3. porównanie zapisanej wersji z edytowaną: poza żądanymi patternami i klipami nic się nie różni;
-4. edytowany plik otwierany w działającym FL przez `fl_open_project` (projekt czysty i bezczynny);
-5. kontrola wyniku.
+1. the live project is saved as a NEW version through the bridge (`project.save_new_version`, GuardedWriter);
+2. the saved file is edited OFFLINE with the FLP builder (new or replaced patterns with notes on existing channels,
+   new playlist clips) into another new file next to it: `<saved>-edit-<UTC>.flp`, never overwrites;
+3. comparison of the saved version with the edited one: nothing differs outside the requested patterns and clips;
+4. the edited file is opened in the running FL through `fl_open_project` (project clean and idle);
+5. check of the result.
 
-Całość (od sprawdzenia blokady do kontroli końcowej) w jednym wspólnym zamku mutacji (`GuardedWriter.mutation`),
-związana z `session_fingerprint`. Kod: `fl_studio/edit_loop.py`; testy: `tests/test_edit_loop.py`; narzędzie
-`tools.fl_edit_project`; opis wywołania: `docs/TOOLS.md`. Stan: jedna pełna pętla sprawdzona na żywym FL 15.11 (`docs/evidence/LIVE-ACCEPTANCE-20261115.md`); poza tym testy na atrapach.
+The whole thing (from the latch check to the final check) runs under one shared mutation lock (`GuardedWriter.mutation`),
+bound to `session_fingerprint`. Code: `fl_studio/edit_loop.py`; tests: `tests/test_edit_loop.py`; tool
+`tools.fl_edit_project`; call description: `docs/TOOLS.md`. State: one full loop checked on live FL on 15.11.2026; otherwise tests on fakes.
 
-## Decyzje
+## Decisions
 
-- **Jaki plik jest otwarty.** FL nie podaje ścieżki projektu (`project.info`: tytuł, tempo, ppq, liczniki; nie ma flagi
-  "zapisany"). Wywołujący podaje `project_flp`; narzędzie porównuje podpis treści żywego projektu z tym plikiem
-  (`open_project.compare_loaded`: tempo, ppq, liczba i nazwy kanałów, typy warstwa/automatyzacja, nazwy ścieżek playlisty)
-  PRZED zapisem; niezgodność: `PROJECT_FILE_MISMATCH`. Zapis wymaga projektu już zapisanego (kontrakt mostka), inaczej
-  mostek odmówi. To podpis, nie dowód tożsamości.
-- **Zapisana wersja.** Lista `*.flp` w katalogu `project_flp` przed i po `save_new_version`. Musi pojawić się dokładnie
-  jeden nowy plik o nazwie `<rdzeń>_<n>.flp` (rdzeń = nazwa bez końcowego `_<n>`), nie starszy niż wywołanie (zapas 2 s na
-  zegar i zaokrąglenia), o niezmiennym rozmiarze i czasie w dwóch kolejnych odczytach (co 0,5 s, do 30 s) i z nagłówkiem
-  `FLhd`. Zero, dwa i więcej, stary albo inaczej nazwany: wynik `unknown` + blokada zapisu. Plik porównywany jest też z
-  żywym projektem podpisem (`SAVED_VERSION_MISMATCH`).
-- **Edycja z zapisanej wersji, nie z `project_flp`.** Zapisana wersja zawiera także niezapisane zmiany żywego projektu.
-  Szablon: zapisana wersja z jej sha256, tempo i ppq z niej.
-- **Porównanie** (`flp.verify.compare_projects` + ocena względem żądania): nagłówek, tempo, ppq, metrum, metadane
-  playlisty, kanały, stany wtyczek (hash zdarzeń 213), nuty patternów spoza żądania, istniejące klipy (bez
-  `replace_playlist`; liczba klipów = zapisane + żądane), a do tego identyfikatory zdarzeń, które zmieniły się poza
-  `65`/`224` (miks, automatyzacja, ustawienia kanałów, znaczniki). Różnica: `EDIT_DIFFERS_OUTSIDE_REQUEST`, nic nie
-  otwarte, oba pliki zostają.
-- **`verified`** jak w `fl_open_project`: nigdy true; `null` + `signature_match` + `identity_proof: "none"`; false przy
-  sprzeczności (podpis, brakujące żywe patterny); unknown i applied+false zakładają blokadę.
-- **Dry run** (domyślny): tylko offline, nie dotyka FL, nie bierze zamka, nic nie loguje; buduje z `project_flp` do
-  katalogu tymczasowego (żywe, niezapisane zmiany nie są w tym planie).
-- Ograniczenia buildera, które przechodzą wprost: co najmniej jeden klip w żądaniu; `source.pattern` istniejący musi być
-  użyty w playliście szablonu; nuty i klipy w całych tickach; nazwy patternów nie są zapisywane (`name` to etykieta).
+- **Which file is open.** FL does not give the project path (`project.info`: title, tempo, ppq, counters; there is no
+  "saved" flag). The caller gives `project_flp`; the tool compares the content signature of the live project with that file
+  (`open_project.compare_loaded`: tempo, ppq, number and names of channels, layer/automation types, playlist track names)
+  BEFORE the save; a mismatch: `PROJECT_FILE_MISMATCH`. The save requires an already saved project (bridge contract), otherwise
+  the bridge refuses. This is a signature, not proof of identity.
+- **Saved version.** The `*.flp` list in the directory of `project_flp` before and after `save_new_version`. Exactly
+  one new file named `<stem>_<n>.flp` must appear (stem = the name without a trailing `_<n>`), not older than the call (2 s margin for
+  clock and rounding), with unchanged size and time in two consecutive reads (every 0,5 s, up to 30 s) and with the
+  `FLhd` header. Zero, two or more, old or differently named: result `unknown` + write latch. The file is also compared with
+  the live project by signature (`SAVED_VERSION_MISMATCH`).
+- **Edit from the saved version, not from `project_flp`.** The saved version also holds the unsaved changes of the live project.
+  Template: the saved version with its sha256, tempo and ppq from it.
+- **Comparison** (`flp.verify.compare_projects` + assessment against the request): header, tempo, ppq, time signature, playlist
+  metadata, channels, plug-in states (hash of events 213), notes of patterns outside the request, existing clips (without
+  `replace_playlist`; number of clips = saved + requested), and also the identifiers of events that changed outside
+  `65`/`224` (mix, automation, channel settings, markers). A difference: `EDIT_DIFFERS_OUTSIDE_REQUEST`, nothing is
+  opened, both files stay.
+- **`verified`** as in `fl_open_project`: never true; `null` + `signature_match` + `identity_proof: "none"`; false on a
+  contradiction (signature, missing live patterns); unknown and applied+false set the latch.
+- **Dry run** (default): offline only, does not touch FL, does not take the lock, logs nothing; builds from `project_flp` into
+  a temporary directory (live, unsaved changes are not in this plan).
+- Builder limits that carry straight through: at least one clip in the request; an existing `source.pattern` must be
+  used in the template's playlist; notes and clips in whole ticks; pattern names are not saved (`name` is a label).
 
-## Ograniczenia (powiedz to użytkownikowi)
+## Limitations (tell the user)
 
-- Wczytanie projektu zmienia odcisk sesji i **wyłącza tryb zapisu** (narzędzie go nie włącza ponownie).
-- **Historia cofania przepada**; okna wtyczek się zamykają.
-- Stan wtyczek, które nie serializują się w pełni, może się różnić między żywą sesją a plikiem.
-- Każda edycja zostawia **dwa pliki**: zapisaną wersję `_<n>` i edytowaną `-edit-<czas>`.
-- Treść nut nie jest czytelna z żywego FL: dowodem są plik i liczba/długość patternów (`final_check`). Brak odsłuchu.
-- Jeśli zmiana w FL nastąpi między odczytem a wczytaniem, zamek tego nie wyklucza.
+- Loading the project changes the session fingerprint and **turns write mode off** (the tool does not turn it on again).
+- **The undo history is lost**; plug-in windows close.
+- The state of plug-ins that do not serialize fully may differ between the live session and the file.
+- Every edit leaves **two files**: the saved version `_<n>` and the edited `-edit-<time>`.
+- Note content cannot be read from live FL: the proof is the file and the number/length of patterns (`final_check`). No listening.
+- If a change in FL happens between the read and the load, the lock does not rule it out.
 
-## Założenia sprawdzane przez pierwszy bieg na żywo (`scripts/live_edit_loop.py`, 15.11)
+## Assumptions checked by the first live run (`scripts/live_edit_loop.py`, 15.11)
 
-Pierwszy bieg przeszedł pełną pętlę (zgodna sygnatura, zapis wersji, porównanie, otwarcie, patterny 11 -> 12, tryb zapisu wyłączony). Raport nie rozpisuje punktów 1-6 osobno; punkty 2, 3 i 6 wynikają z udanego porównania i otwarcia, pozostałe zostają założeniami.
+The first run passed the full loop (matching signature, version save, comparison, open, patterns 11 -> 12, write mode off). The report does not break down points 1-6 separately; points 2, 3 and 6 follow from the successful comparison and open, the rest remain assumptions.
 
-1. FL nazywa zapisaną wersję `<rdzeń>_<n>.flp` obok pliku (dowód: `live-trial2-scratch_2.flp`) także gdy projekt nosi nazwę
-   z `_<n>` lub z dopiskiem `-edit-...`; zapis kończy się w czasie 30 s.
-2. Plik zapisany przez FL parsuje się i serializuje builderem bez zmiany zdarzeń poza `65`/`224` (inaczej
-   `EDIT_DIFFERS_OUTSIDE_REQUEST`; wtedy diagnoza wg `comparison.opaque_changed_event_ids`).
-3. Podpis zapisanej wersji zgadza się z żywym projektem zaraz po zapisie, a `unsaved_changes` wynosi wtedy 0.
-4. `fl_state patterns`: `length` w beatach, liczba patternów ≥ numer najwyższego edytowanego, długość = pełne takty z
-   zakresu nut (wiersz informacyjny).
-5. Po wczytaniu `ping.verified_writes_enabled` jest false (tryb zapisu zresetowany) i odcisk sesji się zmienia.
-6. Pusty slot patternu używany przez `replace_pattern` i `add_pattern` w pliku zapisanym przez FL (a nie w szablonie)
-   jest akceptowany przez builder.
+1. FL names the saved version `<stem>_<n>.flp` next to the file (proof: `live-trial2-scratch_2.flp`) also when the project has a name
+   with `_<n>` or with the `-edit-...` suffix; the save finishes within 30 s.
+2. A file saved by FL parses and serializes with the builder without changing events other than `65`/`224` (otherwise
+   `EDIT_DIFFERS_OUTSIDE_REQUEST`; then diagnose by `comparison.opaque_changed_event_ids`).
+3. The signature of the saved version matches the live project right after the save, and `unsaved_changes` is 0 then.
+4. `fl_state patterns`: `length` in beats, number of patterns ≥ the number of the highest edited one, length = whole bars of
+   the note range (informational row).
+5. After the load `ping.verified_writes_enabled` is false (write mode reset) and the session fingerprint changes.
+6. The empty pattern slot used by `replace_pattern` and `add_pattern` in a file saved by FL (not in the template)
+   is accepted by the builder.
+
+## Change preview
+
+A dry run (`dry_run` is true by default) returns `preview`: for every changed pattern the number of notes before and after
+and the lists of added and removed notes (a changed note is one removed and one added), and for the playlist the added
+and removed clips. Positions are bar:beat, note names as in FL (60 = C5), at most 16 rows per list. The preview
+is built from the `project_flp` file, so it does not see unsaved changes in the open FL.
+

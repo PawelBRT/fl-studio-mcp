@@ -67,7 +67,7 @@ AUTOMATION_RECORD_SIZE = 12
 AUTOMATION_MIXER_VOLUME_ID = 0x70001FC0   # midi.REC_Mixer_Vol; + insert << 22 (REC_ItemRange * (insert << 6))
 AUTOMATION_VOLUME_SCALE = 16000           # raw = round(normalised * 16000): 0.8 -> 12800, 0.5 -> 8000 (both FL-written)
 AUTOMATION_MAX_TICK = 0x7FFFFFFF
-# Pattern length: see docs/FLP-AUTOMATION-EVENTS.md ("Dlugosc patternu"). A pattern whose length (or name, or colour)
+# Pattern length: see docs/FLP-AUTOMATION-EVENTS.md ("Pattern length and the automation lane"). A pattern whose length (or name, or colour)
 # is not the default gets ONE property block `65 <pattern>, [193 name], 150, 157, 158, 148, 33, 34, 46, 45, 168, 101,
 # 205, 164, 52, 171, 252, 253` placed after the first channel block (before the second event 64). Event 164 (u32) is the
 # length in ticks and event 148 (u16 length, u16 1536) repeats it; seen in 5 FL-written files (one pattern each, PPQ 96),
@@ -231,7 +231,8 @@ class Project:
         found = [b for b in blocks if b[0] == template_channel]
         if not found:
             raise FlpError(f"template channel {template_channel} does not exist")
-        _, s, e = found[0]
+        # only the channel's own span: pattern metadata may sit between two channel blocks and must not be copied
+        s, e = self._channel_span(template_channel)
         block = list(self.events[s:e])
         if dict(block).get(21, b"\xff")[0] != 4:
             raise FlpError("template channel is not an audio clip channel")

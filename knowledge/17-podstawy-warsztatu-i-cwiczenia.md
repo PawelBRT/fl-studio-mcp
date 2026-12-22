@@ -1,98 +1,98 @@
-# Podstawy warsztatu: rytm, harmonia, brzmienie, miks
+# Craft basics: rhythm, harmony, sound, mix
 
-Uzupełnienie rozdziałów tematycznych, do nauki i do planowania przez model.
-Przykłady są własnymi ćwiczeniami, nie transkrypcjami utworów komercyjnych.
+A supplement to the topic chapters, for learning and for planning by the model.
+The examples are our own exercises, not transcriptions of commercial tracks.
 
-## Rytm i czas
+## Rhythm and time
 
-Tempo opisuje tempo pulsu, metrum jego grupowanie. BPM i metrum nie są tym
-samym. W 4/4 ćwierćnuta trwa 60/BPM sekund; szesnastka jedną czwartą tej wartości.
-Przy 120 BPM daje to 0,5 s i 0,125 s. Dla 6/8 określ, czy BPM oznacza ósemkę,
-ćwierćnutę czy ćwierćnutę z kropką, zanim przeliczysz MIDI i audio.
+Tempo describes the speed of the pulse, meter its grouping. BPM and meter are not the
+same. In 4/4 a quarter note lasts 60/BPM seconds; a sixteenth is a quarter of that value.
+At 120 BPM this gives 0.5 s and 0.125 s. For 6/8 state whether BPM means an eighth,
+a quarter or a dotted quarter before you convert MIDI and audio.
 
-Synkopa akcentuje słabszą część pulsu. Swing przesuwa wybrane podziały; nie jest
-po prostu losowym przesuwaniem wszystkich nut. Mikro-timing i velocity powinny
-zachowywać relację ról: bas, kick, werbel/clap, haty i perkusjonalia.
-Przedtakt należy do frazy, choć zaczyna się przed jej mocną „jedynką”.
+Syncopation accents a weaker part of the pulse. Swing shifts selected subdivisions; it is not
+simply random displacement of all notes. Micro-timing and velocity should
+preserve the relationship of roles: bass, kick, snare/clap, hats and percussion.
+A pick-up belongs to the phrase although it starts before its strong “one”.
 
-Ćwiczenie: 4 takty kicka na ćwierćnutach, clap na 2 i 4, hat poza ćwierćnutą.
-Dodaj bas najpierw poza stopą, potem z jedną nutą wspólną ze stopą. Porównaj
-krótszy gate i ducking. Oceń groove i czytelność, nie liczbę warstw.
+Exercise: 4 bars of kick on quarters, clap on 2 and 4, hat off the quarter.
+Add bass first off the kick, then with one note shared with the kick. Compare
+a shorter gate and ducking. Judge groove and clarity, not the number of layers.
 
-## Harmonia i głosy
+## Harmony and voices
 
-Interwał to relacja wysokości, skala to materiał dźwiękowy, tonacja to układ
-odniesień wokół centrum, a akord to współbrzmienie. Skala nie rozwiązuje całej
-harmonizacji. Melodia może zawierać przejścia, opóźnienia i nuty spoza skali.
+An interval is a relationship of pitches, a scale is pitch material, a key is a system
+of references around a centre, and a chord is a simultaneity. A scale does not solve the whole
+harmonization. A melody may contain passing notes, suspensions and notes outside the scale.
 
-Trójdźwięki i septymy są w rozdziałach 02/11. Rozszerzenia (9, 11, 13) wybieraj
-do melodii i rejestru. Nie dodawaj wszystkich możliwych rozszerzeń jednocześnie.
-Gęste interwały w niskim rejestrze bywają mniej czytelne przez oddziaływanie
-składowych; wyższe głosy i pomijanie nieistotnych dublowań są opcjami aranżacji.
+Triads and sevenths are in chapters 02/11. Choose extensions (9, 11, 13)
+to fit the melody and register. Do not add all possible extensions at once.
+Dense intervals in a low register tend to be less clear because of the interaction of
+partials; higher voices and omitting unimportant doublings are arrangement options.
 
-Ćwiczenie Am–F–C–G:
-- wariant A: każdy akord w pozycji zasadniczej;
-- wariant B: zachowane wspólne nuty, najmniejszy ruch pozostałych głosów;
-- wariant C: nowa melodia górnego głosu i bas jako osobna linia.
+Am–F–C–G exercise:
+- variant A: every chord in root position;
+- variant B: common tones kept, smallest movement of the other voices;
+- variant C: a new top-voice melody and the bass as a separate line.
 
-Zapisz konkretne nuty, nie same symbole. Użyj polifonicznego instrumentu i tej
-samej dynamiki. Wybierz wariant dla wokalu/tematu, nie na podstawie „popularności
-progresji”. Harmonizację można też zacząć od melodii i dopiero dobrać akordy.
+Write down concrete notes, not just symbols. Use a polyphonic instrument and the
+same dynamics. Choose the variant for the vocal/theme, not on the basis of the “popularity
+of the progression”. You can also start harmonization from the melody and only then choose chords.
 
-## Motyw i forma
+## Motif and form
 
-Motyw może być rytmiczny, melodyczny albo barwowy. Powtórzenie buduje rozpoznawalność;
-wariacja i kontrast nadają kierunek. Każda sekcja nie musi dostawać nowej melodii.
-Ruch przez filtr, rejestr, pauzę, instrumentację albo długość nut może wystarczyć.
-Sekcje 8/16/32 taktów są konwencją, a nie prawem obejmującym każdą muzykę.
+A motif can be rhythmic, melodic or timbral. Repetition builds recognition;
+variation and contrast give direction. Not every section has to get a new melody.
+Movement through filter, register, a pause, instrumentation or note length may be enough.
+Sections of 8/16/32 bars are a convention, not a law covering all music.
 
-Ćwiczenie: z pętli 8 taktów przygotuj trzy sekcje, zachowując te same partie,
-ale zmieniając gęstość i rolę elementu prowadzącego. Potem dodaj jeden kontrast
-harmoniczny. Sprawdź, czy słuchacz rozpoznaje powrót, a nie tylko nową głośność.
+Exercise: from an 8-bar loop prepare three sections, keeping the same parts
+but changing the density and the role of the leading element. Then add one harmonic
+contrast. Check whether the listener recognizes the return, not just a new loudness.
 
-## Synteza i artykulacja
+## Synthesis and articulation
 
-- Subtraktywna: źródło harmonicznych → filtr → obwiednie/modulacja.
-- FM: modulacja częstotliwości daje strukturę składowych zależną od częstotliwości
-  i intensywności. Może być harmoniczna albo metaliczna; sama nazwa „FM” nie wybiera barwy.
-- Wavetable: wybór i ruch między przebiegami. Ruch tabeli nie zastępuje obwiedni nuty.
-- Addytywna/resynteza: budowanie lub przybliżanie składowych; wynik nadal zależy od analizy.
-- Sampling/granular: odtwarzanie lub przebudowa fragmentów audio z własną artykulacją.
+- Subtractive: harmonic source → filter → envelopes/modulation.
+- FM: frequency modulation gives a partial structure that depends on the frequency
+  and intensity. It can be harmonic or metallic; the name “FM” alone does not choose the timbre.
+- Wavetable: choosing and moving between waveforms. Table movement does not replace a note envelope.
+- Additive/resynthesis: building or approximating partials; the result still depends on the analysis.
+- Sampling/granular: playing back or rebuilding audio fragments with their own articulation.
 
-Attack/decay/sustain/release amplitudy i filtra to osobne parametry. Gate MIDI,
-release i pogłos wspólnie wyznaczają realną długość. Unison i detune zwiększają
-gęstość, ale mogą osłabić rdzeń mono. Sprawdź fazę i odsłuch w miksie.
+Attack/decay/sustain/release of amplitude and of the filter are separate parameters. MIDI gate,
+release and reverb together determine the real length. Unison and detune increase
+density, but may weaken the mono core. Check phase and listen in the mix.
 
-## Poziom, częstotliwość i dynamika
+## Level, frequency and dynamics
 
-Dla amplitudy relacja dB = 20 log10(A2/A1); dla mocy = 10 log10(P2/P1).
-Podwojenie amplitudy to około +6 dB, nie uniwersalne „dwa razy głośniej”.
-RMS, peak, true peak, LUFS i LRA mierzą różne własności. Nie zamieniaj ich nazw.
+For amplitude the relation is dB = 20 log10(A2/A1); for power = 10 log10(P2/P1).
+Doubling the amplitude is about +6 dB, not a universal “twice as loud”.
+RMS, peak, true peak, LUFS and LRA measure different properties. Do not swap their names.
 
-Maskowanie zależy od częstotliwości, czasu, poziomu i materiału. Przed EQ sprawdź
-aranżację, oktawę, obwiednię i poziom. Kompresja zmienia dynamikę; sidechain
-uzależnia sterowanie od innego sygnału. Czas duckingu wynika z rytmu i obwiedni,
-nie obowiązkowej wartości przypisanej całemu gatunkowi.
+Masking depends on frequency, time, level and material. Before EQ check
+the arrangement, octave, envelope and level. Compression changes dynamics; sidechain
+makes the control depend on another signal. Ducking time follows from rhythm and envelope,
+not from a mandatory value assigned to a whole genre.
 
-Korelacja stereo nie jest jedyną oceną przestrzeni. Nasz analyzer struktury
-od wersji streamującej uśrednia moc kanałów, żeby nie mylić przeciwfazy z ciszą;
-nie zastępuje to kontroli zgodności mono.
+Stereo correlation is not the only assessment of space. Since the streaming version
+our structure analyzer averages channel power, so as not to mistake anti-phase for silence;
+this does not replace a mono compatibility check.
 
-## Cyfrowe audio i dostawa
+## Digital audio and delivery
 
-Sample rate określa liczbę próbek na sekundę; bit depth dotyczy reprezentacji
-amplitudy. MP3/AAC są kodekami stratnymi, więc nie odzyskasz danych źródłowych
-przez zapis takiego pliku jako WAV. Do kolejnych etapów pracy preferuj możliwie
-dobre źródło i ogranicz powtarzane stratne kodowanie.
+Sample rate states the number of samples per second; bit depth concerns the representation
+of amplitude. MP3/AAC are lossy codecs, so you will not recover source data
+by saving such a file as WAV. For later stages of work prefer as good a
+source as possible and limit repeated lossy encoding.
 
-Każdą publikację przygotuj według wymagań odbiorcy. Dither rozważ przy redukcji
-rozdzielczości do formatu stałoprzecinkowego; nie dodawaj go ponownie na każdym
-pośrednim renderze. Pomiary mastera uzupełnij odsłuchem początku/końca, przejść,
-wybrzmień i pliku po eksporcie. Zapisz wersję projektu oraz zależne sample.
+Prepare every publication according to the recipient's requirements. Consider dither when reducing
+resolution to a fixed-point format; do not add it again on every
+intermediate render. Complete master measurements by listening to the start/end, transitions,
+tails and the file after export. Save the project version and dependent samples.
 
-## Jak model ma się uczyć z pracy
+## How the model should learn from the work
 
-Każdy eksperyment: hipoteza → wariant A/B → te same warunki odsłuchu → pomiar
-→ decyzja i zakres. Zapisuj również porażki i ich przyczynę. Uwagi „za ostro”,
-„za późno wokal” czy „za długi kick” łącz z fragmentem i parametrami. Wniosek
-z jednego miksu nie jest regułą obowiązującą wszystkich użytkowników.
+Every experiment: hypothesis → A/B variant → the same listening conditions → measurement
+→ decision and scope. Also record failures and their cause. Link remarks such as “too harsh”,
+“vocal too late” or “kick too long” to a fragment and parameters. A conclusion
+from one mix is not a rule that applies to all users.

@@ -53,7 +53,7 @@
     }
    },
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -125,7 +125,7 @@
     }
    },
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -195,7 +195,7 @@
     }
    },
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -265,7 +265,7 @@
     }
    },
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -335,7 +335,7 @@
     }
    },
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -405,7 +405,7 @@
     }
    },
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -483,7 +483,7 @@
     }
    },
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -555,7 +555,7 @@
     }
    },
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -629,7 +629,7 @@
     }
    },
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -706,7 +706,7 @@
     }
    },
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -791,7 +791,7 @@
     }
    },
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -887,7 +887,7 @@
     }
    },
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -931,7 +931,7 @@
    "verify": null,
    "verify_null_reason": "catalogue doubt: mixer.track.selected reflects isTrackSelected, which may differ from the active track mixer.trackNumber() that the handler verifies; no certain independent read",
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -1294,7 +1294,7 @@
     }
    },
    "proof": {
-    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
     "requires": [
      {
       "key": "mixer_plan_guard_version",
@@ -2150,7 +2150,7 @@
    },
    "args_note": "target rules of bridge _plugin_target (L1190) enforced locally: mixer_effect needs track and slot 0..9 and no channel; channel_generator needs channel, use_global_index=true, index_scope='global', no track and slot -1 or absent",
    "proof": {
-    "cite": "mirrors fl_studio_mcp/parameter_identity.proof_metadata and studio_mcp/write_policy.parameter_proof_matches; result keys as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json (plugin.param) and live-trial3-20261114.json (plugin.param_display); bridge: _parameter_identity_guard proof() (L3128)",
+    "cite": "mirrors fl_studio_mcp/parameter_identity.proof_metadata and studio_mcp/write_policy.parameter_proof_matches; result keys as recorded live: an earlier audit record (plugin.param) and live-trial3-20261114.json (plugin.param_display); bridge: _parameter_identity_guard proof() (L3128)",
     "requires": [
      {
       "key": "plugin_parameter_identity_guard_version",
@@ -2229,7 +2229,7 @@
    },
    "args_note": "target rules of bridge _plugin_target (L1190) enforced locally: mixer_effect needs track and slot 0..9 and no channel; channel_generator needs channel, use_global_index=true, index_scope='global', no track and slot -1 or absent",
    "proof": {
-    "cite": "mirrors fl_studio_mcp/parameter_identity.proof_metadata and studio_mcp/write_policy.parameter_proof_matches; result keys as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json (plugin.param) and live-trial3-20261114.json (plugin.param_display); bridge: _parameter_identity_guard proof() (L3128)",
+    "cite": "mirrors fl_studio_mcp/parameter_identity.proof_metadata and studio_mcp/write_policy.parameter_proof_matches; result keys as recorded live: an earlier audit record (plugin.param) and live-trial3-20261114.json (plugin.param_display); bridge: _parameter_identity_guard proof() (L3128)",
     "requires": [
      {
       "key": "plugin_parameter_identity_guard_version",
@@ -2342,7 +2342,7 @@
     "unchecked": [
      "steps"
     ],
-    "cite": "catalogue independent_read plugin.params (params[index == param].display); the handler's own verified is display (stripped, lowercase) == chosen option, so the independent rule is the same case-insensitive comparison; live 2026-11-15: docs/evidence/raw/live-trial5b2-20261115.json"
+    "cite": "catalogue independent_read plugin.params (params[index == param].display); the handler's own verified is display (stripped, lowercase) == chosen option, so the independent rule is the same case-insensitive comparison; live 2026-11-15: "
    },
    "before_checks": {
     "cite": "the current display of the addressed parameter from the same plugin.params read the verify rule uses; the bridge's own expected_before.display_text is an exact string comparison (device_UniversalBridge.py _expect_plugin)",
@@ -2389,7 +2389,7 @@
    },
    "args_note": "target rules of bridge _plugin_target (L1190) enforced locally: mixer_effect needs track and slot 0..9 and no channel; channel_generator needs channel, use_global_index=true, index_scope='global', no track and slot -1 or absent",
    "proof": {
-    "cite": "mirrors fl_studio_mcp/parameter_identity.proof_metadata and studio_mcp/write_policy.parameter_proof_matches; result keys as recorded live: archive/audit/restructure/live-trial2-20261114-writes.json (plugin.param) and live-trial3-20261114.json (plugin.param_display); plugin.param_option recorded live 2026-11-15 in docs/evidence/raw/live-trial5b2-20261115.json; bridge: _parameter_identity_guard proof() (L3128)",
+    "cite": "mirrors fl_studio_mcp/parameter_identity.proof_metadata and studio_mcp/write_policy.parameter_proof_matches; result keys as recorded live: an earlier audit record (plugin.param) and live-trial3-20261114.json (plugin.param_display); plugin.param_option recorded live 2026-11-15 in ; bridge: _parameter_identity_guard proof() (L3128)",
     "requires": [
      {
       "key": "plugin_parameter_identity_guard_version",
@@ -2626,7 +2626,7 @@
      }
     }
    },
-   "evidence_reason": "live run 2026-11-15 on a scratch copy (docs/evidence/raw/live-trial6c-20261115.json): two markers added, the independent arrangement.markers read confirmed count and names; marker times cannot be read back and stay listed as not independently checked (verified_complete false)",
+   "evidence_reason": "live run 2026-11-15 on a scratch copy: two markers added, the independent arrangement.markers read confirmed count and names; marker times cannot be read back and stay listed as not independently checked (verified_complete false)",
    "bridge_verified_ignored_when": {
     "cite": "device_UniversalBridge.py cmd_arrangement_add_markers hard-codes verified=false (marker times cannot be read); its own names_verified readback is the proof that the names appeared",
     "requires": [
@@ -2655,7 +2655,7 @@
    "verify": null,
    "verify_null_reason": "the handler hard-codes verified=false; the automation point is unobservable (catalogue doubt)",
    "bridge_verified_ignored_when": {
-    "cite": "docs/evidence/raw/automation-record-20261115-ordered.json: the bridge answered verified=false although control_value_verified, capture_conditions_held and after_normalized proved the REC event moved the control; the handler hard-codes verified=false because FL has no automation-point getter (device_UniversalBridge.py cmd_automation_record_value)",
+    "cite": "the bridge answered verified=false although control_value_verified, capture_conditions_held and after_normalized proved the REC event moved the control; the handler hard-codes verified=false because FL has no automation-point getter (device_UniversalBridge.py cmd_automation_record_value)",
     "requires": [
      {
       "key": "control_value_verified",
@@ -2696,7 +2696,7 @@
     }
    },
    "bare_expected_before": true,
-   "evidence_reason": "live run 2026-11-15 (docs/evidence/LIVE-ACCEPTANCE-20261115.md, raw/automation-record-20261115*.json): the handler refuses unless FL is BOTH playing and in record mode ('automation capture requires active playback', then 'requires FL recording to be enabled'); with record mode on, starting playback through the bridge did not verify as playing (the precount countdown is the likely cause, unconfirmed) and the stack latched. The handler also hard-codes verified=false and the automation point is unobservable. Not proven; not selectable through any MCP tool. Update 2026-11-15 (raw/automation-record-20261115-ordered.json): with the order precount off, playing, recording on while playing, the call worked once; only fl_studio.composite (fl_set automation.record) may use it, with the narrow documented allowance, and ignores the hard-coded verified=false only when the proofs in bridge_verified_ignored_when hold"
+   "evidence_reason": "live run 2026-11-15: the handler refuses unless FL is BOTH playing and in record mode ('automation capture requires active playback', then 'requires FL recording to be enabled'); with record mode on, starting playback through the bridge did not verify as playing (the precount countdown is the likely cause, unconfirmed) and the stack latched. The handler also hard-codes verified=false and the automation point is unobservable. Not proven; not selectable through any MCP tool. Update 2026-11-15: with the order precount off, playing, recording on while playing, the call worked once; only fl_studio.composite (fl_set automation.record) may use it, with the narrow documented allowance, and ignores the hard-coded verified=false only when the proofs in bridge_verified_ignored_when hold"
   },
   "channel.trigger_note": {
    "tool": "fl_set",
@@ -2713,7 +2713,7 @@
    },
    "verify": null,
    "verify_null_reason": "no independent read exists for a live audition; the bridge reports an activity trace (activity_before, activity_peak, activity_rose from channels.getActivityLevel, observed inside the handler; live 16.11.2026: 0.0 -> 0.5) that is NOT an independent read, so verified stays null",
-   "evidence_reason": "live run 2026-11-16 on a scratch copy (docs/evidence/raw/acceptance7-c-trigger-20261116.json): applied through the guarded writer with the channel fingerprint; verified stays null by design (no independent read of the sound)"
+   "evidence_reason": "live run 2026-11-16 on a scratch copy: applied through the guarded writer with the channel fingerprint; verified stays null by design (no independent read of the sound)"
   },
   "channels.rerollLoopStarterLoop": {
    "tool": "fl_set",
@@ -2732,7 +2732,7 @@
    },
    "verify": null,
    "verify_null_reason": "the handler hard-codes verified=false; the sound identity is not observable (catalogue doubt)",
-   "evidence_reason": "live run 2026-11-20 on a copy of FL's factory template 'Launch Loop Starter.flp' (docs/evidence/raw/e10-loop-starter-reroll-20261120.json): the template holds one plain sampler and FL answers channels.rerollLoopStarterLoop(0, True) with 'Index out of range'; nothing changed. Loop Starter loops come into being only through the Loop Starter panel (no API creates or detects them), so the operation cannot be proven without manual setup in FL; non-selectable"
+   "evidence_reason": "live run 2026-11-20 on a copy of FL's factory template 'Launch Loop Starter.flp': the template holds one plain sampler and FL answers channels.rerollLoopStarterLoop(0, True) with 'Index out of range'; nothing changed. Loop Starter loops come into being only through the Loop Starter panel (no API creates or detects them), so the operation cannot be proven without manual setup in FL; non-selectable"
   },
   "pattern.clone": {
    "tool": "fl_patterns",
@@ -2785,7 +2785,7 @@
     }
    },
    "args_note": "ONE native call patterns.clonePattern(source) with the explicit source index; proven live 15.11.2026: one clonePattern(source) call inserts the clone after the source; positional default names shift; FL may move the current-pattern selection to the clone; the bridge compares rows with positional default names (Pattern N) treated as unnamed",
-   "evidence_reason": "live run 2026-11-15 on a scratch copy (docs/evidence/raw/live-trial6c-20261115.json): one clonePattern(source) call, pattern count 11 -> 12, the old patterns kept their order (positional default names ignored), FL moved the current pattern to the clone; the clone's content is never checked (verified_complete false)"
+   "evidence_reason": "live run 2026-11-15 on a scratch copy: one clonePattern(source) call, pattern count 11 -> 12, the old patterns kept their order (positional default names ignored), FL moved the current pattern to the clone; the clone's content is never checked (verified_complete false)"
   },
   "pattern.move": {
    "tool": "fl_patterns",
@@ -2834,7 +2834,7 @@
     }
    },
    "args_note": "ONE native call patterns.movePattern(direction) after the bridge pinned the Picker selection to the pattern (deselectAll + selectPattern + one idle tick + undo point). Refused unless the pattern group All patterns is active in the Picker (numbers and movePattern follow the active group). The final check and movePattern run in ONE callback with no yield between them: the whole Picker domain 1..patternMax is read, the group must still be All patterns and the pattern count unchanged, otherwise the outcome is unknown and movePattern was NOT called; direction 1 = the pattern takes the next number, -1 = the previous one (proven live 16.11.2026); a target outside 1..pattern_count is refused before any change. SIDE EFFECTS (not restored): the Picker selection and FL's current pattern follow the moved pattern (the receipt reports previous_selection and previous_current_pattern); an undo point is created",
-   "evidence_reason": "live run 2026-11-16 on a scratch copy (docs/evidence/raw/acceptance7-b-20261116.json): 7->8 and back verified true by patterns.list (verified_complete false: order among identical patterns), 2->3 and back verified null (rows indistinguishable); an out-of-range target was refused by the bridge, reported by the host as unknown with a latch; the Picker selection and current pattern follow the pattern and are not restored; hardened 2026-11-19 after the Codex review (All patterns group required, whole-domain selection read in the move's own callback) and proven again on a scratch copy (docs/evidence/raw/acceptance8-c-20261119.json: both directions verified, session-bound run); the new guards are covered by synthetic tests only"
+   "evidence_reason": "live run 2026-11-16 on a scratch copy: 7->8 and back verified true by patterns.list (verified_complete false: order among identical patterns), 2->3 and back verified null (rows indistinguishable); an out-of-range target was refused by the bridge, reported by the host as unknown with a latch; the Picker selection and current pattern follow the pattern and are not restored; hardened 2026-11-19 after the Codex review (All patterns group required, whole-domain selection read in the move's own callback) and proven again on a scratch copy (both directions verified, session-bound run); the new guards are covered by synthetic tests only"
   },
   "channel.swing": {
    "tool": "fl_set",
@@ -2882,7 +2882,7 @@
      }
     }
    },
-   "evidence_reason": "live run 2026-11-16 on a scratch copy (docs/evidence/raw/acceptance7-b-20261116.json): applied through the guarded writer, verified by the independent channel.swing_get read and restored; other channels unchanged (bridge-reported only); the unit is not checked against the UI; hardened 2026-11-19 after the Codex review (docs/evidence/raw/acceptance8-c-20261119.json: channel.swing through the guarded flow; docs/evidence/raw/e9-swing-global-20261119.json: a write on channel 15, outside the displayed channel group, changed only channel 15; docs/evidence/raw/e8-swing-survey-global-20261119.json: with the global flag all 20 channels are readable, e8-swing-survey-20261119.json: without it channels 9..19 give Index out of range)",
+   "evidence_reason": "live run 2026-11-16 on a scratch copy: applied through the guarded writer, verified by the independent channel.swing_get read and restored; other channels unchanged (bridge-reported only); the unit is not checked against the UI; hardened 2026-11-19 after the Codex review (channel.swing through the guarded flow; a write on channel 15, outside the displayed channel group, changed only channel 15; with the global flag all 20 channels are readable, e8-swing-survey-20261119.json: without it channels 9..19 give Index out of range)",
    "args_note": "general.processRECEvent(channels.getRecEventId(channel, True) + REC_Chan_SwingMix, round(swing * 128), REC_UpdateValue | REC_UpdateControl) on ONE channel; the event comes from one resolver for the read and the write (REC_Chan_SwingMix must be 12, REC_InvalidID must exist, the base from getRecEventId(channel, True) must be valid; the global-index flag is required because without it FL counts inside the displayed channel group). Refused before any call unless the REC flag constants have the proven live values. Every channel's swing mix is read before the write; an unreadable channel is accepted only for audio clips and automation clips (types 4 and 5, listed in channels_without_swing), any other unreadable channel refuses the write with nothing changed; the target event and value are resolved again in the same callback as the write. expected_before is optional and has the single key swing_raw (int 0..128, the raw swing mix). SIDE EFFECTS: an undo point is created; every other channel's swing mix is read before and after (other_channels_unchanged false makes the result not verified); the unit is FL's native one and its meaning against the UI is not verified"
   },
   "general.main_shuffle_set": {
@@ -2925,7 +2925,7 @@
      }
     }
    },
-   "evidence_reason": "live run 2026-11-16 on a scratch copy (docs/evidence/raw/acceptance7-b-20261116.json): applied through the guarded writer and verified by general.main_shuffle_rec; a stale expected_before was refused with STALE_EXPECTATION; the unit is not checked against the UI",
+   "evidence_reason": "live run 2026-11-16 on a scratch copy: applied through the guarded writer and verified by general.main_shuffle_rec; a stale expected_before was refused with STALE_EXPECTATION; the unit is not checked against the UI",
    "args_note": "Channel Rack main swing: general.processRECEvent(REC_MainShuffle, round(swing * 128), REC_UpdateValue | REC_UpdateControl); the operation name is general.main_swing, the bridge command general.main_shuffle_set. expected_before is optional and has the single key swing_raw (int 0..128). SIDE EFFECTS: an undo point is created; the project's main swing changes (it is saved in the FLP as event 11)"
   },
   "project.save": {
@@ -2955,7 +2955,7 @@
     }
    },
    "args_note": "OVERWRITES the project file: only on an explicit user request, never on the owner's project to clear unexpected state (AGENTS.md rule 1). PERMANENTLY not selectable (documented; owner's decision 19.11.2026 after the second Codex review): the binding records the file the server opened, not the file FL has open now, so a manual Save as to a same-named file in another folder inside the session redirects the overwrite without a trace; use fl_save_version. Guards kept for in-process use only. Session binding (16.11.2026, tightened 19.11.2026, fl_studio/project_save.py, fl_studio/session_binding.py, tool fl_save_project): the project must have been opened with fl_open_project, which records the new session fingerprint and the resolved full path; the save is refused SESSION_NOT_BOUND unless project_flp resolves to exactly that path (a session started by hand, or a same-name copy in another folder, is never bound; after Save new version or Save as to another name the window-title proof fails); then, before the send, exactly one FL64.exe must run and a window title must start with the file name (an untitled project shows none), and the live project must match the file by content signature (identity_proof none: the title is what binds the file); after the send the proof must hold again for the same process and the SAVED file must match the live project by content signature, otherwise the outcome is unknown with a latch",
-   "evidence_reason": "permanently non-selectable (decision 2026-11-19 after the second Codex review): the binding records the file the server opened, not the file FL has open; a manual Save as inside the same session changes the target without a trace and FPT_Save would overwrite it; FL exposes no project path. Live runs on scratch copies (docs/evidence/raw/acceptance7-b-20261116.json, acceptance8-c-20261119.json) show the guards working for the cases they cover. Use fl_save_version."
+   "evidence_reason": "permanently non-selectable (decision 2026-11-19 after the second Codex review): the binding records the file the server opened, not the file FL has open; a manual Save as inside the same session changes the target without a trace and FPT_Save would overwrite it; FL exposes no project path. Live runs on scratch copies show the guards working for the cases they cover. Use fl_save_version."
   },
   "creative.prepare_piano_roll": {
    "tool": "fl_patterns",
@@ -2993,7 +2993,7 @@
     }
    },
    "args_note": "navigation: moves the current pattern and channel selection and opens the Piano Roll; the writer still needs write mode ON (stricter than the bridge); the opening toggles in some builds; the REC event comes from channels.getRecEventId(channel, True) (explicit global index since 2026-11-19)",
-   "evidence_reason": "proved live on FL 26.1.7 on 15.11.2026 (scratch copy, control test, not a listening test; docs/evidence/raw/piano-roll-group-20261115.txt): for channels 0, 1 and 4 the selected channel equals the requested one, the pattern is selected and the Piano Roll is visible; limitation: only channels in the channel group the Channel Rack displays work (selectOneChannel selects nothing outside the group), the others (5, 6, 13, 14 of the test project) are refused with CHANNEL_NOT_IN_DISPLAYED_GROUP before any change; re-proven 2026-11-19 after the getRecEventId(channel, True) change (docs/evidence/raw/live-trial6-r-20261119.json: channel 4)"
+   "evidence_reason": "proved live on FL 26.1.7 on 15.11.2026 (scratch copy, control test, not a listening test; ): for channels 0, 1 and 4 the selected channel equals the requested one, the pattern is selected and the Piano Roll is visible; limitation: only channels in the channel group the Channel Rack displays work (selectOneChannel selects nothing outside the group), the others (5, 6, 13, 14 of the test project) are refused with CHANNEL_NOT_IN_DISPLAYED_GROUP before any change; re-proven 2026-11-19 after the getRecEventId(channel, True) change (channel 4)"
   }
  }
 }

@@ -1,74 +1,74 @@
-# Aranżacja: frazy, energia, przejścia, szablony
+# Arrangement: phrases, energy, transitions, templates
 
-Uzupełnienie 19.10.2026: [sześć odrębnych blueprintów](21-blueprinty-i-przyszle-template.md)
-oraz [karty T08–T11](20-karty-technik-i-instrukcje.md) pokazują różne metody
-rozwoju utworu. Poniższe rady są wariantami pracy, nie nakazem rozpoczynania
-każdej kompozycji od dropu ani zmiany na każdej granicy frazy.
+Addendum 19.10.2026: [six separate blueprints](21-blueprinty-i-przyszle-template.md)
+and [cards T08–T11](20-karty-technik-i-instrukcje.md) show different methods
+of developing a track. The advice below describes ways of working, not an order to start
+every composition from the drop or to change something at every phrase boundary.
 
-## Frazowanie (DJ Class, Mixed In Key)
-- W częstym metrum 4/4 takt ma cztery ćwierćnuty. Inne metra i długości fraz są możliwe. Sekcje 8/16/32 taktów to użyteczna konwencja wielu odmian elektroniki tanecznej.
-- Zmiany na początku frazy ułatwiają czytelność formy. Przedtakty, synkopy i celowe wcześniejsze wejścia są dozwolone; decyzja zależy od materiału.
-- Sekcje 8- i 16-taktowe to punkt startowy, a nie obowiązek (Mixed In Key).
-- **Na każdej granicy zmieniaj jeden główny element.** Kontrast buduj przez odejmowanie: wycisz bas, zabierz warstwę perkusji, skróć hook. Powrót znanego elementu uderza mocniej niż nowy efekt.
-- Najpierw zbuduj najmocniejszą sekcję (drop lub refren, czyli perkusja, bas i hook razem), a potem z niej wyprowadzaj resztę przez odejmowanie.
+## Phrasing (DJ Class, Mixed In Key)
+- In the common 4/4 meter a bar has four quarter notes. Other meters and phrase lengths are possible. Sections of 8/16/32 bars are a useful convention in many kinds of electronic dance music.
+- Changes at the start of a phrase make the form easier to follow. Pick-ups, syncopation and deliberate early entries are allowed; the decision depends on the material.
+- 8- and 16-bar sections are a starting point, not an obligation (Mixed In Key).
+- **At every boundary change one main element.** Build contrast by subtracting: mute the bass, take away a drum layer, shorten the hook. The return of a familiar element hits harder than a new effect.
+- Build the strongest section first (drop or chorus, that is drums, bass and hook together), then derive the rest from it by subtraction.
 
-## DJ-friendly (wersja klubowa)
-- Intro i outro mają po 16–32 takty i są oszczędne: perkusja plus jeden element, bez basu albo z basem wchodzącym w połowie. DJ miksuje na tych odcinkach.
-- Przejścia zaczynają się i kończą na granicach fraz.
-- Wersja na YouTube i streaming może mieć krótkie intro (4–8 taktów), bo słuchacz nie miksuje.
+## DJ-friendly (club version)
+- Intro and outro are 16–32 bars each and sparse: drums plus one element, without bass or with the bass coming in halfway. The DJ mixes over these stretches.
+- Transitions start and end on phrase boundaries.
+- A YouTube and streaming version may have a short intro (4–8 bars), because the listener is not mixing.
 
-## Krzywa energii (praktyka)
-Energia to gęstość (liczba warstw), rejestr (sub i góra), rytm (szesnastki), głośność i jasność (filtr). Rysuj ją przed aranżowaniem, jedną wartość 1–10 na sekcję. Dobra krzywa ma co najmniej jeden wyraźny dołek przed największym szczytem. Ostatni szczyt powinien być najwyższy albo równy pierwszemu, ale z jedną nową rzeczą (kontrmelodia, modulacja, nowa warstwa).
+## Energy curve (practice)
+Energy is density (number of layers), register (sub and highs), rhythm (sixteenths), loudness and brightness (filter). Draw it before arranging, one value 1–10 per section. A good curve has at least one clear dip before the biggest peak. The last peak should be the highest or equal to the first, but with one new thing (counter-melody, modulation, a new layer).
 
-## Wariant przejść opartych na aranżacji
-Jeśli tak określa brief, zamiast riserów z szumu, reverse cymbala i tape stopu można zastosować:
-1. **Odejmowanie**: 1–2 takty bez stopy, sam bas i pad, albo pauza na ostatnim beacie przed dropem.
-2. **Ruch filtra na istniejącym instrumencie**: otwieranie low-passa padu lub leadu przez 8–16 taktów. Wymaga automatyzacji (dziś tylko w ograniczonym zakresie: `docs/KNOWN-ISSUES.md`).
-3. **Rytmiczne zagęszczenie istniejącej partii**: bas z ósemek przechodzi w szesnastki, arpeggio przyspiesza.
-4. **Harmonia**: dominanta V z harmonicznej moll albo sus4 na końcu frazy, a rozwiązanie na „jedynce” dropu.
-5. **Rejestr**: lead wchodzi oktawę wyżej w drugim dropie.
-6. **Wejście elementu o jeden takt wcześniej** (pick-up) zamiast filla.
+## A variant of arrangement-based transitions
+If the brief calls for it, instead of noise risers, reverse cymbal and tape stop you can use:
+1. **Subtraction**: 1–2 bars without the kick, only bass and pad, or a pause on the last beat before the drop.
+2. **Filter movement on an existing instrument**: opening a low-pass on the pad or lead over 8–16 bars. Requires automation (today only to a limited extent: `docs/KNOWN-ISSUES.md`).
+3. **Rhythmic densification of an existing part**: the bass goes from eighths to sixteenths, the arpeggio speeds up.
+4. **Harmony**: dominant V from harmonic minor or sus4 at the end of the phrase, resolving on the “one” of the drop.
+5. **Register**: the lead enters an octave higher in the second drop.
+6. **Bringing an element in one bar early** (pick-up) instead of a fill.
 
-## Szablony (takty; punkt startowy, zawsze dopasuj do referencji)
+## Templates (bars; a starting point, always adapt to the reference)
 
-### Przykładowy szkielet trance / uplifting (tempo według briefu)
-| Sekcja | Takty | Co gra |
+### Example trance / uplifting skeleton (tempo according to the brief)
+| Section | Bars | What plays |
 |---|---|---|
-| Intro | 16–32 | stopa, hi-haty, perkusjonalia; bas od połowy |
-| Build 1 | 16 | rolling bass, arpeggio lub pluck z motywem, filtr się otwiera |
-| Drop / main 1 | 16–32 | pełna perkusja, bas, lead z hookiem, pad |
-| Breakdown | 32 (16+16) | bez stopy; pad, motyw lub lead solo, wokal; druga połowa narasta |
-| Build 2 | 8–16 | powrót rytmu, zagęszczenie |
-| Drop / main 2 | 32 | wszystko plus jedna nowość (oktawa, kontrmelodia) |
-| Outro | 16–32 | odejmowanie do perkusji |
+| Intro | 16–32 | kick, hi-hats, percussion; bass from halfway |
+| Build 1 | 16 | rolling bass, arpeggio or pluck with the motif, the filter opens |
+| Drop / main 1 | 16–32 | full drums, bass, lead with the hook, pad |
+| Breakdown | 32 (16+16) | no kick; pad, motif or solo lead, vocal; the second half builds up |
+| Build 2 | 8–16 | the rhythm returns, densification |
+| Drop / main 2 | 32 | everything plus one new thing (octave, counter-melody) |
+| Outro | 16–32 | subtracting down to drums |
 
 ### Melodic techno / TEKFOLK (128–134 BPM)
-| Sekcja | Takty | Co gra |
+| Section | Bars | What plays |
 |---|---|---|
-| Intro | 32 | stopa, perkusja, atmosfera; ostinato skrzypiec wchodzi filtrowane |
-| Groove A | 32 | bas, arpeggio modularne, motyw ludowy we fragmentach |
-| Tension | 16–32 | stopa znika lub zostaje cicha, pogłos, wokal; filtr się otwiera |
-| Drop / Groove B | 32 | pełny groove plus motyw w całości, szerokie pady |
-| Break 2 (krótki) | 8–16 | odjęcie basu |
-| Groove C | 32 | najwyższa energia, nowa warstwa arpeggia |
-| Outro | 32 | odejmowanie |
+| Intro | 32 | kick, percussion, atmosphere; the violin ostinato enters filtered |
+| Groove A | 32 | bass, modular arpeggio, folk motif in fragments |
+| Tension | 16–32 | the kick disappears or stays quiet, reverb, vocal; the filter opens |
+| Drop / Groove B | 32 | full groove plus the whole motif, wide pads |
+| Break 2 (short) | 8–16 | bass removed |
+| Groove C | 32 | highest energy, a new arpeggio layer |
+| Outro | 32 | subtraction |
 
-Harmonia często stoi na jednym akordzie lub dwóch, a ruch daje filtr, rytm i barwa.
+Harmony often stays on one or two chords, and filter, rhythm and timbre provide the movement.
 
 ### House / disco / synth funk (118–126 BPM)
-Intro 16 → zwrotka 16 → refren 16 → zwrotka 16 → refren 16 → break 8–16 → refren ×2 32 → outro 16. Bas oktawowy, akordy na off-beatach, groove z lekkim swingiem.
+Intro 16 → verse 16 → chorus 16 → verse 16 → chorus 16 → break 8–16 → chorus ×2 32 → outro 16. Octave bass, chords on the off-beats, groove with a light swing.
 
-### Przykład formy piosenkowej: disco polo / biesiada (nie preferencja użytkownika)
-Forma piosenkowa: intro z hookiem (8) → zwrotka (16) → refren (16) → zwrotka → refren → mostek lub solo (8) → refren ×2. Hook instrumentalny powtarza melodię refrenu. Proste progresje dur (I–V–vi–IV) albo moll (i–VI–III–VII).
+### Example song form: disco polo / Polish party songs (not a user preference)
+Song form: intro with the hook (8) → verse (16) → chorus (16) → verse → chorus → bridge or solo (8) → chorus ×2. The instrumental hook repeats the chorus melody. Simple major (I–V–vi–IV) or minor (i–VI–III–VII) progressions.
 
-### Pop refleksyjny (Męskie Granie, 70–110 BPM)
-Intro (4–8) → zwrotka (8–16) → pre-chorus (4–8) → refren (8) → zwrotka 2 → pre → refren → mostek (8) → refren ×2 → outro. Dynamika przez instrumentację: zwrotka oszczędna, refren pełny. Wokal jest zawsze na pierwszym planie.
+### Reflective pop (Męskie Granie, 70–110 BPM)
+Intro (4–8) → verse (8–16) → pre-chorus (4–8) → chorus (8) → verse 2 → pre → chorus → bridge (8) → chorus ×2 → outro. Dynamics through instrumentation: sparse verse, full chorus. The vocal is always in the foreground.
 
-## Checklista aranżacji
-- [ ] Każda sekcja zaczyna się na pierwszym takcie frazy (8, 16 lub 32).
-- [ ] Każda granica zmienia przynajmniej jeden główny element i nie dzieje się w niej „wszystko naraz”.
-- [ ] Jest dołek energii przed głównym szczytem.
-- [ ] Drugi drop lub refren ma jedną nową rzecz.
-- [ ] Żaden fill nie powtarza się co 8 taktów. Przejścia wynikają z aranżacji.
-- [ ] Bas ma jednego właściciela. W breakdownie bas lub stopa schodzi.
-- [ ] Długość pasuje do przeznaczenia (klub: intro i outro po 16–32 takty).
+## Arrangement checklist
+- [ ] Every section starts on the first bar of a phrase (8, 16 or 32).
+- [ ] Every boundary changes at least one main element and does not do “everything at once”.
+- [ ] There is an energy dip before the main peak.
+- [ ] The second drop or chorus has one new thing.
+- [ ] No fill repeats every 8 bars. Transitions follow from the arrangement.
+- [ ] The bass has one owner. In the breakdown the bass or kick drops out.
+- [ ] The length fits the purpose (club: intro and outro of 16–32 bars each).

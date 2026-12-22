@@ -14,8 +14,8 @@ class TestRegistry(unittest.TestCase):
     def test_registered_operations(self):
         names = [op.name for op in registry.operations()]
         self.assertEqual(names[:5], ["music.validate", "music.run", "music.measure", "kb.search", "kb.read"])
-        self.assertEqual(len(names), 33 + 47 + 6 + 22 + 5 + 5 + 3)  # + 5 bank.* (sound_bank)  # + 5 (fl.project.open, fl.project.edit_notes, fl.composite.channel.solo_safe, fl.composite.automation.record), 46 write operations (tests/test_write.py), 8 gopher (incl. approve, deny, open_panel), 11 file/ears, audio.normalize, flp scan/save_template/list_donor_channels
-        self.assertEqual(len(set(names)), 33 + 47 + 6 + 20 + 7 + 5 + 3)  # +6: fork phase 2 (4 writes, prepare_piano_roll, channel_swing scope); +1 general.main_swing
+        self.assertEqual(len(names), 33 + 47 + 6 + 22 + 5 + 5 + 3 + 1)  # + 5 bank.* (sound_bank)  # + 5 (fl.project.open, fl.project.edit_notes, fl.composite.channel.solo_safe, fl.composite.automation.record), 46 write operations (tests/test_write.py), 8 gopher (incl. approve, deny, open_panel), 11 file/ears, audio.normalize, flp scan/save_template/list_donor_channels, audio.ab_pack
+        self.assertEqual(len(set(names)), 33 + 47 + 6 + 20 + 7 + 5 + 3 + 1)  # +6: fork phase 2 (4 writes, prepare_piano_roll, channel_swing scope); +1 general.main_swing
         self.assertEqual(names[5:12], ["samples.find", "samples.similar", "samples.details", "samples.tags",
                                        "samples.stats", "audio.prepare", "audio.slice"])
 

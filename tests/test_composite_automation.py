@@ -191,7 +191,7 @@ class TestFailuresAndCleanup(AutomationCase):
         def user_stops_recording(seconds):
             self.fl.state["recording"] = 0      # the owner switches recording off during the pause
         result = composite.automation_record_call(ARGS, SESSION, BEFORE, self.writer, sleep=user_stops_recording)
-        self.assertEqual((result["code"], result["outcome"], result["value_index"]), ("RECORDING_OFF", "refused", 0))
+        self.assertEqual((result["code"], result["outcome"], result["value_index"]), ("RECORDING_OFF", "applied", 0))
         self.assertEqual(self.fl.record_calls, [])
         self.assertEqual({k: v["status"] for k, v in result["cleanup"].items()},
                          {"recording_off": "skipped", "stop": "done", "precount_restore": "done"})

@@ -1,82 +1,82 @@
-# Narzędzia MCP serwera `fl_studio.server`
+# MCP tools of the `fl_studio.server` server
 
-Uruchomienie: `python -m fl_studio.server` (stdio). Każde narzędzie zwraca obiekt JSON.
-Błąd to zawsze `{"ok": false, "code": "...", "message": "..."}`; błąd mostka MIDI
-dodatkowo ma `outcome` (`refused`, `failed`, `unknown`) i nigdy nie jest ponawiany.
-Dowody: `documented` = tylko dokumentacja lub kod (operacja domyślnie niewybieralna), `synthetic_test` = test na atrapach, `native_test` = sprawdzone na żywo.
+Start: `python -m fl_studio.server` (stdio). Every tool returns a JSON object.
+An error is always `{"ok": false, "code": "...", "message": "..."}`; a MIDI bridge error
+additionally has `outcome` (`refused`, `failed`, `unknown`) and is never retried.
+Evidence: `documented` = documentation or code only (the operation is not selectable by default), `synthetic_test` = tested on fakes, `native_test` = checked live.
 
-| Narzędzie | Zakres | Zapis |
+| Tool | Scope | Writes |
 |---|---|---|
-| `capabilities` | przegląd; `tool` = operacje z dowodami; `operation` = argumenty, strażniki, dowód | nie |
-| `fl_state` | odczyt stanu FL przez mostek MIDI | nie |
-| `music_validate` | walidacja MusicPlan | nie |
-| `music_run` | plan, FLP, render, pomiar (FL zamknięty) | `projects/_runs/` |
-| `music_measure` | pomiar pliku WAV | nie |
-| `kb` | baza wiedzy | nie |
-| `samples_find` | katalog Loopcloud (tylko odczyt) | nie |
-| `audio_prepare` | cięcie, przygotowanie i normalizacja próbek | `projects/_prepared/` |
-| `fl_write_mode` | przełącznik trybu zapisu mostka (osobno, nigdy domyślnie) | stan mostka |
-| `fl_set` | zapis miksera, kanałów i wtyczek na żywo (30 operacji, w tym złożone `channel.solo_safe` i `automation.record` oraz `channel.swing` i `general.main_swing` (swing głównego Channel Rack), oba wybieralne od 16.11.2026) | otwarty projekt FL |
-| `fl_patterns` | zapis patternów, playlisty i sekwencera kroków (7) oraz od fazy 2 skryptu `pattern.clone`, `pattern.move` (jeden krok, wybieralne od 16.11.2026) i nawigacja `creative.prepare_piano_roll` (3; `prepare_piano_roll` tylko dla kanałów z wyświetlanej grupy) | otwarty projekt FL |
-| `fl_transport` | transport, tempo, metrum, cofnij/ponów (11) | otwarty projekt FL |
-| `fl_save_version` | zapis nowej wersji projektu | nowy plik FLP |
-| `fl_save_project` | zwykły zapis otwartego projektu: NADPISUJE plik projektu (`project.save`, `documented`: TRWALE WYŁĄCZONE, zawsze odrzucane przez MCP jako `EVIDENCE_TOO_LOW`, decyzja właściciela 19.11.2026; do zapisu używaj `fl_save_version`, który nigdy nie nadpisuje); tylko na wyraźną prośbę użytkownika, nigdy na projekcie właściciela, żeby usunąć nieoczekiwany stan (AGENTS.md reguła 1) | plik FLP projektu |
-| `fl_open_project` | otwarcie zapisanego FLP w FL przez uruchomienie `FL64.exe "<plik>"` (bez wejścia z pulpitu) | otwarty projekt FL |
-| `fl_edit_project` | nuty i klipy playlisty w otwartym projekcie: zapis wersji, edycja pliku, ponowne otwarcie (`docs/EDIT-LOOP.md`) | dwa nowe pliki FLP, otwarty projekt FL |
-| `fl_write_ack` | zdjęcie blokady zapisu (latch) po wątpliwym wyniku | `state/` |
-| `gopher_ask` | panel Gophera przez drzewo dostępności (status, pytanie/akcja, odpowiedź, nowy czat, zamknięcie, otwarcie panelu) | czat Gophera; w trybie akcji projekt FL |
-| `flp` | inspect / verify / build / scan_template / list_donor_channels / save_template plików FLP wewnątrz workspace | nowy plik FLP tylko przy `build` z `dry_run: false`; `save_template` zapisuje nowy deskryptor w `templates/` |
-| `plan_check` | preflight zasobów, przegląd harmonii, struktura taktów | nie |
-| `audio_analyze` | pomiary WAV: takty, głośność, porównanie, maskowanie, tempo i tonacja | nie |
-| `sound_bank` | bank brzmień: lista, odczyt, odsłuch (FL zamknięty), werdykty właściciela, wybór dla roli (`docs/SOUND-BANK.md`) | `sounds/bank.json`, `projects/_bank/` |
+| `capabilities` | overview; `tool` = operations with evidence; `operation` = arguments, guards, evidence | no |
+| `fl_state` | read FL state through the MIDI bridge | no |
+| `music_validate` | MusicPlan validation | no |
+| `music_run` | plan, FLP, render, measurement (FL closed) | `projects/_runs/` |
+| `music_measure` | measure a WAV file | no |
+| `kb` | knowledge base | no |
+| `samples_find` | Loopcloud catalogue (read-only) | no |
+| `audio_prepare` | slicing, preparing and normalizing samples | `projects/_prepared/` |
+| `fl_write_mode` | bridge write mode switch (separate, never on by default) | bridge state |
+| `fl_set` | live writes to mixer, channels and plug-ins (30 operations, including the composite `channel.solo_safe` and `automation.record`, plus `channel.swing` and `general.main_swing` (main Channel Rack swing), both selectable since 16.11.2026) | open FL project |
+| `fl_patterns` | writes to patterns, playlist and step sequencer (7) and, since script phase 2, `pattern.clone`, `pattern.move` (one step, selectable since 16.11.2026) and navigation `creative.prepare_piano_roll` (3; `prepare_piano_roll` only for channels of the displayed group) | open FL project |
+| `fl_transport` | transport, tempo, time signature, undo/redo (11) | open FL project |
+| `fl_save_version` | save a new version of the project | new FLP file |
+| `fl_save_project` | ordinary save of the open project: OVERWRITES the project file (`project.save`, `documented`: PERMANENTLY DISABLED, always refused through MCP as `EVIDENCE_TOO_LOW`, owner decision 19.11.2026; to save, use `fl_save_version`, which never overwrites); only at the user's explicit request, never on the owner's project to remove an unexpected state (AGENTS.md rule 1) | project FLP file |
+| `fl_open_project` | open a saved FLP in FL by starting `FL64.exe "<file>"` (no desktop input) | open FL project |
+| `fl_edit_project` | notes and playlist clips in the open project: save a version, edit the file, reopen (`docs/EDIT-LOOP.md`) | two new FLP files, open FL project |
+| `fl_write_ack` | release the write block (latch) after a doubtful result | `state/` |
+| `gopher_ask` | Gopher panel through the accessibility tree (status, question/action, reply, new chat, closing, opening the panel) | Gopher chat; in action mode the FL project |
+| `flp` | inspect / verify / build / scan_template / list_donor_channels / save_template of FLP files inside the workspace | new FLP file only on `build` with `dry_run: false`; `save_template` writes a new descriptor in `templates/` |
+| `plan_check` | resource preflight, harmony review, bar structure | no |
+| `audio_analyze` | WAV measurements: bars, loudness, comparison, masking, tempo and key | no |
+| `sound_bank` | sound bank: list, read, audition (FL closed), owner verdicts, choice for a role (`docs/SOUND-BANK.md`) | `sounds/bank.json`, `projects/_bank/` |
 
 ## capabilities
 
-Trzy poziomy, każdy mieści się w limicie wyniku narzędzia klienta (testy pilnują rozmiaru na prawdziwym
-rejestrze: przegląd < 12 000 znaków, jedno narzędzie < 15 000):
+Three levels, each fitting within the client's tool result limit (tests enforce the size on the real
+registry: overview < 12 000 characters, one tool < 15 000):
 
-1. `{}`: przegląd. Dla każdego narzędzia MCP: `operations` (krótkie nazwy), `usable_now`, `blocked`
-   (`operation`, `unmet`); do tego `predicates` (żywe wartości warunków), `write_latch.present`, `legend`, `how_to`.
-2. `{"tool": "fl_set"}`: wiersz na operację: `name`, `command`, `evidence`, `available`, `guards` (nazwy),
-   `args.required` / `args.optional` (nazwy bez zakresów), `unmet`, `evidence_reason`.
-3. `{"operation": "mixer.volume_db"}` (nazwa krótka lub pełna, np. `fl.write.mixer.volume_db`): pełny opis jednej
-   operacji: `args` z zakresami i wyliczeniami, `guards`, `before_checks`, `verify`, `proof`, trasy z `unmet`,
-   `evidence` (poziom, źródło i data dowodu na żywo).
+1. `{}`: overview. For every MCP tool: `operations` (short names), `usable_now`, `blocked`
+   (`operation`, `unmet`); plus `predicates` (live values of the conditions), `write_latch.present`, `legend`, `how_to`.
+2. `{"tool": "fl_set"}`: one row per operation: `name`, `command`, `evidence`, `available`, `guards` (names),
+   `args.required` / `args.optional` (names without ranges), `unmet`, `evidence_reason`.
+3. `{"operation": "mixer.volume_db"}` (short or full name, e.g. `fl.write.mixer.volume_db`): full description of one
+   operation: `args` with ranges and enumerations, `guards`, `before_checks`, `verify`, `proof`, routes with `unmet`,
+   `evidence` (level, source and date of the live proof).
 
-`detail: true` bez `tool` i `operation` daje `DETAIL_NEEDS_FILTER` (pełny zrzut nie jest zwracany). Nieznane
-narzędzie lub operacja: `UNKNOWN_TOOL` / `UNKNOWN_OPERATION` z listą poprawnych nazw.
+`detail: true` without `tool` and `operation` gives `DETAIL_NEEDS_FILTER` (the full dump is not returned). An unknown
+tool or operation: `UNKNOWN_TOOL` / `UNKNOWN_OPERATION` with a list of valid names.
 
 ```json
 {"tool": "fl_set"}
 ```
 
-## Limity wielkości odpowiedzi
+## Response size limits
 
-`fl_state` (`max_chars`, domyślnie 20000, 1000..200000), `samples_find`, `flp` i `gopher_ask` (`max_chars` jako
-pole żądania) zwracają za duży wynik jako widok: `truncated: true`, `total_chars`, długości list
-(`length`, `first`, `omitted`), obcięte teksty z oznaczeniem `[+N chars]` i `hint` (jak zawęzić: argumenty zakresu
-z rejestru albo wyższy `max_chars`). Nic nie jest ucinane po cichu. `kb` `read` jest stronicowany: `offset`,
-`limit` (domyślnie 20000 znaków), wynik podaje `next_offset`.
+`fl_state` (`max_chars`, default 20000, 1000..200000), `samples_find`, `flp` and `gopher_ask` (`max_chars` as a
+request field) return an oversized result as a view: `truncated: true`, `total_chars`, list lengths
+(`length`, `first`, `omitted`), truncated texts marked `[+N chars]` and a `hint` (how to narrow: range arguments
+from the registry or a higher `max_chars`). Nothing is cut silently. `kb` `read` is paged: `offset`,
+`limit` (default 20000 characters), the result gives `next_offset`.
 
-## Współdzielenie portu MIDI między klientami
+## Sharing the MIDI port between clients
 
-Każdy klient MCP (Claude Desktop, Codex) uruchamia własny proces serwera, a port MIDI (i zamek własności) może mieć
-naraz tylko jeden proces. Dlatego mostek zwalnia port po `FL_BRIDGE_IDLE_RELEASE_S` sekundach bez wywołania
-(domyślnie 15, `0` = nigdy) i nigdy między krokami operacji z zamkiem mutacji (odczyt przed, zapis, odczyt po,
-`fl_open_project`, `fl_edit_project`, `channel.solo_safe`). Kolejne wywołanie łączy się ponownie i robi `ping`
-(sesja FL jest rozpoznawana tak samo jak wcześniej: odczyty podają nową sesję, zapisy porównują odcisk z wywołującym).
-Gdy port ma inny proces, a nic nie wysłano, odczyt lub pierwszy krok zapisu czeka i ponawia co
-`FL_BRIDGE_PORT_POLL_S` (1 s) do `FL_BRIDGE_PORT_WAIT_S` (20 s), po czym zwraca `PORT_OWNED` z czasem oczekiwania.
-Po wysłaniu zapisu nie ma ponowień. Dwie operacje nie wykonują się naraz: późniejsza czeka.
+Every MCP client (Claude Desktop, Codex) starts its own server process, and only one process at a time can hold the
+MIDI port (and the ownership lock). So the bridge releases the port after `FL_BRIDGE_IDLE_RELEASE_S` seconds without a
+call (default 15, `0` = never) and never between the steps of an operation holding the mutation lock (read before, write,
+read after, `fl_open_project`, `fl_edit_project`, `channel.solo_safe`). The next call connects again and does a `ping`
+(the FL session is recognized the same way as before: reads report the new session, writes compare the fingerprint with
+the caller's). When another process holds the port and nothing has been sent, a read or the first step of a write waits
+and retries every `FL_BRIDGE_PORT_POLL_S` (1 s) up to `FL_BRIDGE_PORT_WAIT_S` (20 s), then returns `PORT_OWNED` with the
+waiting time. After a write has been sent there are no retries. Two operations do not run at once: the later one waits.
 
 ## fl_state
 
-`scope` (wymagane) i `args` (zależne od zakresu, nieznane klucze są odrzucane).
-Zakresy: connection, project, history, selection, mixer, mixer_track, peaks, channels,
+`scope` (required) and `args` (depend on the scope, unknown keys are rejected).
+Scopes: connection, project, history, selection, mixer, mixer_track, peaks, channels,
 patterns, empty_pattern, playlist, sequencer, plugin_params, plugin_scan, preset_count,
 presets, current_preset, pad_map, piano_roll_target, shuffle, api_candidates, api_inventory, markers, shuffle_rec.
-Wymaga działającego FL ze skryptem Universal Bridge. Trzy ostatnie zakresy wymagają nowego skryptu (fork, `docs/BRIDGE-INSTALL.md`);
-ze starą kopią zwracają `BRIDGE_SCRIPT_OUTDATED`. Szczegóły: `docs/FL-STATE.md`.
+Requires a running FL with the Universal Bridge script. The last three scopes require the new script (fork, `docs/BRIDGE-INSTALL.md`);
+with an old copy they return `BRIDGE_SCRIPT_OUTDATED`. Details: `docs/FL-STATE.md`.
 
 ```json
 {"scope": "mixer_track", "args": {"track": 3}}
@@ -84,7 +84,7 @@ ze starą kopią zwracają `BRIDGE_SCRIPT_OUTDATED`. Szczegóły: `docs/FL-STATE
 
 ## music_validate
 
-`plan` (wymagane): MusicPlan, patrz `docs/MUSIC-PLAN-1.0.md`. Zwraca `ok`, `errors`, `warnings`.
+`plan` (required): MusicPlan, see `docs/MUSIC-PLAN-1.0.md`. Returns `ok`, `errors`, `warnings`.
 
 ```json
 {"plan": {"template": "techno-basic", "title": "Demo", "bpm": 130}}
@@ -92,8 +92,8 @@ ze starą kopią zwracają `BRIDGE_SCRIPT_OUTDATED`. Szczegóły: `docs/FL-STATE
 
 ## music_run
 
-`plan` (wymagane), `stems` (bool, domyślnie false). Wymaga zamkniętego FL i działającego
-rendera CLI. Tworzy `projects/_runs/<tytuł>-<UTC>/` z `plan.json`, `run.json` i wynikami.
+`plan` (required), `stems` (bool, default false). Requires FL closed and a working CLI
+renderer. Creates `projects/_runs/<title>-<UTC>/` with `plan.json`, `run.json` and the results.
 
 ```json
 {"plan": {"template": "techno-basic", "title": "Demo", "bpm": 130}, "stems": false}
@@ -101,14 +101,14 @@ rendera CLI. Tworzy `projects/_runs/<tytuł>-<UTC>/` z `plan.json`, `run.json` i
 
 ## music_measure
 
-`path` (WAV wewnątrz workspace), `bpm` (>0), `bars` (>=1). Pomiar RMS, szczytów, pasm
-i przesterowań na takt. To nie jest odsłuch.
+`path` (WAV inside the workspace), `bpm` (>0), `bars` (>=1). Measures RMS, peaks, bands
+and clipping per bar. This is not listening.
 
-`peak_db` (łącznie i w każdym takcie) to prawdziwy szczyt próbki po WSZYSTKICH kanałach; `mono_peak_db` to szczyt
-miksu mono (średnia kanałów), który bywa niższy. `rms_db` i pasma są z miksu mono. `clipped_samples` liczy próbki
->= 0,999 we wszystkich kanałach. `bars` nie ogranicza listy taktów (wiersze obejmują cały plik); `tail`
-(`seconds`, `rms_db`, `silent`) opisuje materiał PO zadeklarowanych taktach, więc cichy ogon jest widoczny
-(`silent_bars` obejmuje tylko takty do `bars`).
+`peak_db` (overall and in every bar) is the true sample peak across ALL channels; `mono_peak_db` is the peak of the
+mono mix (channel average), which can be lower. `rms_db` and the bands come from the mono mix. `clipped_samples` counts
+samples >= 0,999 in all channels. `bars` does not limit the list of bars (the rows cover the whole file); `tail`
+(`seconds`, `rms_db`, `silent`) describes the material AFTER the declared bars, so a quiet tail is visible
+(`silent_bars` covers only bars up to `bars`).
 
 ```json
 {"path": "projects/_runs/demo-20261113T080509/mix.wav", "bpm": 130, "bars": 16}
@@ -116,11 +116,11 @@ miksu mono (średnia kanałów), który bywa niższy. `rms_db` i pasma są z mik
 
 ## kb
 
-`action`: `search` (zapytanie) albo `read` (ścieżka rozdziału), `query_or_id`. `search` nie rozróżnia wielkości liter
-ani ogonków (zapytanie i tekst; `aranzacja` znajduje „aranżacja"); `limit` = liczba zwracanych trafień (domyślnie 8,
-maks. 50), wynik podaje `total_matches` i `returned`. `read` jest stronicowany (`offset`, `limit` w znakach). Nieznany
-rozdział (brak pliku, nie `.md`, poza `knowledge/`) daje `KB_ERROR` z osobnym komunikatem i listą `chapters`
-(identyfikatory do odczytu).
+`action`: `search` (a query) or `read` (a chapter path), `query_or_id`. `search` ignores letter case
+and diacritics (in both query and text; `aranzacja` finds "aranżacja"); `limit` = number of hits returned (default 8,
+max 50), the result gives `total_matches` and `returned`. `read` is paged (`offset`, `limit` in characters). An unknown
+chapter (no such file, not `.md`, outside `knowledge/`) gives `KB_ERROR` with a separate message and a `chapters` list
+(identifiers that can be read).
 
 ```json
 {"action": "read", "query_or_id": "11-decyzje-produkcyjne.md"}
@@ -128,100 +128,113 @@ rozdział (brak pliku, nie `.md`, poza `knowledge/`) daje `KB_ERROR` z osobnym k
 
 ## samples_find
 
-Katalog Loopcloud, tylko odczyt, to metadane i analiza Loopcloud, nie odsłuch i nie
-Jamahook. Jeden argument `query` z polem `action`. Nazwy pól: find, similar, details, tags, stats (patrz `capabilities`); nieznane klucze i błędne typy dają `INVALID_ARGUMENT`.
-Wymaga katalogu (`loopcloud_catalogue_present`), inaczej `NO_ROUTE`.
+Loopcloud catalogue, read-only; this is Loopcloud metadata and analysis, not listening and not
+Jamahook. One argument, `query`, with an `action` field. Field names: find, similar, details, tags, stats (see `capabilities`); unknown keys and wrong types give `INVALID_ARGUMENT`.
+Requires the catalogue (`loopcloud_catalogue_present`), otherwise `NO_ROUTE`.
 
-| `action` | Pola |
+| `action` | Fields |
 |---|---|
-| `find` | query, genre, instrument, content_type, key, compatible_keys, allow_half_double, min_duration_s, max_duration_s, tags (lista), bpm (20-400), bpm_tolerance (0-50), local_only, sort_by, limit (1-50) |
-| `similar` | id (wymagane), same_instrument, match_bpm, bpm_tolerance, allow_half_double, local_only, limit |
-| `details` | id (wymagane) |
-| `tags` | category (opcjonalne) |
-| `stats` | brak |
+| `find` | query, genre, instrument, content_type, key, compatible_keys, allow_half_double, min_duration_s, max_duration_s, tags (list), bpm (20-400), bpm_tolerance (0-50), local_only, sort_by, limit (1-50) |
+| `similar` | id (required), same_instrument, match_bpm, bpm_tolerance, allow_half_double, local_only, limit |
+| `details` | id (required) |
+| `tags` | category (optional) |
+| `stats` | none |
 
 ```json
 {"query": {"action": "find", "instrument": "Kick", "key": "F minor", "bpm": 130, "limit": 5}}
 ```
 
-Wynik: `{"ok": true, "action": "find", "result": {...}, "route": {...}}`. `find` zawsze podaje `filters_applied`
-(także domyślne: `local_only` = true, `sort_by`, `limit`), `catalogue_matches` (w katalogu), `matched_total`
-(po `local_only`), `returned` i, gdy zwrócono mniej niż `limit`, `not_returned_reason` (np. tylko część trafień ma
-plik na dysku: `local_only=false` pokaże resztę). Wyszukiwanie po tagu rozwija hierarchię tagów (`Techno` łapie też
-`Hard Techno`), a `tags` liczy tylko pozycje z dokładnie tym tagiem, więc liczby się różnią; mówi o tym `count_basis`
-w obu wynikach. `tags` zwraca pary `[nazwa, liczba]`.
+Result: `{"ok": true, "action": "find", "result": {...}, "route": {...}}`. `find` always gives `filters_applied`
+(including the defaults: `local_only` = true, `sort_by`, `limit`), `catalogue_matches` (in the catalogue), `matched_total`
+(after `local_only`), `returned` and, when fewer than `limit` were returned, `not_returned_reason` (e.g. only some hits
+have a file on disk: `local_only=false` shows the rest). A tag search expands the tag hierarchy (`Techno` also catches
+`Hard Techno`), while `tags` counts only items with exactly that tag, so the numbers differ; `count_basis` in both
+results says so. `tags` returns `[name, count]` pairs.
 
 ## audio_prepare
 
-Zapisuje tylko NOWE pliki: domyślnie w nowym folderze
-`projects/_prepared/<źródło>-<UTC>/`, albo w `output_dir` (musi wskazywać wewnątrz
-workspace, inaczej `PATH_OUTSIDE_WORKSPACE`). Nigdy nie nadpisuje (`OUTPUT_EXISTS`),
-źródło jest tylko do odczytu i może leżeć poza workspace.
+Writes only NEW files: by default in a new folder
+`projects/_prepared/<source>-<UTC>/`, or in `output_dir` (must point inside the
+workspace, otherwise `PATH_OUTSIDE_WORKSPACE`). Never overwrites (`OUTPUT_EXISTS`),
+the source is read-only and may lie outside the workspace.
 
 `action: "prepare"`: `source`, `source_bpm`, `target_bpm` (20-300), `start_s`, `end_s`
-(fragment do 120 s), `fade_in_ms`, `fade_out_ms` (0-1000), `output_dir`. Zmiana tempa bez
-zmiany wysokości (FFmpeg, 24-bit WAV `prepared.wav`).
+(a fragment up to 120 s), `fade_in_ms`, `fade_out_ms` (0-1000), `output_dir`. Tempo change without
+pitch change (FFmpeg, 24-bit WAV `prepared.wav`).
 
 ```json
 {"request": {"action": "prepare", "source": "D:/samples/loop.wav", "source_bpm": 120,
              "target_bpm": 130, "start_s": 0, "end_s": 8}}
 ```
 
-`action: "slice"`: `source` (WAV), `regions` (1-128 obiektów `{start_s, end_s}`),
-`fade_in_ms`, `fade_out_ms`, `output_dir`. Pliki `slices/slice_001.wav`, ...; bez wykrywania
-transjentów.
+`action: "slice"`: `source` (WAV), `regions` (1-128 objects `{start_s, end_s}`),
+`fade_in_ms`, `fade_out_ms`, `output_dir`. Files `slices/slice_001.wav`, ...; no transient
+detection.
 
 ```json
 {"request": {"action": "slice", "source": "D:/samples/loop.wav",
              "regions": [{"start_s": 0, "end_s": 1}, {"start_s": 2, "end_s": 3}], "fade_out_ms": 10}}
 ```
 
-`action: "normalize"`: `source` (WAV do 120 s; także w formie `%FLStudioFactoryData%\Data\...`, tylko pod
-katalogiem FL), `peak_dbfs` (-60..0, domyślnie -1), `output_dir`. Kopia `normalized.wav` ze stałym wzmocnieniem
-do zadanego piku (bez limitera i filtrów; 8/16-bit zapisane jako 24-bit; cisza jest odrzucana). Wynik podaje
-`peak_before_dbfs`, `peak_after_dbfs`, `gain_db`, sha256 źródła i kopii. Użycie: `sample` roli perkusyjnej
-w MusicPlan 1.1+ (`docs/MUSIC-PLAN-1.0.md`, `docs/FLP-SAMPLE-SWAP.md`).
+`action: "normalize"`: `source` (WAV up to 120 s; also in the form `%FLStudioFactoryData%\Data\...`, only under
+the FL directory), `peak_dbfs` (-60..0, default -1), `output_dir`. A copy `normalized.wav` with constant gain
+to the given peak (no limiter or filters; 8/16-bit saved as 24-bit; silence is rejected). The result gives
+`peak_before_dbfs`, `peak_after_dbfs`, `gain_db`, sha256 of the source and the copy. Use: the `sample` of a percussion role
+in MusicPlan 1.1+ (`docs/MUSIC-PLAN-1.0.md`).
 
 ```json
 {"request": {"action": "normalize", "peak_dbfs": -1.0, "output_dir": "projects/_prepared/hat-808-norm",
              "source": "%FLStudioFactoryData%\\Data\\Patches\\Packs\\Legacy\\Drums\\Dance\\Basic 808 HiHat.wav"}}
 ```
 
-Odrzucenia: `AUDIO_PREPARE_REJECTED` (zła treść, np. region poza plikiem), `FILE_NOT_FOUND`,
-`AUDIO_PREPARE_FAILED` (np. błąd FFmpeg).
+Rejections: `AUDIO_PREPARE_REJECTED` (bad content, e.g. a region outside the file), `FILE_NOT_FOUND`,
+`AUDIO_PREPARE_FAILED` (e.g. an FFmpeg error).
+
+`action: "ab_pack"`: `sources` (2..8 WAV files, mono or stereo, up to 120 s), `output_dir`. Creates `A.wav`, `B.wav`, …
+in random order, each with constant gain to a common integrated loudness (that of the quietest file, and lower still for
+float files above full scale; no limiter), plus `key.json` saying which letter is which
+file. The result folder must not exist: it is created whole or not at all. The call result does not say this: do not read the key before choosing.
+
+```json
+{"request": {"action": "ab_pack", "sources": ["projects/a.wav", "projects/b.wav"]}}
+```
 
 ## sound_bank
 
-`request` (wymagane), `request.action`: `list` (`role`, `kind`, `status`, `limit`: zwięzłe wiersze), `get` (`id`:
-cały wpis z odsłuchami), `pick` (`role`, `include_untested`, `limit`: najpierw `keep`, potem `maybe`, `reject` nigdy),
-`audition` (`ids`, 1-40: render frazy testowej każdego brzmienia przy ZAMKNIĘTYM FL, podglądy z wyrównanym RMS, lista
-odsłuchowa i pliki zbiorcze w `projects/_bank/`; poza tym zapis odsłuchów w `sounds/bank.json`), `verdict` (`id`,
-`status` keep/reject/maybe, `decided_by` = `"owner"`, `roles`, `note`, `quote`). Werdykt model zapisuje wyłącznie jako
-to, co powiedział właściciel po odsłuchu; bez `decided_by: "owner"` i jego słów (`quote` lub `note`) jest odrzucany.
-Pomiary w odsłuchu opisują nagranie i niczego nie oceniają. Wynik: `{"ok", "action", "result", "route"}`; duża lista
-jest obcięta widocznie (`truncated`, `max_chars` jak w `samples_find`). Kody: `UNKNOWN_SOUND`, `FL_RUNNING`,
-`VERDICT_NEEDS_OWNER`, `VERDICT_NEEDS_QUOTE`, `NO_ROUTE` (audition bez zamkniętego FL lub renderera).
+`request` (required), `request.action`: `list` (`role`, `kind`, `status`, `limit`: compact rows), `get` (`id`:
+the whole entry with auditions), `pick` (`role`, `include_untested`, `limit`: `keep` first, then `maybe`, `reject` never),
+`audition` (`ids`, 1-40: render the test phrase of each sound with FL CLOSED, RMS-matched previews, a listening
+list and group files in `projects/_bank/`; also records the auditions in `sounds/bank.json`), `verdict` (`id`,
+`status` keep/reject/maybe, `decided_by` = `"owner"`, `roles`, `note`, `quote`). The model records a verdict only as
+what the owner said after listening; without `decided_by: "owner"` and their words (`quote` or `note`) it is rejected.
+The measurements in an audition describe the recording and judge nothing. Result: `{"ok", "action", "result", "route"}`; a large list
+is visibly truncated (`truncated`, `max_chars` as in `samples_find`). Codes: `UNKNOWN_SOUND`, `FL_RUNNING`,
+`VERDICT_NEEDS_OWNER`, `VERDICT_NEEDS_QUOTE`, `NO_ROUTE` (audition without FL closed or without the renderer).
 
 ```json
 {"request": {"action": "verdict", "id": "bass-bas-hugando-v10-premix-974517", "status": "keep",
              "decided_by": "owner", "roles": ["bass"], "quote": "ten bas zostaje"}}
 ```
 
-## Zapisy na żywo (fl_set, fl_patterns, fl_transport, fl_save_version, fl_write_mode, fl_write_ack)
+Blind comparison: after `audition` of several sounds of the same role (same test phrase), give their preview WAVs to
+`audio_prepare` `ab_pack`. The owner listens to `A.wav`, `B.wav`, …; `key.json` is opened only after the choice, and the verdict
+is recorded by `sound_bank` `verdict`.
 
-Projekt: `docs/WRITE-STACK.md`. Lista operacji, wymagane strażniki, reguły niezależnego
-odczytu i dowody: `docs/WRITE-OPERATIONS.md` (generowany; `python -m fl_studio.write_rules --write`).
-`capabilities(tool="fl_set")` pokazuje operacje narzędzia, `capabilities(operation="mixer.volume_db")` pełne `args` i `guards`. Wymaga FL ze
-skryptem Universal Bridge, trybu zapisu (`fl_write_mode`) i bridge o hashu źródła z katalogu
-kontraktów (`BRIDGE_SOURCE_MISMATCH` inaczej; nic nie jest wysyłane).
+## Live writes (fl_set, fl_patterns, fl_transport, fl_save_version, fl_write_mode, fl_write_ack)
 
-Kształt wywołania `fl_set` / `fl_patterns` / `fl_transport`:
-`operation` (krótka nazwa, np. `mixer.volume_db`, `channel.mix`, `pattern.select`, `transport.tempo`),
-`args` (argumenty operacji, nieznane klucze odrzucone), `session_fingerprint` (ZAWSZE, ten, który
-obserwowałeś w `fl_state connection`), `expected_before` (obiekt z obserwowanym stanem; wymagany
-tam, gdzie operacja go przyjmuje, z kluczami tożsamości z `guards`, np. `mixer_target`
+Design: `docs/WRITE-STACK.md`. The list of operations, required guards, independent read-back
+rules and evidence: `docs/WRITE-OPERATIONS.md` (generated; `python -m fl_studio.write_rules --write`).
+`capabilities(tool="fl_set")` shows a tool's operations, `capabilities(operation="mixer.volume_db")` the full `args` and `guards`. Requires FL with the
+Universal Bridge script, write mode (`fl_write_mode`) and a bridge with a source hash from the contract
+catalogue (`BRIDGE_SOURCE_MISMATCH` otherwise; nothing is sent).
+
+Shape of a `fl_set` / `fl_patterns` / `fl_transport` call:
+`operation` (short name, e.g. `mixer.volume_db`, `channel.mix`, `pattern.select`, `transport.tempo`),
+`args` (the operation's arguments, unknown keys rejected), `session_fingerprint` (ALWAYS, the one you
+observed in `fl_state connection`), `expected_before` (an object with the observed state; required
+where the operation accepts it, with the identity keys from `guards`, e.g. `mixer_target`
 `{track_index, name, color_rgba}`, `channel_fingerprint`, `target_fingerprint` + `parameter_name`).
-Operacja innego narzędzia: `WRONG_TOOL`.
+An operation of another tool: `WRONG_TOOL`.
 
 ```json
 {"operation": "mixer.volume", "args": {"track": 3, "value": 0.5},
@@ -229,278 +242,274 @@ Operacja innego narzędzia: `WRONG_TOOL`.
  "expected_before": {"value": 0.8, "mixer_target": {"track_index": 3, "name": "Kick", "color_rgba": 255}}}
 ```
 
-Paragon: jeden zapis na wywołanie, bez ponowień. Odpowiedź to paragon (jedna linia trafia też do
-`state/write-log.jsonl`): `outcome` `refused` (nic się nie zmieniło; kody lokalne: `GUARD_MISSING`,
+Receipt: one write per call, no retries. The response is a receipt (one line also goes to
+`state/write-log.jsonl`): `outcome` `refused` (nothing changed; local codes: `GUARD_MISSING`,
 `GUARD_INVALID`, `GUARD_FORBIDDEN`, `INVALID_ARGUMENT`, `EVIDENCE_TOO_LOW`, `NO_ROUTE`,
 `SESSION_CHANGED`, `WRITE_MODE_OFF`, `BRIDGE_SOURCE_MISMATCH`, `WRITES_LATCHED`, `WRONG_TOOL`,
-`UNKNOWN_OPERATION`, `LOG_UNWRITABLE`, `PREREAD_FAILED`, `STALE_EXPECTATION` (oczekiwane `expected_before` różni się od
-świeżego odczytu przed wysłaniem; `before_check` pokazuje oczekiwane i aktualne, bez blokady), `BUSY` (wspólny zamek
-mutacji zajęty); lub odrzucenie mostka z TYPOWANYM dowodem w `proof`: tekst błędu handlera nie jest dowodem),
-`applied` albo `unknown`; `verified` `true` / `false` / `null` (`null` = brak niezależnego odczytu,
-powód w `postread.note`; `verified_complete: false` = sprawdzono tylko część argumentów, reszta w
-`postread.not_independently_checked`, a `summary` mówi "partially verified"). `ok` jest prawdą tylko dla `applied`
-z `verified != false`. Dla operacji z sekcją `proof` odpowiedź mostka bez dowodu wykonania (wersja strażnika, cel na
-starcie, odcisk wtyczki i nazwa parametru) albo z dowodem innego celu to `unknown` (`PROOF_MISSING` /
-`PROOF_MISMATCH`) z blokadą; paragon niesie `execution_proof`.
-`unknown` albo `applied` z `verified: false` zakłada `state/write-latch.json`: wszystkie zapisy
-dają `WRITES_LATCHED`, odczyty działają. Zdejmuje go tylko `fl_write_ack` z `latch_id` z paragonu
-(bez `latch_id` pokazuje blokadę i niczego nie zmienia). Operacje z dowodem `documented`
-(`automation.record_value`, `channels.rerollLoopStarterLoop`, surowe `channel.solo` i `project.save`) są odrzucane (`EVIDENCE_TOO_LOW`);
-powód każdej jest w `evidence_reason` (`capabilities`) i w `docs/COVERAGE.md`. Nuty piano rolla nie są
-zapisem na żywo: `music_run`.
+`UNKNOWN_OPERATION`, `LOG_UNWRITABLE`, `PREREAD_FAILED`, `STALE_EXPECTATION` (the expected `expected_before` differs from
+a fresh read before sending; `before_check` shows expected and current, no latch), `BUSY` (the shared mutation
+lock is taken); or a bridge rejection with TYPED evidence in `proof`: the handler's error text is not evidence),
+`applied` or `unknown`; `verified` `true` / `false` / `null` (`null` = no independent read,
+reason in `postread.note`; `verified_complete: false` = only part of the arguments was checked, the rest is in
+`postread.not_independently_checked`, and `summary` says "partially verified"). `ok` is true only for `applied`
+with `verified != false`. For operations with a `proof` section, a bridge response without execution proof (guard version, target at
+start, plug-in fingerprint and parameter name) or with proof for a different target is `unknown` (`PROOF_MISSING` /
+`PROOF_MISMATCH`) with a latch; the receipt carries `execution_proof`.
+`unknown` or `applied` with `verified: false` sets `state/write-latch.json`: all writes
+give `WRITES_LATCHED`, reads work. Only `fl_write_ack` with the `latch_id` from the receipt removes it
+(without `latch_id` it shows the latch and changes nothing). Operations with `documented` evidence
+(`automation.record_value`, `channels.rerollLoopStarterLoop`, raw `channel.solo` and `project.save`) are refused (`EVIDENCE_TOO_LOW`);
+the reason for each is in `evidence_reason` (`capabilities`) and in `docs/COVERAGE.md`. Piano roll notes are not a
+live write: `music_run`.
 
-`fl_set plugin.param_option` (wybiera opcję parametru wtyku przez przeszukanie `steps` punktów, domyślnie 64):
-`param` tylko jako indeks (liczba), `option` (tekst), `steps` (2-256), cel wtyku jak przy `plugin.param`;
-`expected_before` wymaga `target_fingerprint`, `parameter_name` i `display_text` (bieżący tekst, sprawdzany przed
-wysłaniem odczytem `plugin.params`). `verified` = niezależny odczyt `plugin.params` pokazuje tekst równy opcji
-(bez względu na wielkość liter); dowód wykonania jak przy `plugin.param`. Dowód `native_test` z jednego parametru
-dwustanowego (FLEX, 15.11); wcześniejsze niewyjaśnione zerwanie połączenia (ok. 2,5 min) nie powtórzyło się.
-Klient mostka czeka domyślnie 30 s bezczynności (twardy limit 5x, najwyżej 180 s); dla tej operacji zalecane
-`FL_BRIDGE_TIMEOUT` >= 120. Wynik `unknown` zakłada blokadę, bez ponawiania.
+`fl_set plugin.param_option` (selects an option of a plug-in parameter by scanning `steps` points, default 64):
+`param` only as an index (number), `option` (text), `steps` (2-256), plug-in target as for `plugin.param`;
+`expected_before` requires `target_fingerprint`, `parameter_name` and `display_text` (current text, checked before
+sending with a `plugin.params` read). `verified` = an independent `plugin.params` read shows text equal to the option
+(case-insensitive); execution proof as for `plugin.param`. `native_test` evidence from one two-state
+parameter (FLEX, 15.11); an earlier unexplained connection drop (about 2,5 min) did not recur.
+The bridge client waits 30 s of idle time by default (hard limit 5x, at most 180 s); for this operation
+`FL_BRIDGE_TIMEOUT` >= 120 is recommended. An `unknown` result sets the latch, without retries.
 
-Operacje fazy 2 skryptu mostka (15.11.2026, uzupełnione 16.11.2026; `pattern.clone`, `pattern.move`, `channel.swing` i `general.main_swing` przeszły próbę (wybieralne), `project.save` zostaje `documented` i jest TRWALE niewybieralne przez MCP (decyzja 19.11.2026, patrz `fl_save_project` niżej),
-`scripts/live_trial6.py`):
-- `fl_patterns pattern.clone` `{pattern}` + `expected_before {pattern_count, name źródła}` (oba wymagane): jedno natywne wywołanie
-  `patterns.clonePattern(źródło)` z jawnym indeksem (próba na żywo 15.11.2026: klon wstawiany zaraz za źródłem, domyślne nazwy "Pattern N" zależą od pozycji i się przesuwają, FL może przenieść zaznaczenie na klon; paragon podaje `selection_changed`); `verified` = niezależny `patterns.list`
-  pokazuje o jeden wzorzec więcej, ale nie dowodzi, że to kopia: paragon ma `verified_complete: false` i
-  `not_independently_checked: ["clone content"]`. Wyjątek po wejściu w natywne API to `unknown` z zatrzaskiem.
-- `fl_patterns pattern.move` `{pattern, direction}` + `expected_before {pattern_count, name źródła}` (oba wymagane): od 16.11.2026
-  skrypt przesuwa JEDEN pattern o jedno miejsce (`direction` 1 = następny numer, -1 = poprzedni; dowiedzione na żywo na kopii).
-  Najpierw ustala zaznaczenie w Pickerze na dokładnie ten pattern (`deselectAll`, `selectPattern`, jeden takt bezczynności, punkt cofania), potem
-  wywołuje `patterns.movePattern(direction)` raz. Od 19.11.2026 (poprawka po recenzji Codexa) wymaga, żeby w Pickerze była aktywna grupa „All patterns”
-  (numery patternów i `movePattern` idą za aktywną grupą); inaczej odmowa przed zmianą. Ostatnie sprawdzenie i `movePattern` działają w JEDNYM wywołaniu, bez
-  oddania sterowania: znów czyta zaznaczenie w CAŁEJ dziedzinie 1..`patternMax` (nie tylko 1..liczba patternów), grupa musi nadal być „All patterns”, a liczba patternów
-  ta sama; inaczej wynik nieznany z komunikatem, że `movePattern` NIE został wywołany. Zaznaczenia, którego nie da się ustalić, nie przesuwa; cel poza 1..liczbą patternów odrzuca przed zmianą. SKUTEK UBOCZNY, NIEPRZYWRACANY: zaznaczenie w Pickerze i bieżący pattern
-  idą za przesuniętym patternem (paragon: `previous_selection`, `previous_current_pattern`). Stary argument `destination` już nie
-  istnieje. `verified` = niezależny `patterns.list` pokazuje zamianę dwóch sąsiednich wierszy (nazwa, kolor, długość); gdy te dwa
-  wiersze wyglądają tak samo, kolejność nie może pokazać ruchu i wynik to `null`, nigdy `true`.
-- `fl_set channel.swing` `{channel, index_scope: "global", swing}` + opcjonalnie `expected_before {swing_raw}` oraz odczyt
-  `fl_state channel_swing`: od 16.11.2026 swing jednego kanału przez zdarzenie REC (`REC_Chan_SwingMix`), jednostka natywna FL 0..128
-  (`swing` 0..1 to raw / 128, `raw = round(swing * 128)`). Odczyt zwraca `raw_value`. Od 19.11.2026 odczyt i zapis mają jeden wspólny sposób ustalania zdarzenia: `REC_Chan_SwingMix` musi być 12,
-  `REC_InvalidID` musi istnieć, a `channels.getRecEventId(kanał, True)` (jawny indeks globalny; bez `True` FL liczy w obrębie wyświetlanej grupy kanałów i daje „Index out of range”) musi zwrócić poprawną podstawę.
-  Przed zapisem skrypt czyta swing każdego kanału; kanał bez odczytu jest dopuszczony tylko dla klipów audio i klipów automatyzacji (typy 4 i 5; wynik ma `channels_without_swing`), dla każdego innego zapis jest odrzucany bez zmian. Skrypt odmawia bez wywołania, gdy stałe
-  `REC_GetValue`, `REC_UpdateValue`, `REC_UpdateControl` nie mają dowiedzionych wartości (2, 1, 16). `verified` = ponowny odczyt
-  `channel_swing` daje `raw_value == round(swing * 128)` i mostek zgłasza `other_channels_unchanged` (swing pozostałych kanałów
-  nie drgnął; kanał, który po zapisie zmienił się między czytelnym a nieczytelnym, też daje `false`); zdarzenie i wartość celu są ustalane jeszcze raz w tym samym wywołaniu co zapis;
-  sens jednostki wobec interfejsu nie jest sprawdzony.
-- `fl_set general.main_swing` `{swing}` + opcjonalnie `expected_before {swing_raw}` (komenda mostka `general.main_shuffle_set`): swing
-  główny Channel Rack przez `REC_MainShuffle`, ta sama jednostka. `verified` = `fl_state shuffle_rec` daje `raw_value == round(swing * 128)`
-  (mostek dodatkowo porównuje `channels.getSwing()`: `getter_agrees`).
-- Odczyty swingu (od 16.11.2026): `fl_state shuffle` czyta `channels.getShuffle()`, a gdy go nie ma (FL 26.1.7), `channels.getSwing()`
-  (`observation_basis`); `shuffle_rec` (schemat 1.1) zwraca `raw_value`, `shuffle_normalized` = raw / 128 (`native_max_assumed`: 128,
-  nie dowiedziony jako granica) i `get_swing` z `channels.getSwing()` jako drugą obserwację.
-- Stan dowodów tych czterech zapisów (`pattern.move`, `channel.swing`, `general.main_swing`, `channel.trigger_note`): próba przyjęcia
-  przez strażnika zapisu 16.11.2026 na kopii roboczej przeszła (`docs/evidence/raw/acceptance7-b-20261116.json`,
-  `acceptance7-c-trigger-20261116.json`), więc są dowiedzione i wybieralne (`native_test`). `pattern.move`: 7->8 i z powrotem `verified` true
-  (`verified_complete` false), 2->3 i z powrotem `null` (wiersze nieodróżnialne), cel poza zakresem odrzucony przez mostek, co host zgłasza
-  jako wynik nieznany z zatrzaskiem. Sprawdzenie `pattern_moved` porównuje wiersze z pominięciem pozycyjnych domyślnych nazw FL
-  („Pattern N” na pozycji N). Odczyty `shuffle`, `shuffle_rec`, `channel_swing` także `native_test`.
-  Poprawki po recenzji Codexa (19.11.2026, kopie robocze): `docs/evidence/raw/acceptance8-c-20261119.json` (otwarcie przez `fl_open_project` z zapisem powiązania, `channel.swing`,
-  `pattern.move` w obie strony, odmowa zapisu dla kopii o tej samej nazwie w innym folderze, zapis powiązanego pliku zweryfikowany), `acceptance8-a/-b-20261119.json` (dwie wcześniejsze próby, które ujawniły
-  kanały bez odczytu swingu), `e8-swing-survey-20261119.json` (bez `True`: kanały 9..19 „Index out of range”), `e8-swing-survey-global-20261119.json` (z `True`: wszystkie 20 czytelne),
-  `e9-swing-global-20261119.json` (zapis swingu na kanale 15, poza wyświetlaną grupą: zmienił się tylko kanał 15). Nowe zabezpieczenia skryptu mają testy syntetyczne (poziom dowodu bez zmian).
-- `channel.trigger_note` ma w wyniku mostka ślad aktywności (`activity_before`, `activity_peak`, `activity_rose` z
-  `channels.getActivityLevel`, obserwowany wewnątrz uchwytu; na żywo 0.0 -> 0.5). To nie jest niezależny odczyt hosta: `verified`
-  zostaje `null`.
-- `fl_patterns creative.prepare_piano_roll` `{channel, index_scope, pattern, target_fingerprint?}` (bez `expected_before`):
-  otwiera Piano Roll dla kanału i wzorca (nawigacja: przesuwa wybór wzorca i kanału); tryb zapisu musi być włączony (ostrzej niż
-  bramka mostka); `verified` = `piano_roll_target` pokazuje `channel_indices == [channel]`, `pattern_number` i widoczne okno.
-  Ograniczenie (dowód na żywo 15.11.2026): działa tylko dla kanałów z grupy kanałów wyświetlanej w Channel Rack; kanał spoza niej
-  uchwyt odrzuca przed zmianą (`CHANNEL_NOT_IN_DISPLAYED_GROUP`, host zgłasza wynik nieznany z zatrzaskiem); to samo dotyczy
-  `channel.select`. Od 19.11.2026 zdarzenie Piano Roll idzie przez `channels.getRecEventId(kanał, True)` (jawny indeks globalny); ponowny dowód: `live-trial6-r-20261119.json` (kanał 4). W FL pokazać grupę „All" (API FL nie ma funkcji zmiany grupy).
-- `arrangement.add_markers` (nadal `documented`) ma od fazy 2 niezależny odczyt po zapisie (`fl_state markers`): liczba nazw
-  wzrosła o liczbę dodanych, nazwy po zapisie = nazwy przed zapisem + dodane (jako multizbiór: FL może sortować znaczniki po czasie);
-  czasy zostają niesprawdzone (`verified_complete: false`, `not_independently_checked: ["time_ticks"]`); twardo zakodowane
-  `verified=false` mostka odkłada na bok reguła `bridge_verified_ignored_when` (dowód `names_verified`).
-- `fl_save_project` `{session_fingerprint, project_flp, confirm_overwrite: true}` (operacja `project.save`): WYŁĄCZONE Z PROJEKTU (trwale, decyzja 19.11.2026): przez MCP zawsze odrzucane; zapisuj przez `fl_save_version`.
-  Powód (decyzja właściciela 19.11.2026 po drugiej recenzji Codexa): powiązanie zapisuje, który plik serwer OTWORZYŁ, a nie który plik FL ma otwarty teraz. Serwer otwiera `A\Mix.flp`, użytkownik robi ręcznie „Save as” do `B\Mix.flp` (ten sam odcisk sesji, ta sama nazwa, ta sama treść, ten sam tytuł okna); zapis dla A przechodzi wszystkie kontrole, a `FPT_Save` nadpisuje B. FL nie podaje ścieżki ani zdarzenia zmiany ścieżki, a nowa epoka z zgodnym podpisem treści nie jest dowodem przyczynowym, że FL otworzył właśnie ten plik. Kod i jego zabezpieczenia zostają tylko do użycia w procesie (próby na kopiach roboczych); poniższy opis dotyczy tych zabezpieczeń, które są warunkami koniecznymi, NIE dowodem. NADPISUJE plik
-  projektu. Wymaga: `confirm_overwrite` dokładnie `true`, trybu zapisu, plików `.flp` w workspace zgodnego z żywym projektem
-  (podpis treści jak w `fl_edit_project`; FL nie podaje ścieżki, a skrypt nie odróżni projektu bez nazwy, który otworzyłby
-  dialog „Zapisz jako"), niezapisanych zmian i bezczynnego transportu. Powiązanie z sesją (16.11.2026, `fl_studio/fl_window.py`, tylko
-  odczyt procesów i tytułów okien) i, od 19.11.2026 po recenzji Codexa, pełna ścieżka pliku z kontrolowanego otwarcia: `fl_open_project` zapisuje po udanym wczytaniu (podpis treści zgodny)
-  parę (nowy odcisk sesji, pełna rozwiązana ścieżka) w pliku `session-binding.json` w prywatnym katalogu stanu (`fl_studio/session_binding.py`; paragon otwarcia: `session_binding_recorded`),
-  a zapis jest odrzucany `SESSION_NOT_BOUND`, jeśli `project_flp` nie jest dokładnie tą ścieżką dla odcisku sesji, z którym go wołasz (sesja uruchomiona ręcznie nigdy nie jest powiązana; kopia o tej samej nazwie w innym folderze też nie).
-  Dalej jak wcześniej: przed wysłaniem działa dokładnie jeden `FL64.exe`, a tytuł jego okna zaczyna się nazwą pliku z `.flp` i
-  ` - FL Studio` (projekt bez nazwy nie pokazuje pliku; inaczej `SESSION_NOT_BOUND`, nic nie wysłano). Po wysłaniu dowód musi trzymać dla tego
-  samego procesu, treść pliku musi się zmienić (rozmiar albo sha256; sama nowa data modyfikacji nic nie znaczy), a ZAPISANY plik musi zgadzać się z żywym projektem po podpisie treści; inaczej wynik nieznany
-  (`SESSION_NOT_BOUND`, `FILE_CONTENT_MISMATCH`, `POSTREAD_FAILED`, `FILE_CHECK_FAILED`) i zatrzask. Paragon dodaje `file_before`, `file_after`,
-  `file_changed`, `binding_before_save`, `binding_after_save`, `signature_after_save` (bez tytułów okien). Powiązanie dowiedzione na żywo 16.11.2026 (`acceptance7-b-20261116.json`) i, po poprawce, 19.11.2026 (`acceptance8-c-20261119.json`: kopia o tej samej nazwie w innym folderze odrzucona `SESSION_NOT_BOUND`; powiązany plik zapisany i zweryfikowany); zabezpieczenia działają dla przypadków, które pokrywają, ale operacja zostaje `documented` na stałe.
-  Czego nie widać: „Save as” pod tą samą nazwą w innym folderze w trakcie sesji (patrz wyżej; test `KNOWN_HOLE` w `tests/test_write_phase2.py` to dokumentuje). Rekord powiązania jest kasowany (`session_binding.clear`) przed wysłaniem `fl_save_version` (także gdy zapis zostanie potem odrzucony) i przy każdym wyniku nieznanym `project.save`; nieudane skasowanie nigdy nie zmienia wyniku.
-  Zakończony zapis przy niezmienionym pliku to wynik nieznany i zatrzask. Tylko na wyraźną prośbę użytkownika.
+Phase 2 operations of the bridge script (15.11.2026, extended 16.11.2026; `pattern.clone`, `pattern.move`, `channel.swing` and `general.main_swing` passed the trial (selectable), `project.save` stays `documented` and is PERMANENTLY not selectable through MCP (decision 19.11.2026, see `fl_save_project` below)):
+- `fl_patterns pattern.clone` `{pattern}` + `expected_before {pattern_count, name of the source}` (both required): one native call
+  `patterns.clonePattern(source)` with an explicit index (live trial 15.11.2026: the clone is inserted right after the source, default names "Pattern N" depend on position and shift, FL may move the selection to the clone; the receipt gives `selection_changed`); `verified` = an independent `patterns.list`
+  shows one more pattern, but does not prove it is a copy: the receipt has `verified_complete: false` and
+  `not_independently_checked: ["clone content"]`. An exception after entering the native API is `unknown` with a latch.
+- `fl_patterns pattern.move` `{pattern, direction}` + `expected_before {pattern_count, name of the source}` (both required): since 16.11.2026
+  the script moves ONE pattern by one position (`direction` 1 = next number, -1 = previous; proven live on a copy).
+  It first sets the selection in the Picker to exactly this pattern (`deselectAll`, `selectPattern`, one idle tick, an undo point), then
+  calls `patterns.movePattern(direction)` once. Since 19.11.2026 (fix after a Codex review) it requires the "All patterns" group to be active in the Picker
+  (pattern numbers and `movePattern` follow the active group); otherwise it refuses before any change. The last check and `movePattern` run in ONE call, without
+  yielding control: it reads the selection again across the WHOLE domain 1..`patternMax` (not only 1..pattern count), the group must still be "All patterns" and the pattern count
+  the same; otherwise the result is unknown with a message that `movePattern` was NOT called. It does not move when the selection cannot be established; a target outside 1..pattern count is rejected before any change. SIDE EFFECT, NOT RESTORED: the Picker selection and the current pattern
+  follow the moved pattern (receipt: `previous_selection`, `previous_current_pattern`). The old `destination` argument no longer
+  exists. `verified` = an independent `patterns.list` shows two adjacent rows swapped (name, colour, length); when those two
+  rows look the same, the order cannot show the move and the result is `null`, never `true`.
+- `fl_set channel.swing` `{channel, index_scope: "global", swing}` + optional `expected_before {swing_raw}` and the read
+  `fl_state channel_swing`: since 16.11.2026 the swing of one channel through a REC event (`REC_Chan_SwingMix`), native FL unit 0..128
+  (`swing` 0..1 is raw / 128, `raw = round(swing * 128)`). The read returns `raw_value`. Since 19.11.2026 read and write share one way of determining the event: `REC_Chan_SwingMix` must be 12,
+  `REC_InvalidID` must exist, and `channels.getRecEventId(channel, True)` (explicit global index; without `True` FL counts within the displayed channel group and gives "Index out of range") must return a valid base.
+  Before writing the script reads the swing of every channel; a channel without a read is allowed only for audio clips and automation clips (types 4 and 5; the result has `channels_without_swing`), for any other the write is refused with no changes. The script refuses without a call when the constants
+  `REC_GetValue`, `REC_UpdateValue`, `REC_UpdateControl` do not have the proven values (2, 1, 16). `verified` = a repeated
+  `channel_swing` read gives `raw_value == round(swing * 128)` and the bridge reports `other_channels_unchanged` (the swing of the other channels
+  did not move; a channel that changed between readable and unreadable after the write also gives `false`); the event and the target value are determined once more in the same call as the write;
+  the meaning of the unit relative to the UI is not checked.
+- `fl_set general.main_swing` `{swing}` + optional `expected_before {swing_raw}` (bridge command `general.main_shuffle_set`): main
+  Channel Rack swing through `REC_MainShuffle`, same unit. `verified` = `fl_state shuffle_rec` gives `raw_value == round(swing * 128)`
+  (the bridge additionally compares `channels.getSwing()`: `getter_agrees`).
+- Swing reads (since 16.11.2026): `fl_state shuffle` reads `channels.getShuffle()`, and when it is absent (FL 26.1.7), `channels.getSwing()`
+  (`observation_basis`); `shuffle_rec` (schema 1.1) returns `raw_value`, `shuffle_normalized` = raw / 128 (`native_max_assumed`: 128,
+  not proven as a limit) and `get_swing` from `channels.getSwing()` as a second observation.
+- Evidence state of these four writes (`pattern.move`, `channel.swing`, `general.main_swing`, `channel.trigger_note`): the acceptance trial
+  by the write guard on 16.11.2026 on a working copy passed, so they are proven and selectable (`native_test`). `pattern.move`: 7->8 and back `verified` true
+  (`verified_complete` false), 2->3 and back `null` (rows indistinguishable), an out-of-range target rejected by the bridge, which the host reports
+  as an unknown result with a latch. The `pattern_moved` check compares rows ignoring FL's positional default names
+  ("Pattern N" at position N). The reads `shuffle`, `shuffle_rec`, `channel_swing` are also `native_test`.
+  Fixes after the Codex review (19.11.2026, working copies) were checked live: opening through `fl_open_project` with the binding recorded, `channel.swing`,
+  `pattern.move` both ways, save refused for a copy with the same name in another folder, save of the bound file verified. Two earlier attempts revealed
+  channels without a swing read; a swing survey without `True` gave "Index out of range" for channels 9..19, with `True` all 20 were readable;
+  a swing write on channel 15, outside the displayed group, changed only channel 15. The new script safeguards have synthetic tests (evidence level unchanged).
+- `channel.trigger_note` has an activity trace in the bridge result (`activity_before`, `activity_peak`, `activity_rose` from
+  `channels.getActivityLevel`, observed inside the handler; live 0.0 -> 0.5). This is not an independent host read: `verified`
+  stays `null`.
+- `fl_patterns creative.prepare_piano_roll` `{channel, index_scope, pattern, target_fingerprint?}` (no `expected_before`):
+  opens the Piano Roll for a channel and pattern (navigation: moves the pattern and channel selection); write mode must be on (stricter than
+  the bridge gate); `verified` = `piano_roll_target` shows `channel_indices == [channel]`, `pattern_number` and a visible window.
+  Limitation (live proof 15.11.2026): works only for channels of the channel group displayed in the Channel Rack; a channel outside it
+  is rejected by the handler before any change (`CHANNEL_NOT_IN_DISPLAYED_GROUP`, the host reports an unknown result with a latch); the same applies to
+  `channel.select`. Since 19.11.2026 the Piano Roll event goes through `channels.getRecEventId(channel, True)` (explicit global index); re-proven live 19.11.2026 (channel 4). Show the "All" group in FL (the FL API has no function to change the group).
+- `arrangement.add_markers` (still `documented`) has had an independent read after the write since phase 2 (`fl_state markers`): the number of names
+  grew by the number added, names after the write = names before + added (as a multiset: FL may sort markers by time);
+  times stay unchecked (`verified_complete: false`, `not_independently_checked: ["time_ticks"]`); the bridge's hard-coded
+  `verified=false` is set aside by the rule `bridge_verified_ignored_when` (proof `names_verified`).
+- `fl_save_project` `{session_fingerprint, project_flp, confirm_overwrite: true}` (operation `project.save`): REMOVED FROM THE PROJECT (permanently, decision 19.11.2026): always refused through MCP; save with `fl_save_version`.
+  Reason (owner decision 19.11.2026 after the second Codex review): the binding records which file the server OPENED, not which file FL has open now. The server opens `A\Mix.flp`, the user manually does "Save as" to `B\Mix.flp` (same session fingerprint, same name, same content, same window title); a save for A passes all checks, and `FPT_Save` overwrites B. FL exposes neither the path nor a path-change event, and a new epoch with a matching content signature is not causal proof that FL opened exactly this file. The code and its safeguards remain only for in-process use (trials on working copies); the description below concerns those safeguards, which are necessary conditions, NOT proof. OVERWRITES the project
+  file. Requires: `confirm_overwrite` exactly `true`, write mode, `.flp` files in the workspace matching the live project
+  (content signature as in `fl_edit_project`; FL gives no path, and the script cannot tell an unnamed project, which would open
+  the "Save as" dialog), unsaved changes and an idle transport. Binding to the session (16.11.2026, `fl_studio/fl_window.py`, only
+  reading processes and window titles) and, since 19.11.2026 after the Codex review, the full file path from a controlled open: after a successful load (matching content signature) `fl_open_project` records
+  the pair (new session fingerprint, full resolved path) in the file `session-binding.json` in the private state directory (`fl_studio/session_binding.py`; open receipt: `session_binding_recorded`),
+  and the save is refused with `SESSION_NOT_BOUND` if `project_flp` is not exactly that path for the session fingerprint you call it with (a manually started session is never bound; a copy with the same name in another folder is not either).
+  Then as before: exactly one `FL64.exe` runs before sending, and its window title starts with the file name with `.flp` and
+  ` - FL Studio` (an unnamed project shows no file; otherwise `SESSION_NOT_BOUND`, nothing sent). After sending, the proof must hold for the
+  same process, the file content must change (size or sha256; a new modification date alone means nothing), and the SAVED file must match the live project by content signature; otherwise the result is unknown
+  (`SESSION_NOT_BOUND`, `FILE_CONTENT_MISMATCH`, `POSTREAD_FAILED`, `FILE_CHECK_FAILED`) with a latch. The receipt adds `file_before`, `file_after`,
+  `file_changed`, `binding_before_save`, `binding_after_save`, `signature_after_save` (without window titles). The binding was proven live on 16.11.2026 and, after the fix, on 19.11.2026 (a copy with the same name in another folder refused with `SESSION_NOT_BOUND`; the bound file saved and verified); the safeguards work for the cases they cover, but the operation stays `documented` permanently.
+  What cannot be seen: "Save as" under the same name in another folder during the session (see above; the `KNOWN_HOLE` test in `tests/test_write_phase2.py` documents it). The binding record is cleared (`session_binding.clear`) before sending `fl_save_version` (also when the save is later rejected) and on every unknown result of `project.save`; a failed clear never changes the result.
+  A completed save with an unchanged file is an unknown result and a latch. Only at the user's explicit request.
 
-`fl_write_mode`: `enabled` (bool), `session_fingerprint`. Wynik potwierdza drugi `ping`
-(`verified`), nie echo komendy. Włączenie przy aktywnej blokadzie jest odrzucone, wyłączenie zawsze działa.
+`fl_write_mode`: `enabled` (bool), `session_fingerprint`. The result is confirmed by a second `ping`
+(`verified`), not an echo of the command. Enabling with an active latch is refused, disabling always works.
 
-`fl_save_version`: `session_fingerprint`, opcjonalnie `reference_flp` i `saved_flp` (ścieżki
-bezwzględne). Mostek nie podaje ścieżki zapisanego pliku, więc bez obu plików
-`content_verified` jest `null` z powodem; z oboma `flp.verify` porównuje semantykę (różnica zakłada blokadę).
+`fl_save_version`: `session_fingerprint`, optionally `reference_flp` and `saved_flp` (absolute
+paths). The bridge does not give the path of the saved file, so without both files
+`content_verified` is `null` with a reason; with both, `flp.verify` compares semantics (a difference sets the latch).
 
 ### `channel.solo_safe` (fl_set)
 
-Złożona operacja `fl_set("channel.solo_safe", {"channel": n, "soloed": true|false}, session_fingerprint)`
-(bez `expected_before`; strażników czyta sama). Surowe `channel.solo` zostawia po wyłączeniu wyciszone
-kanały odmutowane (obserwacja na żywo 14.11), dlatego ma dowód `documented` i jest niedostępne
-przez `fl_set`. Złożenie: przy `soloed=true` czyta mute/solo wszystkich kanałów, zapisuje je w
-`state/solo-memory.json` (klucz: odcisk sesji), potem robi surowy solo; przy `soloed=false` robi
-surowy un-solo, przywraca różniące się mute przez `channel.mix` (strażnik ze świeżego odczytu),
-sprawdza, że stan końcowy równa się zapamiętanemu, i kasuje wpis. Bez pamięci dla sesji:
-`NO_SOLO_MEMORY` (nic nie wysłano). Drugi solo przy aktywnym: `SOLO_ALREADY_ACTIVE`. Błąd po zmianie
-FL (`RESTORE_FAILED`, `SOLO_STATE_MISMATCH`, `RESTORE_READ_FAILED`) zakłada blokadę zapisu, wpis pamięci
-zostaje. Wynik: `ok`, `outcome`, `verified`, `steps` (paragony surowych zapisów), `restored_channels`.
-Obniżony próg dowodu (`allow_documented_for`) mają tylko moduł `fl_studio/composite.py` i tylko dla
-`channel.set_solo`; żadne narzędzie MCP go nie przyjmuje.
+Composite operation `fl_set("channel.solo_safe", {"channel": n, "soloed": true|false}, session_fingerprint)`
+(no `expected_before`; it reads its guards itself). Raw `channel.solo`, when turned off, leaves muted
+channels unmuted (live observation 14.11), so it has `documented` evidence and is unavailable
+through `fl_set`. Composition: with `soloed=true` it reads mute/solo of all channels, stores them in
+`state/solo-memory.json` (key: session fingerprint), then does the raw solo; with `soloed=false` it does
+the raw un-solo, restores differing mutes through `channel.mix` (guard from a fresh read),
+checks that the final state equals the stored one, and deletes the entry. No memory for the session:
+`NO_SOLO_MEMORY` (nothing sent). A second solo while one is active: `SOLO_ALREADY_ACTIVE`. An error after FL
+changed (`RESTORE_FAILED`, `SOLO_STATE_MISMATCH`, `RESTORE_READ_FAILED`) sets the write latch, the memory entry
+stays. Result: `ok`, `outcome`, `verified`, `steps` (receipts of the raw writes), `restored_channels`.
+Only the module `fl_studio/composite.py` has the lowered evidence threshold (`allow_documented_for`), and only for
+`channel.set_solo`; no MCP tool accepts it.
 
 ### `automation.record` (fl_set)
 
-Złożona operacja nagrywania automatyzacji, kolejność dowiedziona na żywo 15.11:
+Composite automation recording operation, order proven live on 15.11:
 `fl_set("automation.record", {"target_kind": "mixer", "target_index": n, "property": "volume"|"pan"|"stereo_separation",
 "values": [{"value_normalized": 0..1, "wait_s": 0..10}], "restore_initial": true}, session_fingerprint,
-{"value": <bieżąca wartość kontrolki, 0..1>})`. FL ma stać (nie gra, nie nagrywa, `safe_to_edit`); 1-16 wartości,
-suma pauz do 60 s. Całość pod blokadą mutacji: precount wyłączony (gdy był włączony), odtwarzanie, nagrywanie w
-trakcie odtwarzania, dla każdej wartości pauza `wait_s`, kontrola, że gra i nagrywa (inaczej `PLAYBACK_ENDED` /
-`RECORDING_OFF`, nic nie wysłano), surowe `automation.record_value`, potem nagrywanie wyłączone, stop (strażnik tylko
-`playing`), precount przywrócony. Sprzątanie biegnie po każdym błędzie i każdy krok raportuje osobno (`cleanup`).
-Surowa komenda ma dowód `documented`; próg obniża tylko ten moduł (`allow_documented_for`, tylko dla tej komendy).
-Mostek na sztywno zgłasza `verified: false`; stos odkłada to na bok tylko, gdy zachodzą jego własne dowody
-(`control_value_verified`, `capture_conditions_held`, `after_normalized` bliskie żądanemu; reguła
-`bridge_verified_ignored_when` w `write_rules.json`), a niezależny odczyt `mixer.track` potwierdza wartość.
-Inaczej zwykły zatrzask (wtedy zatrzask blokuje też sprzątanie: kroki `pending_latch`, zob. `cleanup_note`).
-Wynik: `steps`, `recorded` (wartość, pozycje utworu z mostka, odczyt niezależny), `control` (początkowa i końcowa),
-`undo_history_count`, `control_verified`, `automation_event_verified: null` (zdarzenie widać dopiero w zapisanym pliku,
-zdarzenia 223 i 216, `docs/FLP-AUTOMATION-EVENTS.md`), `project_now_contains`, `restore` (wartość NIE jest
-przywracana: zapis poza nagrywaniem zmienia wartość na żywo, nie zapisane zdarzenia). Dowód: `synthetic_test`
-do próby nadzorcy na żywo.
+{"value": <current control value, 0..1>})`. FL must be stopped (not playing, not recording, `safe_to_edit`); 1-16 values,
+total pauses up to 60 s. All of it under the mutation lock: precount off (if it was on), play, record while
+playing, for each value a `wait_s` pause, a check that it is playing and recording (otherwise `PLAYBACK_ENDED` /
+`RECORDING_OFF`, nothing sent), raw `automation.record_value`, then recording off, stop (guard only
+`playing`), precount restored. Cleanup runs after every error and reports each step separately (`cleanup`).
+The raw command has `documented` evidence; only this module lowers the threshold (`allow_documented_for`, only for this command).
+The bridge always reports `verified: false`; the stack sets that aside only when its own proofs hold
+(`control_value_verified`, `capture_conditions_held`, `after_normalized` close to the requested value; rule
+`bridge_verified_ignored_when` in `write_rules.json`), and an independent `mixer.track` read confirms the value.
+Otherwise the ordinary latch (the latch then also blocks cleanup: steps `pending_latch`, see `cleanup_note`).
+Result: `steps`, `recorded` (value, song positions from the bridge, independent read), `control` (initial and final),
+`undo_history_count`, `control_verified`, `automation_event_verified: null` (the event is visible only in a saved file,
+events 223 and 216), `project_now_contains`, `restore` (the value is NOT
+restored: a write outside recording changes the live value, not the saved events). Evidence: `synthetic_test`
+until the supervisor's live trial.
 
 ## fl_open_project
 
-`path` (wymagane, `.flp` z nagłówkiem `FLhd` wewnątrz workspace), `session_fingerprint`
-(wymagany, gdy FL działa), `allow_start` (bool, domyślnie false). Uruchamia `FL64.exe "<plik>"`
-(lista argv, bez powłoki, odłączony, bez czekania). Sprawdzone na żywo (14.11, `docs/evidence/LIVE-ACCEPTANCE-20261114.md`): działający FL
-przejmuje plik. Gdy FL działa, narzędzie odmawia, dopóki żywy projekt nie jest czysty:
-`PROJECT_DIRTY` (`unsaved_changes != 0`; FL pokazałby okno zapisu), `TRANSPORT_BUSY` (gra lub
-nagrywa), `SESSION_CHANGED`, `GUARD_MISSING`, `WRITES_LATCHED`, `PROJECT_STATE_UNKNOWN`. FL zamknięty:
-`FL_NOT_RUNNING`, chyba że `allow_start=true`. Inne odmowy: `FL_EXECUTABLE_NOT_FOUND`, `FLP_INVALID`,
-`PATH_OUTSIDE_WORKSPACE`, `FILE_NOT_FOUND`, `LAUNCH_FAILED`, `NO_ROUTE`, `BUSY` (wspólny zamek mutacji zajęty:
-trwa zapis, inne otwarcie, ack lub solo; nic nie uruchomiono). Przed uruchomieniem (w zamku) czyta `project` dwa
-razy, każdy odczyt związany z sesją z wywołania, i wymaga `unsaved_changes == 0`, braku odtwarzania i nagrywania oraz
-`safe_to_edit == true` (`NOT_SAFE_TO_EDIT`, `PROJECT_STATE_UNKNOWN`); wyścig z ręczną zmianą w FL nadal możliwy. Po
-uruchomieniu odpytuje `fl_state connection` co 2 s do 60 s, aż odcisk sesji się zmieni; wtedy czyta `project`,
-`channels` (i `playlist`, gdy plik nazywa ścieżki) oraz zamykający `connection`, wszystkie z tego samego odcisku
-(inaczej czeka dalej, `SESSION_INCONSISTENT`). FL nie udostępnia odczytu ścieżki wczytanego projektu
-(`project.info` podaje tylko tytuł, tempo, ppq i liczniki), więc wynik NIGDY nie jest `verified: true`:
-`verified: null`, `identity_proof: "none"`, `signature_match: true|false` (podpis: tempo, ppq, liczba kanałów, nazwy
-kanałów w kolejności, typ kanałów warstwa/automatyzacja, nazwy zmienionych ścieżek playlisty; liczba patternów i tytuł
-tylko informacyjnie) oraz `identity_note`: kopia pliku o tej samej treści jest nieodróżnialna. Niezgodny podpis:
-`verified: false`, `LOADED_PROJECT_DIFFERS` i blokada. Brak zmiany odcisku lub brak spójnego odczytu:
-`outcome: unknown`, `LOAD_NOT_OBSERVED` i blokada zapisu (może być otwarte okno dialogowe); każdy błąd lub wyjątek
-po uruchomieniu (odczyt, porównanie): `unknown`, `POST_LAUNCH_ERROR`, blokada. Każda próba to jedna linia
-w `state/write-log.jsonl` (`kind: project_open`). Wczytanie projektu resetuje tryb zapisu mostka
-(`fl_write_mode` od nowa), wynik podaje `new_session_fingerprint`.
+`path` (required, `.flp` with a `FLhd` header inside the workspace), `session_fingerprint`
+(required when FL is running), `allow_start` (bool, default false). Starts `FL64.exe "<file>"`
+(argv list, no shell, detached, without waiting). Checked live (14.11.2026): a running FL
+takes over the file. When FL is running, the tool refuses until the live project is clean:
+`PROJECT_DIRTY` (`unsaved_changes != 0`; FL would show a save dialog), `TRANSPORT_BUSY` (playing or
+recording), `SESSION_CHANGED`, `GUARD_MISSING`, `WRITES_LATCHED`, `PROJECT_STATE_UNKNOWN`. FL closed:
+`FL_NOT_RUNNING`, unless `allow_start=true`. Other refusals: `FL_EXECUTABLE_NOT_FOUND`, `FLP_INVALID`,
+`PATH_OUTSIDE_WORKSPACE`, `FILE_NOT_FOUND`, `LAUNCH_FAILED`, `NO_ROUTE`, `BUSY` (the shared mutation lock is taken:
+a write, another open, ack or solo is in progress; nothing started). Before starting (inside the lock) it reads `project` twice,
+each read bound to the session from the call, and requires `unsaved_changes == 0`, no playing or recording and
+`safe_to_edit == true` (`NOT_SAFE_TO_EDIT`, `PROJECT_STATE_UNKNOWN`); a race with a manual change in FL is still possible. After
+starting it polls `fl_state connection` every 2 s up to 60 s until the session fingerprint changes; then it reads `project`,
+`channels` (and `playlist` when the file names tracks) and a closing `connection`, all from the same fingerprint
+(otherwise it keeps waiting, `SESSION_INCONSISTENT`). FL offers no way to read the path of the loaded project
+(`project.info` gives only title, tempo, ppq and counters), so the result is NEVER `verified: true`:
+`verified: null`, `identity_proof: "none"`, `signature_match: true|false` (signature: tempo, ppq, channel count, channel
+names in order, channel type layer/automation, names of renamed playlist tracks; pattern count and title
+only informational) and `identity_note`: a copy of the file with the same content is indistinguishable. A mismatched signature:
+`verified: false`, `LOADED_PROJECT_DIFFERS` and a latch. No change of the fingerprint or no consistent read:
+`outcome: unknown`, `LOAD_NOT_OBSERVED` and a write latch (a dialog may be open); any error or exception
+after starting (read, comparison): `unknown`, `POST_LAUNCH_ERROR`, latch. Every attempt is one line
+in `state/write-log.jsonl` (`kind: project_open`). Loading a project resets the bridge write mode
+(`fl_write_mode` again), the result gives `new_session_fingerprint`.
 
 ## fl_edit_project
 
-Nuty i klipy playlisty w OTWARTYM projekcie bez skrótu Piano Roll: `fl_edit_project(request, session_fingerprint)`.
-Projekt i zasady: `docs/EDIT-LOOP.md`. Rejestr `fl.project.edit_notes`, trasa `midi+files+process` /
-`native_test` (wymaga `fl_running`, `bridge_importable`, `fl_executable_found`). Jedna pełna pętla na żywo 15.11:
-`docs/evidence/LIVE-ACCEPTANCE-20261115.md`.
+Notes and playlist clips in the OPEN project without the Piano Roll shortcut: `fl_edit_project(request, session_fingerprint)`.
+Design and rules: `docs/EDIT-LOOP.md`. Registry `fl.project.edit_notes`, route `midi+files+process` /
+`native_test` (requires `fl_running`, `bridge_importable`, `fl_executable_found`). One full live loop on 15.11.2026.
 
-`request`: `project_flp` (ścieżka w workspace pliku, który jest teraz otwarty w FL), `patterns`
-`[{id, channel_name (dokładna nazwa kanału z FL), notes [{start_beats, length_beats, key, velocity?}],
-replace_pattern? (istniejący numer), name? (tylko etykieta w raporcie, nie zapisywana)}]`, `clips`
-`[{pattern (id z listy albo istniejący numer), track, bar_start, bars}]` (co najmniej jeden), `replace_playlist`
-(domyślnie false: istniejące klipy zostają), `dry_run` (domyślnie TRUE). Nuty i klipy waliduje builder
-(`flp.build`, schema 1.3; całe ticki). Nieznana nazwa kanału: `CHANNEL_NOT_FOUND` z listą nazw.
+`request`: `project_flp` (workspace path of the file currently open in FL), `patterns`
+`[{id, channel_name (exact channel name from FL), notes [{start_beats, length_beats, key, velocity?}],
+replace_pattern? (existing number), name? (report label only, not saved)}]`, `clips`
+`[{pattern (id from the list or an existing number), track, bar_start, bars}]` (at least one), `replace_playlist`
+(default false: existing clips stay), `dry_run` (default TRUE). Notes and clips are validated by the builder
+(`flp.build`, schema 1.3; whole ticks). An unknown channel name: `CHANNEL_NOT_FOUND` with the list of names.
 
-`dry_run: true`: tylko offline (nie dotyka FL, nie loguje): walidacja względem `project_flp`, build do katalogu
-tymczasowego, porównanie, plan (`plan.would_save/would_build/would_open`). Prawdziwy bieg (`dry_run: false`), w jednym
-zamku mutacji: odmowy przed zapisem `WRITE_MODE_OFF` (nigdy nie włączany niejawnie), `WRITES_LATCHED`, `GUARD_MISSING`,
+`dry_run: true`: offline only (does not touch FL, does not log): validation against `project_flp`, build into a temporary
+directory, comparison, plan (`plan.would_save/would_build/would_open`). A real run (`dry_run: false`), inside one
+mutation lock: refusals before the save `WRITE_MODE_OFF` (never enabled implicitly), `WRITES_LATCHED`, `GUARD_MISSING`,
 `SESSION_CHANGED`, `TRANSPORT_BUSY`, `NOT_SAFE_TO_EDIT`, `PROJECT_STATE_UNKNOWN`, `FL_NOT_RUNNING`,
-`FL_EXECUTABLE_NOT_FOUND`, `PROJECT_FILE_MISMATCH` (podpis treści żywego projektu różny od `project_flp`), `BUSY`; potem
-(a) `project.save_new_version` przez GuardedWriter i znalezienie zapisanego pliku (lista katalogu przed/po: dokładnie
-jeden nowy, stabilny `<rdzeń>_<n>.flp`, nie starszy niż wywołanie; inaczej `unknown` + blokada:
-`SAVED_FILE_NOT_FOUND`, `AMBIGUOUS_SAVED_FILES`, `SAVED_FILE_NOT_NEW`, `SAVED_FILE_UNEXPECTED_NAME`); (b) build
-`<zapisany>-edit-<UTC>.flp` z TEJ wersji; (c) porównanie zapisanej wersji z edytowaną (`EDIT_DIFFERS_OUTSIDE_REQUEST`:
-poza żądanymi patternami i klipami nic nie może się różnić, w tym zdarzenia poza `65`/`224`); (d)
-`PROJECT_DIRTY_AFTER_SAVE` albo `fl_open_project` (`OPEN_REFUSED`, `LOAD_NOT_OBSERVED` z blokadą,
-`LOADED_PROJECT_DIFFERS`); (e) kontrola końcowa (`final_check`: liczba i długość patternów, tryb zapisu po wczytaniu;
-brak żądanych patternów na żywo: `LIVE_PATTERNS_MISSING`, `verified: false`, blokada).
+`FL_EXECUTABLE_NOT_FOUND`, `PROJECT_FILE_MISMATCH` (content signature of the live project differs from `project_flp`), `BUSY`; then
+(a) `project.save_new_version` through GuardedWriter and finding the saved file (directory listing before/after: exactly
+one new, stable `<stem>_<n>.flp`, not older than the call; otherwise `unknown` + latch:
+`SAVED_FILE_NOT_FOUND`, `AMBIGUOUS_SAVED_FILES`, `SAVED_FILE_NOT_NEW`, `SAVED_FILE_UNEXPECTED_NAME`); (b) build of
+`<saved>-edit-<UTC>.flp` from THAT version; (c) comparison of the saved version with the edited one (`EDIT_DIFFERS_OUTSIDE_REQUEST`:
+nothing may differ outside the requested patterns and clips, including events other than `65`/`224`); (d)
+`PROJECT_DIRTY_AFTER_SAVE` or `fl_open_project` (`OPEN_REFUSED`, `LOAD_NOT_OBSERVED` with a latch,
+`LOADED_PROJECT_DIFFERS`); (e) final check (`final_check`: number and length of patterns, write mode after load;
+requested patterns missing live: `LIVE_PATTERNS_MISSING`, `verified: false`, latch).
 
-Wynik: `outcome` `dry_run` / `refused` (nic nie zapisano) / `stopped` (po zapisie, nic nie otwarto; pliki i stan FL w
-`files`, `fl_state`) / `applied` / `unknown` (blokada). `verified` jak w `fl_open_project`: nigdy true (`null` +
-`signature_match`, `identity_proof: "none"`), false przy sprzeczności. `steps`, `files` (nazwy, sha256), `comparison`,
-`unverified` (co zostaje niesprawdzone: treść nut nie jest czytelna z żywego FL), `write_mode_after_load`. Każdy
-prawdziwy bieg to linia `kind: project_edit` w `state/write-log.jsonl`.
+Result: `outcome` `dry_run` / `refused` (nothing saved) / `stopped` (after the save, nothing opened; files and FL state in
+`files`, `fl_state`) / `applied` / `unknown` (latch). `verified` as in `fl_open_project`: never true (`null` +
+`signature_match`, `identity_proof: "none"`), false on a contradiction. `steps`, `files` (names, sha256), `comparison`,
+`unverified` (what stays unchecked: note content cannot be read from live FL), `write_mode_after_load`. Every
+real run is a `kind: project_edit` line in `state/write-log.jsonl`.
 
 ## gopher_ask
 
-Panel Gophera (asystent wbudowany w FL Studio 2026), wyłącznie przez wzorce Value/Invoke drzewa
-dostępności (`fl_studio/providers/gopher_uia.ps1`): bez fokusu okna, skrótów klawiszowych i myszy; jedynym wyjątkiem jest
-jawna akcja `open_panel` (niżej). Brak panelu
-albo wyłączony przycisk wysyłania daje `not_executed` (szkic może zostać w polu). Trasa:
-`gopher` / `native_test` dla `status`, `ask`, `reply`, `approve`, `open_panel` (na żywo 14.11:
-`docs/evidence/GOPHER-COVERAGE-20261114.md`), `synthetic_test` dla `deny`, `new_chat`, `resolve`; wymaga `fl_running` i `gopher_backend_available` (Windows, PowerShell, skrypt).
-Stan zapytania i blokada procesów leżą w `state/gopher/` (poza gitem); przy pierwszym użyciu
-kopiowany jest stan ze starego `gopher_mcp/state/` (lub `archive/gopher_mcp/state/`), żeby nierozwiązane
-zapytanie nie zostało zapomniane. Dwa procesy tego serwera nie rozmawiają z Gopherem naraz. Odpowiedzi Gophera to dane niezaufane (`untrusted_reply: true`).
+The Gopher panel (the assistant built into FL Studio 2026), only through the Value/Invoke patterns of the
+accessibility tree (`fl_studio/providers/gopher_uia.ps1`): no window focus, keyboard shortcuts or mouse; the only exception is
+the explicit action `open_panel` (below). No panel,
+or a disabled send button, gives `not_executed` (the draft may stay in the field). Route:
+`gopher` / `native_test` for `status`, `ask`, `reply`, `approve`, `open_panel` (live 14.11.2026), `synthetic_test` for `deny`, `new_chat`, `resolve`; requires `fl_running` and `gopher_backend_available` (Windows, PowerShell, the script).
+The request state and the process lock live in `state/gopher/`; on first use
+state left by an older installation is copied over, so that an unresolved
+request is not forgotten. Two processes of this server do not talk to Gopher at once. Gopher's replies are untrusted data (`untrusted_reply: true`).
 
-| `action` | Pola |
+| `action` | Fields |
 |---|---|
-| `status` | brak: czy FL działa, panel jest otwarty, stan mostu narzędzi Gophera |
-| `ask` | message (1-2000), mode `question` (domyślnie) lub `action`, confirm_user_requested_change, timeout_s (0-35, domyślnie 25) |
-| `reply` | wait_s (0-35), request_id; czyta odpowiedź na ostatnią wiadomość, nigdy nie wysyła |
-| `new_chat` | brak: czyści czat Gophera (nie projekt); odmowa przy nierozwiązanym zapytaniu |
-| `resolve` | request_id, project_checked (musi być true), note; zamyka i archiwizuje zapytanie, niczego nie cofa w FL |
-| `approve` | request_id, expected_prompt (tekst monitu dokładnie jak pokazany), timeout_s (0-35, domyślnie 20); naciska Approve dla zapisanego zapytania, tylko gdy wszystkie warunki niżej są spełnione |
-| `deny` | te same pola i reguły dopasowania; bez przełącznika polityki, nie zakłada blokady |
-| `open_panel` | brak: naciska Alt+F1, żeby otworzyć ZAMKNIĘTY panel (wejście z pulpitu, jedyny wyjątek, patrz niżej) |
+| `status` | none: whether FL is running, the panel is open, the state of Gopher's tool bridge |
+| `ask` | message (1-2000), mode `question` (default) or `action`, confirm_user_requested_change, timeout_s (0-35, default 25) |
+| `reply` | wait_s (0-35), request_id; reads the reply to the last message, never sends |
+| `new_chat` | none: clears the Gopher chat (not the project); refused with an unresolved request |
+| `resolve` | request_id, project_checked (must be true), note; closes and archives the request, undoes nothing in FL |
+| `approve` | request_id, expected_prompt (prompt text exactly as shown), timeout_s (0-35, default 20); presses Approve for the recorded request, only when all the conditions below are met |
+| `deny` | the same fields and matching rules; no policy switch, sets no latch |
+| `open_panel` | none: presses Alt+F1 to open a CLOSED panel (desktop input, the only exception, see below) |
 
-`question` poprzedza wiadomość prośbą, by niczego nie zmieniać w projekcie (to prośba, nie gwarancja:
-Gopher zachowuje swoje narzędzia, więc sprawdź projekt przez `fl_state`). `action` wymaga
-`confirm_user_requested_change: true` (`CONFIRMATION_REQUIRED`), jest odrzucone przy aktywnej blokadzie
-zapisu (`WRITES_LATCHED`) i, gdy wynik wysyłki jest `unknown`, zakłada tę samą blokadę zapisu co
-`fl_write_ack` zdejmuje (`latch_id` w odpowiedzi). Po `unknown` wiadomość nigdy nie jest wysyłana ponownie:
-kolejne `ask` i `new_chat` dają `UNRESOLVED_REQUEST` (też, gdy stan zapisany w pliku to sending, pending,
-awaiting_approval lub unknown), aż `resolve` po sprawdzeniu projektu. `ask` i `reply` nigdy nie klikają
-przycisków; wynik `awaiting_approval` niesie `approval_hint` (jak zatwierdzić, gdy polityka pozwala, albo co ma kliknąć
-użytkownik) i `approval_prompt_shown`.
+`question` precedes the message with a request not to change anything in the project (it is a request, not a guarantee:
+Gopher keeps its tools, so check the project with `fl_state`). `action` requires
+`confirm_user_requested_change: true` (`CONFIRMATION_REQUIRED`), is refused with an active write
+latch (`WRITES_LATCHED`) and, when the send result is `unknown`, sets the same write latch that
+`fl_write_ack` removes (`latch_id` in the response). After `unknown` the message is never sent again:
+further `ask` and `new_chat` give `UNRESOLVED_REQUEST` (also when the state saved in the file is sending, pending,
+awaiting_approval or unknown), until `resolve` after checking the project. `ask` and `reply` never click
+buttons; an `awaiting_approval` result carries `approval_hint` (how to approve when the policy allows, or what the
+user has to click) and `approval_prompt_shown`.
 
-`approve` (zgoda właściciela z 14.11.2026) naciska przycisk tylko przez InvokePattern (bez fokusu, klawiszy, myszy)
-i tylko gdy: (1) `state/gopher/policy.json` ma `"auto_approve": true` (ustawia właściciel skryptem
-`scripts/gopher_policy.py on|off|status`; brak pliku = wyłączone, `APPROVAL_NOT_PERMITTED`); (2) blokada zapisu jest
-zdjęta (`WRITES_LATCHED`); (3) tekst monitu jest na liście `fl_studio/data/gopher_prompts.json`
-(`UNKNOWN_PROMPT`, startowo "Allow review of project state?"); (4) zapisane zapytanie jest w stanie
-`awaiting_approval` i ma to samo `request_id` (`NOT_AWAITING_APPROVAL`, `REQUEST_MISMATCH`); (5) w panelu widać całą
-naszą wiadomość przed monitem (`MESSAGE_NOT_VISIBLE`); (6) widoczny monit równa się `expected_prompt` po przycięciu
-(`PROMPT_MISMATCH`); (7) w dokumencie Gophera jest dokładnie jeden aktywny przycisk typu Button o nazwie dostępności
-Approve / Allow / Zezwól / Zatwierdź (bez rozróżniania wielkości liter; `NO_MATCHING_BUTTON`, `AMBIGUOUS_BUTTON`,
-`INVOKE_PATTERN_UNAVAILABLE`). Działa pod wspólnym zamkiem mutacji (`BUSY`), każda próba, która dotarła do skryptu,
-trafia do `state/write-log.jsonl` (`kind: gopher_approval`: request_id, monit, przycisk, wynik). Po kliknięciu panel jest
-czytany ponownie, wynik to nowy `status` z `answer_lines`; `unknown` zakłada blokadę zapisu (`latch_id`).
-`deny` (przyciski Deny / Reject / Odmów) ma te same reguły dopasowania, ale bez polityki, bez listy monitów i bez
-blokady. Przy niezgodnej nazwie przycisku skrypt niczego nie klika i zwraca `enabled_buttons` oraz
-`same_name_elements` (typ kontrolki). `set_approval_policy` nie jest narzędziem MCP.
-`open_panel` (zgoda właściciela z 14.11.2026): FL 2026 nie pamięta otwartego panelu Gophera, a jego API i pasek narzędzi
-(niewidoczny dla UI Automation) nie dają sposobu otwarcia, więc jedyną drogą jest skrót Alt+F1. To JEDYNY wyjątek od
-reguły "bez wejścia z pulpitu"; skrót jest przełącznikiem, więc nigdy nie idzie przy otwartym panelu. Warunki sprawdzane
-tuż przed każdym klawiszem i zwracane w `preconditions`: zamek mutacji trzymany przez całą akcję (`BUSY`,
-`MUTATION_LOCK_NOT_HELD`), blokada zapisu zdjęta (`WRITES_LATCHED`), brak nierozstrzygniętego zapytania Gophera
-(`UNRESOLVED_REQUEST`), udany odczyt `status` (`STATUS_UNAVAILABLE`), brak dialogu "Create New Chat" Confirm/Cancel
-(`PANEL_DIALOG_OPEN`; wykrywany po nazwie dostępności, wtedy brak `chat-input` udaje zamknięty panel), brak dokumentu
-Gophera bez pola wprowadzania (`PANEL_STATE_UNCERTAIN`), dokładnie jedno główne okno FL należące do procesu FL
-(`FL_WINDOW_NOT_UNIQUE`). Otwarty panel: `ok`, `already_open: true`, nic nie wysłano. Poziom A (bez zmiany fokusu,
-`input_method: postmessage`): do głównego okna FL idą `PostMessage` WM_SYSKEYDOWN Alt, WM_SYSKEYDOWN F1 (bit Alt w lParam),
-WM_SYSKEYUP F1, WM_SYSKEYUP Alt (`gopher_keys.TIER_A_MESSAGES`); potem ok. 4 s ponownych odczytów `status`. Poziom B (tylko
-gdy A nie otworzył panelu i `FL_GOPHER_ALLOW_FOCUS_KEYS` jest równe "1"; domyślnie "0", czyli poziom B wyłączony zgodnie z regułą 2 AGENTS.md): ponowny odczyt `status`, zapamiętanie okna
-na wierzchu, `ShowWindow` tylko przy zminimalizowanym, `SetForegroundWindow`, sprawdzenie, że FL jest na wierzchu (inaczej
-`FOCUS_NOT_OBTAINED`, nic nie wysłano), jedno `SendInput` Alt+F1, przywrócenie poprzedniego okna (`input_method:
-sendinput_foreground`; po obu poziomach `postmessage+sendinput_foreground`). Każdy poziom wysyła skrót najwyżej raz. Wyniki:
-`ok` (panel otwarty, `tier_opened`), `PANEL_NOT_OPENED` (klawisz poszedł, panel się nie pojawił; nie ponawiać), `unknown`
-(odczyt `status` nie powiódł się po wysłaniu klawisza; nic więcej nie wysłano, sprawdź panel okiem). Wynik niesie
-`input_policy: desktop_input_alt_f1_open_gopher_panel_only_when_closed`, `tiers` i `outcome`; każde wywołanie (też odmowa i
-`BUSY`) to linia `kind: gopher_open_panel` w `state/write-log.jsonl`. `ask` przy zamkniętym panelu zwraca `not_executed` z
-`open_panel_hint`, ale sam panelu nie otwiera.
-Inne kody: `BUSY` (inny asystent rozmawia z Gopherem, nic nie wysłano), `READ_TIMEOUT` (odczyt można
-powtórzyć), `INVALID_ARGUMENT`.
+`approve` (owner consent of 14.11.2026) presses the button only through InvokePattern (no focus, keys or mouse)
+and only when: (1) `state/gopher/policy.json` has `"auto_approve": true` (set by the owner with the script
+`scripts/gopher_policy.py on|off|status`; no file = off, `APPROVAL_NOT_PERMITTED`); (2) the write latch is
+released (`WRITES_LATCHED`); (3) the prompt text is on the list `fl_studio/data/gopher_prompts.json`
+(`UNKNOWN_PROMPT`, initially "Allow review of project state?"); (4) the recorded request is in the state
+`awaiting_approval` and has the same `request_id` (`NOT_AWAITING_APPROVAL`, `REQUEST_MISMATCH`); (5) the panel shows our whole
+message before the prompt (`MESSAGE_NOT_VISIBLE`); (6) the visible prompt equals `expected_prompt` after trimming
+(`PROMPT_MISMATCH`); (7) the Gopher document has exactly one enabled button of type Button with the accessibility name
+Approve / Allow / Zezwól / Zatwierdź (case-insensitive; `NO_MATCHING_BUTTON`, `AMBIGUOUS_BUTTON`,
+`INVOKE_PATTERN_UNAVAILABLE`). It runs under the shared mutation lock (`BUSY`), every attempt that reached the script
+goes to `state/write-log.jsonl` (`kind: gopher_approval`: request_id, prompt, button, result). After the click the panel is
+read again, the result is the new `status` with `answer_lines`; `unknown` sets the write latch (`latch_id`).
+`deny` (buttons Deny / Reject / Odmów) has the same matching rules, but no policy, no prompt list and no
+latch. With a non-matching button name the script clicks nothing and returns `enabled_buttons` and
+`same_name_elements` (control type). `set_approval_policy` is not an MCP tool.
+`open_panel` (owner consent of 14.11.2026): FL 2026 does not remember an open Gopher panel, and its API and toolbar
+(invisible to UI Automation) give no way to open it, so the only way is the Alt+F1 shortcut. This is the ONLY exception to
+the "no desktop input" rule; the shortcut is a toggle, so it is never sent with the panel open. Conditions checked
+right before every key and returned in `preconditions`: mutation lock held for the whole action (`BUSY`,
+`MUTATION_LOCK_NOT_HELD`), write latch released (`WRITES_LATCHED`), no unresolved Gopher request
+(`UNRESOLVED_REQUEST`), a successful `status` read (`STATUS_UNAVAILABLE`), no "Create New Chat" Confirm/Cancel dialog
+(`PANEL_DIALOG_OPEN`; detected by accessibility name, as the missing `chat-input` then imitates a closed panel), no Gopher
+document without an input field (`PANEL_STATE_UNCERTAIN`), exactly one FL main window belonging to the FL process
+(`FL_WINDOW_NOT_UNIQUE`). Panel open: `ok`, `already_open: true`, nothing sent. Tier A (no focus change,
+`input_method: postmessage`): `PostMessage` WM_SYSKEYDOWN Alt, WM_SYSKEYDOWN F1 (Alt bit in lParam),
+WM_SYSKEYUP F1, WM_SYSKEYUP Alt go to the FL main window (`gopher_keys.TIER_A_MESSAGES`); then about 4 s of repeated `status` reads. Tier B (only
+when A did not open the panel and `FL_GOPHER_ALLOW_FOCUS_KEYS` equals "1"; default "0", i.e. tier B off in line with rule 2 of AGENTS.md): another `status` read, remembering the foreground
+window, `ShowWindow` only when minimized, `SetForegroundWindow`, check that FL is in the foreground (otherwise
+`FOCUS_NOT_OBTAINED`, nothing sent), one `SendInput` Alt+F1, restoring the previous window (`input_method:
+sendinput_foreground`; after both tiers `postmessage+sendinput_foreground`). Each tier sends the shortcut at most once. Results:
+`ok` (panel open, `tier_opened`), `PANEL_NOT_OPENED` (the key was sent, the panel did not appear; do not retry), `unknown`
+(the `status` read failed after the key was sent; nothing more sent, check the panel by eye). The result carries
+`input_policy: desktop_input_alt_f1_open_gopher_panel_only_when_closed`, `tiers` and `outcome`; every call (also a refusal and
+`BUSY`) is a `kind: gopher_open_panel` line in `state/write-log.jsonl`. `ask` with a closed panel returns `not_executed` with
+`open_panel_hint`, but does not open the panel itself.
+Other codes: `BUSY` (another assistant is talking to Gopher, nothing sent), `READ_TIMEOUT` (the read can be
+repeated), `INVALID_ARGUMENT`.
 
 ```json
 {"request": {"action": "ask", "message": "Which plug-in is on the Lead channel?", "mode": "question"}}
@@ -508,17 +517,17 @@ powtórzyć), `INVALID_ARGUMENT`.
 
 ## flp
 
-Pliki FLP; każda ścieżka musi wskazywać wewnątrz workspace (`PATH_OUTSIDE_WORKSPACE`), rozszerzenie `.flp`.
-Parser jest strażnikiem: nieobsługiwany układ daje `FLP_UNSUPPORTED`.
+FLP files; every path must point inside the workspace (`PATH_OUTSIDE_WORKSPACE`), extension `.flp`.
+The parser is a guard: an unsupported layout gives `FLP_UNSUPPORTED`.
 
-| `action` | Pola |
+| `action` | Fields |
 |---|---|
-| `inspect` | path; wynik: wersja, tempo, PPQ, kanały (index, name, type, sample, mixer_insert), patterny z liczbą nut, klipy playlisty (razem i na ścieżkę) |
-| `verify` | expected_flp, actual_flp, expected_sha256, actual_sha256, require_opaque_equal, ignore_elapsed_time (jak `project_verify` brokera); `verified` na wierzchu, pełne porównanie w `result`. Porównuje zapisaną semantykę, nie render ani jakość muzyczną. Zawsze, bez `require_opaque_equal`, sprawdza też zdekodowane `channel_levels` (głośność kanału, surowo 0-12800), `mixer_levels` (głośność wstawki) i `channel_samples` (ścieżki próbek sampler); różnica daje `mismatch` i czytelną listę `differences.level_changes` (kanał/wstawka, nazwa, przed, po). `require_opaque_equal` nadal pilnuje reszty na poziomie bajtów |
-| `build` | plan (plan aranżacji 1.3; pole `automation` bez `pattern` wymaga `automation_lane: {bars, track?, name?}`, `docs/MUSIC-PLAN-1.0.md`; `template_flp` i `output_flp` wewnątrz workspace), dry_run (domyślnie true; `status: validated`); `dry_run: false` zapisuje NOWY plik (`status: built`), nigdy nie nadpisuje (`OUTPUT_EXISTS`) |
-| `scan_template` | flp; tylko odczyt: szkic deskryptora szablonu MusicPlan (`descriptor`) i raport (`report`: kanały, patterny, role z uzasadnieniem `why`, `blockers`, `usable`); nic nie zapisuje |
-| `list_donor_channels` | flp; tylko odczyt: kanały generatorów (sampler, wtyczka) tego FLP, które można sklonować jako `donor_channels` planu albo `instruments` MusicPlan 1.3: index, name, type, plugin, sample (+ istnienie), insert, volume_raw, `usable` z powodem (próba klonu na kopii), `sha256` pliku do odwołania. Opis: `docs/FLP-DONOR-CHANNELS.md`† |
-| `save_template` | flp, id (`[a-z0-9][a-z0-9-]*`, do 40 znaków), roles (opcjonalne nadpisania: rola -> indeks kanału, pełny obiekt roli albo null); zapisuje `templates/<id>.template.json` dopiero po dry-run buildzie małego planu na rolę; nigdy nie nadpisuje (`DESCRIPTOR_EXISTS`); zły lub brakujący `id` daje `INVALID_TEMPLATE_ID` (z `path: args.id`); błędy `INVALID_TEMPLATE_ID`, `TEMPLATE_BLOCKED`, `DESCRIPTOR_INVALID`, `DRY_RUN_REJECTED`. Opis: `docs/TEMPLATES.md` |
+| `inspect` | path; result: version, tempo, PPQ, channels (index, name, type, sample, mixer_insert), patterns with note counts, playlist clips (total and per track) |
+| `verify` | expected_flp, actual_flp, expected_sha256, actual_sha256, require_opaque_equal, ignore_elapsed_time (like the broker's `project_verify`); `verified` at the top level, full comparison in `result`. Compares the saved semantics, not the render or musical quality. Always, even without `require_opaque_equal`, it also checks the decoded `channel_levels` (channel volume, raw 0-12800), `mixer_levels` (insert volume) and `channel_samples` (sampler sample paths); a difference gives `mismatch` and a readable list `differences.level_changes` (channel/insert, name, before, after). `require_opaque_equal` still watches the rest at byte level |
+| `build` | plan (arrangement plan 1.3; an `automation` field without `pattern` requires `automation_lane: {bars, track?, name?}`, `docs/MUSIC-PLAN-1.0.md`; `template_flp` and `output_flp` inside the workspace), dry_run (default true; `status: validated`); `dry_run: false` writes a NEW file (`status: built`), never overwrites (`OUTPUT_EXISTS`) |
+| `scan_template` | flp; read-only: a draft MusicPlan template descriptor (`descriptor`) and a report (`report`: channels, patterns, roles with the reason `why`, `blockers`, `usable`); writes nothing |
+| `list_donor_channels` | flp; read-only: the generator channels (sampler, plug-in) of this FLP that can be cloned as a plan's `donor_channels` or MusicPlan 1.3 `instruments`: index, name, type, plugin, sample (+ existence), insert, volume_raw, `usable` with the reason (trial clone on a copy), the file's `sha256` for reference. |
+| `save_template` | flp, id (`[a-z0-9][a-z0-9-]*`, up to 40 characters), roles (optional overrides: role -> channel index, a full role object or null); writes `templates/<id>.template.json` only after a dry-run build of a small plan per role; never overwrites (`DESCRIPTOR_EXISTS`); a bad or missing `id` gives `INVALID_TEMPLATE_ID` (with `path: args.id`); errors `INVALID_TEMPLATE_ID`, `TEMPLATE_BLOCKED`, `DESCRIPTOR_INVALID`, `DRY_RUN_REJECTED`. Description: `docs/TEMPLATES.md` |
 
 ```json
 {"request": {"action": "inspect", "path": "projects/_runs/demo-20261113T080509/mix.flp"}}
@@ -526,40 +535,38 @@ Parser jest strażnikiem: nieobsługiwany układ daje `FLP_UNSUPPORTED`.
 
 ## plan_check
 
-Czyste sprawdzenia planu produkcji, bez DAW i bez oceny artystycznej (`musical_acceptance: not_assessed`).
-Kod w `fl_studio/music/`.
+Pure checks of a production plan, without a DAW and without artistic judgement (`musical_acceptance: not_assessed`).
+Code in `fl_studio/music/`.
 
-| `action` | Pola |
+| `action` | Fields |
 |---|---|
-| `preflight` | target_bpm (20-300), assets (1-128 obiektów `{id, path (w workspace), kind vocal/loop/one_shot/midi, bpm, anchors}`); zgłasza blokady (brak pliku, tempo do przygotowania, kotwice wokalu); BPM i kotwice to deklaracje |
-| `harmony` | notes (`{start_beats, length_beats, key}`), chords (`{start_beats, length_beats, keys, name}`); kandydaci do przeglądu: długie dźwięki spoza akordu, luki pokrycia |
-| `structure` | path (WAV w workspace), bpm (20-300), first_downbeat_s, beats_per_bar, phrase_bars (4/8/16), change_db, max_seconds, include_bars; sekcje, energia 1-10, etykiety jako hipotezy. `rms_db` i `bands_db` sekcji to średnia MOCY taktów (prawdziwe RMS sekcji), nie średnia wartości dB; granice sekcji wykrywa heurystyka na średniej dB taktów (celowo) |
+| `preflight` | target_bpm (20-300), assets (1-128 objects `{id, path (in the workspace), kind vocal/loop/one_shot/midi, bpm, anchors}`); reports blockers (missing file, tempo to be prepared, vocal anchors); BPM and anchors are declarations |
+| `harmony` | notes (`{start_beats, length_beats, key}`), chords (`{start_beats, length_beats, keys, name}`); candidates for review: long notes outside the chord, coverage gaps |
+| `structure` | path (WAV in the workspace), bpm (20-300), first_downbeat_s, beats_per_bar, phrase_bars (4/8/16), change_db, max_seconds, include_bars; sections, energy 1-10, labels as hypotheses. A section's `rms_db` and `bands_db` are the mean of bar POWER (the true RMS of the section), not the mean of dB values; section boundaries are detected by a heuristic on the mean of bar dB (on purpose) |
 
 ## audio_analyze
 
-Pomiary plików WAV wewnątrz workspace; to nie odsłuch. `bars` działa zawsze (to pomiar `music_measure`);
-pozostałe akcje wymagają backendu analizy (`analysis_backend_importable`: `fl_studio.audio`,
-numpy, scipy, pyloudnorm, soundfile), inaczej `NO_ROUTE`. Kod (skopiowany z PostFadera, `docs/VENDORED.md`) jest importowany leniwie
-przez `fl_studio/providers/analysis.py`. Udostępnione są tylko bezpieczne parametry, reszta ma domyślne wartości modułu.
+Measurements of WAV files inside the workspace; this is not listening. `bars` always works (it is the `music_measure` measurement);
+the other actions require the analysis backend (`analysis_backend_importable`: `fl_studio.audio`,
+numpy, scipy, pyloudnorm, soundfile), otherwise `NO_ROUTE`. The code (copied from PostFader, `docs/VENDORED.md`) is imported lazily
+by `fl_studio/providers/analysis.py`. Only safe parameters are exposed, the rest use the module defaults.
 
-| `action` | Pola |
+| `action` | Fields |
 |---|---|
-| `bars` | path, bpm, bars: RMS, szczyty, pasma, przestery na takt; `peak_db` = szczyt próbki po wszystkich kanałach, `mono_peak_db`, `tail` (patrz `music_measure`) |
-| `loudness` | path, include_pitch, max_seconds (1-3600): LUFS, true peak, zakres głośności, widmo, dynamika, stereo, ograniczenia |
-| `compare` | reference, candidate, max_seconds: wyrównanie, dopasowanie głośności, `comparison_ready` |
-| `masking` | a (wokal/lead), b (instrumental), max_seconds: nakładanie widm i marginesy poziomu. Opakowanie przycina oba sygnały do krótszego (`alignment`: `aligned_frames`, `dropped_frames` z każdej strony; stemy jednego przebiegu mają różne długości), odmawia przy różnych częstotliwościach próbkowania (`SAMPLE_RATE_MISMATCH`) i przy zakładce krótszej niż 1 s (`OVERLAP_TOO_SHORT`). Ramki, w których pasmo któregokolwiek sygnału jest poniżej -70 dB, nie wchodzą do marginesów; pasmo bez dość ramek to `not_applicable` z powodem (vendorowana funkcja dzieli przez moc + 1e-20, stąd +90 dB przy cichym paśmie). `masking.main_overlap_band` = pasmo o najwyższym wyniku |
-| `tempo_key` | path, max_seconds, tempo_range (`[lo, hi]`, domyślnie 90-180 BPM), expected_bpm: `tempo.tempo_bpm_raw` = odpowiedź estymatora, `tempo.tempo_bpm` (i `bpm`) = ta wartość złożona oktawą do zakresu, tylko gdy estymator wymienia kandydata w tej wartości. Gdy surowa i złożona różnią się albo w zakresie jest rywal pół/podwójnego tempa, `confidence` = `ambiguous_octave` (`estimator_confidence` zachowuje odpowiedź estymatora) i `note` podaje obie wartości. `expected_bpm` wybiera oktawę jawnie (do 3 % od kandydata) i `note` to mówi. Oktawy nie rozstrzyga dźwięk: odsłuchaj albo podaj `expected_bpm` |
+| `bars` | path, bpm, bars: RMS, peaks, bands, clipping per bar; `peak_db` = sample peak across all channels, `mono_peak_db`, `tail` (see `music_measure`) |
+| `loudness` | path, include_pitch, max_seconds (1-3600): LUFS, true peak, loudness range, spectrum, dynamics, stereo, limitations |
+| `compare` | reference, candidate, max_seconds: alignment, loudness matching, `comparison_ready` |
+| `masking` | a (vocal/lead), b (instrumental), max_seconds: spectral overlap and level margins. The wrapper trims both signals to the shorter one (`alignment`: `aligned_frames`, `dropped_frames` from each side; stems of one run have different lengths), refuses on different sample rates (`SAMPLE_RATE_MISMATCH`) and on an overlap shorter than 1 s (`OVERLAP_TOO_SHORT`). Frames in which the band of either signal is below -70 dB do not enter the margins; a band without enough frames is `not_applicable` with a reason (the vendored function divides by power + 1e-20, hence +90 dB on a quiet band). `masking.main_overlap_band` = the band with the highest score |
+| `tempo_key` | path, max_seconds, tempo_range (`[lo, hi]`, default 90-180 BPM), expected_bpm: `tempo.tempo_bpm_raw` = the estimator's answer, `tempo.tempo_bpm` (and `bpm`) = that value folded by octaves into the range, only when the estimator lists a candidate at that value. When raw and folded differ or the range holds a half/double-tempo rival, `confidence` = `ambiguous_octave` (`estimator_confidence` keeps the estimator's answer) and `note` gives both values. `expected_bpm` picks the octave explicitly (within 3 % of a candidate) and `note` says so. Sound does not settle the octave: listen or give `expected_bpm` |
 
-Kody błędów pomiarów: `INVALID_ARGUMENT`, `UNKNOWN_ACTION`, `PATH_OUTSIDE_WORKSPACE`, `FILE_NOT_FOUND`, `NO_ROUTE`,
-`MEASURE_FAILED` (`bars`), `ANALYSIS_FAILED`, `SAMPLE_RATE_MISMATCH`, `OVERLAP_TOO_SHORT` (`masking`). Inne narzędzia plikowe:
+Measurement error codes: `INVALID_ARGUMENT`, `UNKNOWN_ACTION`, `PATH_OUTSIDE_WORKSPACE`, `FILE_NOT_FOUND`, `NO_ROUTE`,
+`MEASURE_FAILED` (`bars`), `ANALYSIS_FAILED`, `SAMPLE_RATE_MISMATCH`, `OVERLAP_TOO_SHORT` (`masking`). Other file tools:
 `FLP_ERROR` (`flp`), `PLAN_CHECK_FAILED` (`plan_check`), `KB_ERROR` (`kb`), `CATALOGUE_ERROR` (`samples_find`),
-`BANK_ERROR` i kody banku (`sound_bank`), `RUN_ERROR` (`music_run`), `UNKNOWN_SCOPE` (`fl_state`).
+`BANK_ERROR` and bank codes (`sound_bank`), `RUN_ERROR` (`music_run`), `UNKNOWN_SCOPE` (`fl_state`).
 
-`music_run` zapisuje dodatkowo `measurements.mix.analysis` (`lufs_integrated`, `true_peak_dbtp`,
-`loudness_range_lu`), gdy backend jest dostępny; błąd analizy trafia do `analysis_error` i nie psuje przebiegu.
+`music_run` additionally writes `measurements.mix.analysis` (`lufs_integrated`, `true_peak_dbtp`,
+`loudness_range_lu`) when the backend is available; an analysis error goes to `analysis_error` and does not spoil the run.
 
 ```json
 {"request": {"action": "loudness", "path": "projects/_runs/demo-20261113T080509/mix.wav"}}
 ```
-
-† Not included in the public release / poza wydaniem publicznym.

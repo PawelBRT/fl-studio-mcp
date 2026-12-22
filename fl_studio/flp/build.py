@@ -769,6 +769,8 @@ def build(plan: dict, base_dir: Path | None = None,
             raise PlanError("INVALID_VALUE", "source is required", cid)
         pos = int((bar_start - 1) * ticks_per_bar)
         length = int(round(bars * ticks_per_bar))
+        if pos < 0 or pos + length > 0xFFFFFFFF:
+            raise PlanError('INVALID_VALUE', 'clip position and length must fit the 32-bit tick range of the file', cid)
         counter += 1
         entry = {"id": cid, "track": track, "position_ticks": pos, "length_ticks": length}
         if set(src) == {"new_pattern"}:

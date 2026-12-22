@@ -1,76 +1,76 @@
-# Research referencji, nut, MIDI i oryginalnych brzmień
+# Research of references, sheet music, MIDI and original sounds
 
-Procedura dla modeli i osób uczących się produkcji. Wymaga rzeczywistego researchu;
-samo wygenerowanie zapytań nie jest wyszukaniem źródeł.
+A procedure for models and people learning production. It requires real research;
+merely generating queries is not searching for sources.
 
-## Co ustalamy przed analizą
+## What we settle before analysis
 
-Wykonawca, tytuł, dokładna wersja (radio/extended/remix/remaster), plik lub URL,
-znacznik czasu oraz cecha, która interesuje użytkownika. Różne wydania mogą mieć
-inne tempo, strukturę, wokal, strojenie i master. Pełny hash identyfikuje lokalny plik.
+Artist, title, exact version (radio/extended/remix/remaster), file or URL,
+timestamp and the trait the user is interested in. Different releases may have
+a different tempo, structure, vocal, tuning and master. A full hash identifies a local file.
 
-## Dwie równoległe ścieżki
+## Two parallel tracks
 
-1. Analiza nagrania: frazy, groove, nuty, harmonia, bas, obwiednia, rejestr,
-   jasność, modulacje i efekty. Zapisuj niepewność transkrypcji i separacji.
-2. Research źródeł: credits wydania i wydawcy, wywiad producenta/inżyniera,
-   oficjalny breakdown, opublikowany projekt/stemy/MIDI, nuty, remake edukacyjny.
+1. Analysis of the recording: phrases, groove, notes, harmony, bass, envelope, register,
+   brightness, modulation and effects. Record the uncertainty of transcription and separation.
+2. Source research: release and publisher credits, producer/engineer interview,
+   official breakdown, published project/stems/MIDI, sheet music, educational remake.
 
-Przykładowe zapytania: artysta + tytuł + wersja + "producer interview", "making of",
-"project breakdown", "MIDI", "sheet music", "synth preset". Używaj też języka
-artysty i nazw producentów. W narzędziu `reference_research_plan` otrzymasz
-brief dla wybranych fragmentów; model wykonuje wyszukiwanie w przeglądarce.
+Example queries: artist + title + version + "producer interview", "making of",
+"project breakdown", "MIDI", "sheet music", "synth preset". Also use the artist's
+language and producers' names. In the `reference_research_plan` tool you get
+a brief for selected fragments; the model performs the search in a browser.
 
-## Hierarchia dowodów
+## Hierarchy of evidence
 
-- Wypowiedź autora o konkretnym utworze/presie lub oryginalny projekt: silny dowód
-  dla tej wersji, ale zanotuj datę i dokładny zakres wypowiedzi.
-- Credits potwierdzają autorstwo/wykonawstwo w danym wydaniu, nie cały sprzęt.
-- Remake/tutor pokazuje sposób uzyskania podobnego brzmienia, nie dowodzi
-  instrumentu oryginalnego nagrania.
-- Lista sprzętu studia/artysty nie dowodzi użycia każdego urządzenia w tym utworze.
-- Rozpoznanie brzmienia ze słuchu/modelu jest hipotezą do porównania A/B.
+- An author's statement about a specific track/preset, or the original project: strong evidence
+  for that version, but note the date and exact scope of the statement.
+- Credits confirm authorship/performance on a given release, not all the equipment.
+- A remake/tutorial shows a way to get a similar sound, it does not prove
+  the instrument of the original recording.
+- A list of studio/artist gear does not prove that every device was used on this track.
+- Recognizing a sound by ear/model is a hypothesis to be compared A/B.
 
-Dla twierdzenia zapisuj: treść, źródło i fragment/timestamp, data sprawdzenia,
-wersja utworu, confirmed/reported/hypothesis/unknown, a także co je obaliłoby.
-Sprzeczne informacje zachowaj z pochodzeniem; nie wybieraj pewnie brzmiącej.
+For a claim record: content, source and fragment/timestamp, date checked,
+track version, confirmed/reported/hypothesis/unknown, and what would refute it.
+Keep conflicting information with its provenance; do not pick the one that sounds confident.
 
-## Czy z MP3 można wskazać dokładną wtyczkę?
+## Can the exact plug-in be named from an MP3?
 
-Można opisać cechy i zawężać rodzinę brzmień. Ten sam przebieg może powstać
-w różnych syntezatorach, być samplem albo warstwą; efekty, miks i stratny kodek
-usuwają część wskazówek. Sam MP3 nie niesie jednoznacznego identyfikatora wtyczki.
-Dokładna identyfikacja wymaga dodatkowego dowodu. Raport powinien oddzielać:
+You can describe traits and narrow down the sound family. The same waveform can arise
+in different synthesizers, be a sample or a layer; effects, the mix and a lossy codec
+remove some of the clues. An MP3 alone carries no unambiguous plug-in identifier.
+Exact identification requires additional evidence. A report should separate:
 
-1. źródło potwierdzone dokumentem;
-2. rodzinę syntezy i cechy oszacowane z dźwięku;
-3. proponowany lokalnie dostępny instrument i sposób rekonstrukcji;
-4. stopień podobieństwa odsłuchu i pozostałe różnice.
+1. a source confirmed by a document;
+2. the synthesis family and traits estimated from the sound;
+3. a proposed locally available instrument and method of reconstruction;
+4. the degree of similarity by ear and the remaining differences.
 
-Przykładowy brief brzmienia: krótki jasny akord, szybki atak, spadek filtra,
-lekko rozstrojone składowe, akcenty poza beatem. To wystarcza do sensownego
-szukania patcha; nie uprawnia do stwierdzenia konkretnego modelu sprzętu.
+Example sound brief: a short bright chord, fast attack, falling filter,
+slightly detuned components, accents off the beat. That is enough for a sensible
+search for a patch; it does not justify naming a specific hardware model.
 
-## MIDI i nuty z internetu
+## MIDI and sheet music from the internet
 
-Sprawdź źródło i warunki pobrania; nie kupuj bez zlecenia. MIDI backing track,
-transkrypcja fana i oryginalny eksport sesji to różne materiały. Przed importem:
+Check the source and download terms; do not buy without being asked. A MIDI backing track,
+a fan transcription and an original session export are different materials. Before importing:
 
-- zgodność wersji, metrum, tempa i początku frazy;
-- mapowanie ścieżek, kanałów, perkusji, program changes i transpozycji;
-- czy plik zawiera akordy/melodię/bas, czy tylko jeden głos;
-- błędne/zdublowane nuty, velocity, sustain, pitch-bend i długości;
-- odsłuch motywu w oczekiwanym miejscu referencji.
+- agreement of version, meter, tempo and phrase start;
+- mapping of tracks, channels, drums, program changes and transposition;
+- whether the file contains chords/melody/bass, or only one voice;
+- wrong/duplicated notes, velocity, sustain, pitch bend and lengths;
+- listening to the motif at the expected place in the reference.
 
-MIDI nie zawiera automatycznie oryginalnego presetu, efektów ani prawdziwego
-wokalu. Aktualny importer FLP nie zachowuje każdej możliwej automatyzacji/CC z SMF;
-kontroluj obsługiwany zakres i zapisuj pominięte informacje.
+MIDI does not automatically contain the original preset, effects or real
+vocal. The current FLP importer does not preserve every possible automation/CC from SMF;
+check the supported scope and record omitted information.
 
-## Kreatywne połączenie trzech lub czterech referencji
+## Creatively combining three or four references
 
-Wskaż zakres i rolę: A 00:35–00:51 groove, B 01:10–01:26 napięcie, C 02:00–02:16
-barwa basu, D 00:45–01:00 funkcja kontrmelodii. Potem zbuduj spójny nowy brief:
-jedno tempo docelowe, relacja harmonii/melodii, jeden rdzeń rytmiczny i paleta ról.
-Najpierw krótki wariant, potem pełna forma. Nie nakładaj niezmienionych fragmentów
-tylko dlatego, że mają podobne BPM/Camelot. Cel „inspiracja” wymaga własnych decyzji
-muzycznych; cel „rekonstrukcja” wymaga jawnego zakresu zgodności.
+State the range and role: A 00:35–00:51 groove, B 01:10–01:26 tension, C 02:00–02:16
+bass timbre, D 00:45–01:00 counter-melody function. Then build a coherent new brief:
+one target tempo, a harmony/melody relationship, one rhythmic core and a palette of roles.
+First a short variant, then the full form. Do not layer unchanged fragments
+just because they have a similar BPM/Camelot. An “inspiration” goal requires your own musical
+decisions; a “reconstruction” goal requires an explicit scope of fidelity.
