@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fl-studio-mcp-suite"
-# Kept in sync with fl_studio/__init__.py (__version__ = "0.2.1").
-version = "0.2.1"
+# Kept in sync with fl_studio/__init__.py (__version__ = "0.2.2").
+version = "0.2.2"
 description = "MCP server for FL Studio: FLP files, rendering, measurement and the knowledge base."
 readme = "README.md"
 license = { file = "LICENSE" }

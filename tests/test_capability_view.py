@@ -1,4 +1,5 @@
 """Size limits of the capabilities tool (real registry) and of the result guards (synthetic payloads)."""
+import collections
 import _paths  # noqa: F401  (puts the repo root on sys.path)
 import json
 import unittest
@@ -228,6 +229,24 @@ class TestToolGuards(unittest.TestCase):
         self.assertTrue(out["truncated"])
         self.assertLessEqual(limits.size(out), 4600)
         self.assertIn("[+", out["text"])
+
+
+class TestPredicatesAreEvaluatedOnce(unittest.TestCase):
+    def test_one_answer_asks_each_condition_once(self):
+        calls = collections.Counter()
+
+        def counted(name, value):
+            def check():
+                calls[name] += 1
+                return value
+            return check
+
+        predicates = {name: counted(name, True) for name in registry.DEFAULT_PREDICATES}
+        for arguments in ({}, {"tool": "fl_set"}, {"tool": "gopher_ask"}):
+            calls.clear()
+            self.assertTrue(cv.capabilities(predicates=predicates, **arguments)["ok"])
+            self.assertTrue(calls)
+            self.assertEqual(max(calls.values()), 1, (arguments, calls))
 
 
 if __name__ == "__main__":

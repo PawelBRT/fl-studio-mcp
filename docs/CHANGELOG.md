@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 (2026-12-22)
+
+- `capabilities` no longer times out: every live condition is checked once per answer (the overview listed the
+  processes once per route and took about 100 s; now 1-2 s).
+
 ## 0.2.1 (2026-12-22)
 
 - README: corrected the evidence figures (86 operations on a running FL Studio, 31 file and analysis tools) and the

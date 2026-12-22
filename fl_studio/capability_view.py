@@ -89,9 +89,35 @@ def operation_view(operation: registry.Operation, predicates: registry.Predicate
     return {"ok": True, "operation": registry.describe_operation(operation, predicates)}
 
 
+def _once(predicates: registry.Predicates | None) -> registry.Predicates:
+    """Each live condition is evaluated at most once per answer.
+
+    The overview asks about every route; ``fl_running`` alone lists the processes, so asking it per route took
+    about 100 s and the client gave up. A failing check stays unmet, as in ``registry``.
+    """
+    source = registry.DEFAULT_PREDICATES if predicates is None else predicates
+    seen: dict[str, bool] = {}
+
+    def lazy(name: str, check):
+        def evaluate() -> bool:
+            if name not in seen:
+                try:
+                    seen[name] = bool(check())
+                except Exception:  # noqa: BLE001 - a predicate that cannot answer is unmet
+                    seen[name] = False
+            return seen[name]
+        return evaluate
+
+    checks = {name: lazy(name, check) for name, check in source.items()}
+    if "fl_closed" in checks and "fl_running" in checks and predicates is None:
+        checks["fl_closed"] = lambda: not checks["fl_running"]()       # one process listing answers both
+    return checks
+
+
 def capabilities(tool: str | None = None, operation: str | None = None, detail: bool = False, *,
                  predicates: registry.Predicates | None = None, latch: Any = None) -> dict:
     """Dispatch on the arguments (see the module docstring). ``detail`` only matters without a filter."""
+    predicates = _once(predicates)
     known_tools = sorted({op.tool for op in registry.operations()})
     if not all(value is None or isinstance(value, str) for value in (tool, operation)):
         return _error("INVALID_ARGUMENT", "tool and operation must be strings")
