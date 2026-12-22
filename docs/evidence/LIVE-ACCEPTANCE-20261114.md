@@ -4,8 +4,8 @@
 
 
 Zgoda właściciela z 13.11 na otwieranie FL i projekty testowe. Projekt:
-`projects/_live-tests/20261114/live-trial2-scratch.flp`, kopia
-`projects/m1-eight-bars/p1/mix.flp` (projekt zbudowany poza FL: 9 patternów,
+`projects/_live-tests/20261114/live-trial2-scratch.flp`†, kopia
+`projects/m1-eight-bars/p1/mix.flp`† (projekt zbudowany poza FL: 9 patternów,
 FLEX-y, samplery). FL 26.1.7, transport MIDI. Skrypt: `scripts/live_trial2.py`.
 Po próbie FL i loopMIDI zamknięte. Dowody: `live-trial2-20261114-*.json`.
 
@@ -168,3 +168,5 @@ po; każde wywołanie MIDI 0,8–2 s).
 
 Nie sprawdzono: instrument z dawcy, którego stan wtyczki odwołuje się do
 zasobów spoza tego komputera; efekty miksera dawcy nie są kopiowane.
+
+† Not included in the public release / poza wydaniem publicznym.

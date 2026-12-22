@@ -211,3 +211,5 @@ na wyraźną prośbę właściciela.
    dokładnie narysowano. Bez nich automatyzacji w pliku nie da się zapisać (zob. `docs/FLP-DONOR-CHANNELS.md`).
 2. Ocena odsłuchowa studiów (model mierzy, ale nie słucha) i uwagi, które mają wejść do pętli sprzężenia zwrotnego.
 3. Wybór presetów i próbek z odsłuchu do banku brzmień oraz projekty-szablony (w tym Growler).
+
+Some files cited here are not included in the public release / część cytowanych plików jest poza wydaniem publicznym.

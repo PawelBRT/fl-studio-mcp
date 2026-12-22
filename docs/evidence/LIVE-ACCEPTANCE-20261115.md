@@ -1,7 +1,7 @@
 # Próba 15.11.2026: edycja nut w otwartym projekcie (Claude Code)
 
-Projekt testowy `projects/_live-tests/20261115/edit-loop-scratch.flp` (kopia
-`projects/m1-eight-bars/p6-donor/mix.flp`), FL 26.1.7, panel Gophera nieużywany.
+Projekt testowy `projects/_live-tests/20261115/edit-loop-scratch.flp`† (kopia
+`projects/m1-eight-bars/p6-donor/mix.flp`†), FL 26.1.7, panel Gophera nieużywany.
 Dowód: `raw/edit-loop-20261115.json`. Skrypt: `scripts/live_edit_loop.py`.
 
 ## Wynik
@@ -42,7 +42,7 @@ mogą pracować na zmianę.
 
 # Nagrywanie automatyzacji: działa, a zapis w pliku jest odczytany
 
-Kopia testowa `projects/_live-tests/20261115/blocked-ops-scratch.flp`. Dowód:
+Kopia testowa `projects/_live-tests/20261115/blocked-ops-scratch.flp`†. Dowód:
 `raw/automation-record-20261115-ordered.json`. Analiza przyczyn:
 `docs/BLOCKED-OPERATIONS-ANALYSIS.md`.
 
@@ -83,7 +83,7 @@ innych kontrolek są nieustalone.
 
 ## Automatyzacja na całą długość utworu (pas automatyzacji, MusicPlan 1.5)
 
-Plan `projects/m1-eight-bars/music-plan-auto-a.json` (automatyzacja bez `part`),
+Plan `projects/m1-eight-bars/music-plan-auto-a.json`† (automatyzacja bez `part`),
 render przy zamkniętym FL do `projects/m1-eight-bars/p8-lane/`, ze stemami.
 Wynik `run.json`: status `ok`, żadnego niezaliczonego sprawdzenia;
 `automation_lane`: wzorzec 10, ścieżka 7, 8 taktów, 3072 ticki, 113 zdarzeń.
@@ -101,8 +101,8 @@ To pomiar renderu, nie odsłuch. Sprawdzona jedna kontrolka: głośność insert
 
 ## Kompozyt `fl_set automation.record` przez narzędzie (próba 5a)
 
-Surowy zapis: `docs/evidence/raw/live-trial5a-20261115.json` (skrypt `scripts/live_trial5.py`, kopia robocza
-`projects/_live-tests/20261115/trial5-scratch.flp`). Kompozyt `fl.composite.automation.record` wywołany raz przez
+Surowy zapis: `docs/evidence/raw/live-trial5a-20261115.json`† (skrypt `scripts/live_trial5.py`, kopia robocza
+`projects/_live-tests/20261115/trial5-scratch.flp`†). Kompozyt `fl.composite.automation.record` wywołany raz przez
 wejście narzędzia `fl_set`. Siedem kroków w kolejności: precount wyłączony, odtwarzanie, nagrywanie włączone, zapis
 wartości, nagrywanie wyłączone, stop, precount przywrócony. Każdy krok zastosowany (`applied`), `verified: true` wszędzie
 poza krokiem "record value" (`verified: null`: mostek nie czyta zdarzenia z powrotem; jego własne dowody
@@ -117,7 +117,7 @@ kontrolka (głośność insertu); surowa `automation.record_value` zostaje `docu
 
 ## `plugin.param_option` krokowo (próba 5b)
 
-Surowe zapisy: `docs/evidence/raw/live-trial5b-20261115.json`, `docs/evidence/raw/live-trial5b2-20261115.json`.
+Surowe zapisy: `docs/evidence/raw/live-trial5b-20261115.json`†, `docs/evidence/raw/live-trial5b2-20261115.json`†.
 Kanał 4 FLEX, parametr 37 "Delay" (dwustanowy: opcje Off i On), `FL_BRIDGE_TIMEOUT=120`. Wywołania szły przez
 wewnętrzną ścieżkę zapisu z obniżonym progiem dowodu (wtedy żadne narzędzie MCP nie udostępniało operacji).
 
@@ -264,3 +264,4 @@ kontrolny, nie odsłuch.
   `channel.select` zostaje `native_test` z tym samym ograniczeniem. W FL trzeba pokazać grupę „All"; API FL nie ma funkcji
   zmiany grupy kanałów.
 
+† Not included in the public release / poza wydaniem publicznym.

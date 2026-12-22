@@ -1,7 +1,7 @@
 # Bank dźwięków (sound bank)
 
 Stan: 15.11.2026. Kod: `fl_studio/bank/` (`store.py`, `phrases.py`, `audition.py`), narzędzie MCP `sound_bank`,
-skrypty `scripts/bank_seed.py` i `scripts/bank_audition.py`, dane `sounds/bank.json` (w gicie), wyniki w
+skrypty `scripts/bank_seed.py`† i `scripts/bank_audition.py`, dane `sounds/bank.json` (w gicie), wyniki w
 `projects/_bank/` (poza gitem). Poziom dowodu: `synthetic_test` (atrapa renderera); prawdziwy render jeszcze nie był
 uruchomiony.
 
@@ -75,3 +75,5 @@ Rekord przebiegu (`run.json`) ma listę `sounds`. Szczegóły: `docs/MUSIC-PLAN-
 - Pomiary opisują, nie oceniają; brak pomiarów długości ataku, zaniku i spadku wysokości 808 (luka z inwentarza).
 - Fraza basowa gra A1-A2 (MIDI 33-45, C4 = 60), poniżej zakresu roli `bass` szablonu (36-67); kanał-dawca dostaje
   własny zakres 12-108.
+
+† Not included in the public release / poza wydaniem publicznym.

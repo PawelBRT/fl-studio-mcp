@@ -16,7 +16,8 @@ blocks the rest, and how each operation was proven. Tool reference: `docs/TOOLS.
 - Developed and tested on **one** computer: Windows 11, FL Studio 2026 Producer Edition 26.1.7, Python 3.12–3.14.
   It has not been installed by anyone else yet. Expect rough edges and please report them.
 - Windows only (the bridge installer reads the Windows registry; rendering starts `FL64.exe`).
-- 117 of the 121 operations have evidence from a live FL Studio (`docs/COVERAGE.md`, `docs/evidence/`);
+- 117 of the 121 operations have `native_test` evidence: 86 were exercised on a running FL Studio 26.1.7, the other
+  31 are file and analysis tools run on real data (`docs/COVERAGE.md`, `docs/evidence/`);
   4 are documented but not usable (`docs/KNOWN-ISSUES.md`).
 - Most documentation is in Polish (the author's language); code, tool descriptions and error messages are in English.
 - Building new projects (`music_run`, `sound_bank` auditions, `flp build`) needs an FLP **template of your own**:
@@ -35,8 +36,8 @@ blocks the rest, and how each operation was proven. Tool reference: `docs/TOOLS.
 | Loopcloud | `samples_find` only | subscription; your own account | no |
 | Samples, presets, plug-ins, project templates | making music | whatever you own | no |
 
-Nothing in this repository contains samples, presets or third-party project files. The few `.flp`/`.wav` files under
-`tests/` and `docs/evidence/` are small synthetic test fixtures.
+Nothing in this repository contains samples, presets or third-party project files. The few `.wav` files under
+`tests/` are small synthetic test signals.
 
 ## Install
 

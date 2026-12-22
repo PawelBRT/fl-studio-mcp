@@ -39,7 +39,7 @@ FL Studio był ZAMKNIĘTY przez cały czas; żadnego renderu, bez `fl_state`, `f
 | kb.read | MCP + in-process | `04-aranzacja.md`, offset 0 limit 3000, offset 3000 limit 5000 | `total_chars` 5234 = długość pliku; strona 1 `truncated: true`, `next_offset: 3000`; strona 2 `truncated: false`; sklejenie stron = plik | correct | odmowy: nieistniejący, przeniesiony (`10-fl-studio-mcp.md` jest w `archive/knowledge`), `../AGENTS.md`: `KB_ERROR`; offset za końcem daje `ok` z pustą treścią |
 | flp.inspect | MCP | szablon (`v4-hook-fixed`) | własny parser: tempo 136, PPQ 96, 18 kanałów (nazwy, typy, wstawki zgodne), patterny 16/8/48/48/48/16/64/4/40 nut, 202 klipy, rozkład na ścieżki 36/28/36/28/22/42/10 | correct | odmowa pliku spoza workspace `PATH_OUTSIDE_WORKSPACE` |
 | flp.verify | MCP | p2 vs p2; p2 vs p3-levels (domyślnie i z `require_opaque_equal`) | własny diff zdarzeń: dokładnie dwa rekordy zdarzenia 219 różne (poziom 10000 -> 12800 i -> 3000) | partly | p2 vs p2: `matched`; p2 vs p3: patrz błąd 7 |
-| flp.build | MCP (plan tylko roli kick) + in-process (cały plan m1) | plan aranżacji z planu m1 (`to_arrangement_plan`) | ponowny odczyt: kick 4 nuty na 0/96/192/288 ticków, długość 24, klawisz 60, kanał 15, 1 klip (0, 1536); pełny plan: liczby nut patternów i 11 klipów zgodne z planem | correct | odmowa istniejącego pliku `OUTPUT_EXISTS`; pełny build m1 daje plik BAJT W BAJT równy `projects/m1-eight-bars/p2/mix.flp` (sha256 d41d744c...529a); prędkość zapisana jako 107 dla 106 (skala FL 0..128) |
+| flp.build | MCP (plan tylko roli kick) + in-process (cały plan m1) | plan aranżacji z planu m1 (`to_arrangement_plan`) | ponowny odczyt: kick 4 nuty na 0/96/192/288 ticków, długość 24, klawisz 60, kanał 15, 1 klip (0, 1536); pełny plan: liczby nut patternów i 11 klipów zgodne z planem | correct | odmowa istniejącego pliku `OUTPUT_EXISTS`; pełny build m1 daje plik BAJT W BAJT równy `projects/m1-eight-bars/p2/mix.flp`† (sha256 d41d744c...529a); prędkość zapisana jako 107 dla 106 (skala FL 0..128) |
 | flp.scan_template | MCP + in-process | szablon v4 i `FutureRave v11` | liczby kanałów/patternów/klipów zgodne z własnym parserem | correct | v11: 9 ról, brak blokad; v4: blokada `EMPTY_CHANNEL_NAME` (kanał 16) |
 | flp.list_donor_channels | MCP | `FutureRave v11` | własny parser: te same 10 generatorów, te same indeksy i flagi zdarzenia 0 | correct | kanał 17 `PLK Nasim` FLEX `usable: true`; kanał 14 `BAS Hugando`: `CLONE_REFUSED` (zdarzenie 0 = 00) |
 | flp.save_template | MCP | kopia szablonu w `_evidence`, id `evidence-test-20261115` | plik istnieje i ładuje się jako JSON; `music_validate` z tym szablonem daje ok | correct | patrz plik na końcu; odmowy: ten sam id `DESCRIPTOR_EXISTS`, zły id `INVALID_ARGUMENT` (patrz błąd 9), plik spoza workspace `PATH_OUTSIDE_WORKSPACE` |
@@ -126,7 +126,7 @@ sprawdzony ponownie), `flp.list_donor_channels`, `flp.save_template`, `flp.scan_
   `m1-kick.flp`, `m1-full.flp`, `evidence-template-copy.flp` (kopia szablonu).
 - **Deskryptor szablonu (do decyzji nadzorcy, NIE usunięty):** `templates/evidence-test-20261115.template.json`
   (katalog `templates/` w głównym katalogu repo powstał przy tym zapisie; pakietowe szablony leżą w `fl_studio/templates/`).
-  Wskazuje `projects/_prepared/_evidence/evidence-template-copy.flp`, sha256 `af7737c2...`, 7 ról.
+  Wskazuje `projects/_prepared/_evidence/evidence-template-copy.flp`†, sha256 `af7737c2...`, 7 ról.
 
 ## Re-check po poprawkach (15.11.2026)
 
@@ -135,7 +135,7 @@ ZAMKNIĘTY; jedyne uruchomienie FL to render z wiersza poleceń, który wykonuje
 jeden render). Bez MIDI, bez wejścia z pulpitu, bez `fl_state`/`fl_set`/Gophera. Skrypt: `scripts/file_tools_recheck.py
 <out.json>` (powtarzalny; za każdym razem nowy folder `projects/_prepared/_recheck-<znacznik>/`, nic nie nadpisuje, ale
 każde uruchomienie wykonuje też jeden render `bank.audition`, chyba że podano `--no-audition`).
-Surowy wynik (ścieżki względem repo, bez nazw użytkownika): `docs/evidence/raw/file-tools-recheck-20261115.json`
+Surowy wynik (ścieżki względem repo, bez nazw użytkownika): `docs/evidence/raw/file-tools-recheck-20261115.json`†
 (pola `summary`, `defects`, `operations[*].checks` z oczekiwaną i faktyczną wartością).
 
 Różnica wobec pierwszej próby: wywołania idą przez funkcje, których używają narzędzia MCP (`fl_studio.tools`:
@@ -182,7 +182,7 @@ przypiętą; nie dotyczy żywego FL i nie jest odsłuchem.** Wynik: 31 z 31 oper
 | kb.read | `04-aranzacja.md` stronami 0/3000 i 3000/5000 | `total_chars` 5234 = długość pliku, `next_offset` 3000, strony sklejone = plik; odmowy (przeniesiony, brak, `../`) `KB_ERROR`; offset za końcem: `ok`, pusto | przeszło |
 | flp.inspect | szablon v4 (`hook-fixed`) | tempo 136, PPQ 96, 18 kanałów, patterny 16/8/48/48/48/16/64/4/40 nut, 202 klipy, rozkład 36/28/36/28/22/42/10 (wartości z własnego parsera z pierwszej próby), rozmiar pliku; `PATH_OUTSIDE_WORKSPACE` | przeszło |
 | flp.verify | m1 p2 vs p2, vs p3-levels (domyślnie i `require_opaque_equal`) | patrz błąd 7 | przeszło |
-| flp.build | pełny plan m1 (`to_arrangement_plan`), plan tylko dla kick | dry run nic nie zapisuje; build daje plik bajt w bajt równy `projects/m1-eight-bars/p2/mix.flp` (sha256 d41d744c...529a), 11 klipów; drugi build `OUTPUT_EXISTS` bez zmiany pliku; kick: 2 klipy = ceil(8 / 4), nuty w pliku | przeszło |
+| flp.build | pełny plan m1 (`to_arrangement_plan`), plan tylko dla kick | dry run nic nie zapisuje; build daje plik bajt w bajt równy `projects/m1-eight-bars/p2/mix.flp`† (sha256 d41d744c...529a), 11 klipów; drugi build `OUTPUT_EXISTS` bez zmiany pliku; kick: 2 klipy = ceil(8 / 4), nuty w pliku | przeszło |
 | flp.scan_template | szablon v4, FutureRave v11 | v4: 7 ról i blokada `EMPTY_CHANNEL_NAME`; v11: 9 ról, brak blokad, 19 kanałów / 11 patternów / 203 klipy = własny parser; sha256 deskryptora = sha256 pliku | przeszło |
 | flp.list_donor_channels | FutureRave v11 | 10 generatorów, kanał 17 FLEX `usable`, kanał 14 `CLONE_REFUSED`, sha256 pliku | przeszło |
 | flp.save_template | kopia szablonu v4 w folderze próby, id `recheck-<znacznik>` | deskryptor w `templates/` ładuje się, wskazuje kopię i jej sha256, `music_validate` z nim przechodzi; `DESCRIPTOR_EXISTS`, `INVALID_TEMPLATE_ID` x3, `PATH_OUTSIDE_WORKSPACE` | przeszło |
@@ -209,3 +209,5 @@ przypiętą; nie dotyczy żywego FL i nie jest odsłuchem.** Wynik: 31 z 31 oper
 - Nie znaleziono nowych błędów produktu; kilka początkowych niepowodzeń skryptu było pomyłkami skryptu (limit `max_chars`
   obcina wynik `find` z 50 wierszami, krotki zamiast list, położenie pól w wyniku `compare`).
 - `fl.state.shuffle` zostaje `synthetic_test` (potrzebuje żywego FL).
+
+† Not included in the public release / poza wydaniem publicznym.

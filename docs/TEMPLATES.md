@@ -54,4 +54,6 @@ Za mało wolnych ścieżek playlisty to `problems` raportu i odmowa przy zapisie
 - Szablon jest przypięty do sha256 pliku: po ponownym zapisaniu projektu w FL deskryptor przestaje pasować
   (`TEMPLATE_HASH_MISMATCH`); zrób nowy skan i nowy `id`.
 - Plik FLP musi leżeć w workspace. Chronione projekty nie są zmieniane: skan i dry-run tylko czytają.
-- Wyniki skanu projektów z `projects/`: `docs/TEMPLATE-SCAN-RESULTS.md`.
+- Wyniki skanu projektów z `projects/`: `docs/TEMPLATE-SCAN-RESULTS.md`†.
+
+† Not included in the public release / poza wydaniem publicznym.

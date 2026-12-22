@@ -59,7 +59,7 @@ Safety frame for every experiment: scratch copy only in `projects/_live-tests/<d
    is sent (section 0.4). Only `steps` limits the sweep (the whole 0..1 range is always walked); `steps=2` probes 0.0 and 1.0. [inference]
 
 ### 1.2 What the live receipts really say
-- Receipt `archive/audit/restructure/live-trial3-20261114-latch-param-option.json`: write started 07:34:05.868, latch 07:34:37.377 =
+- Receipt `archive/audit/restructure/live-trial3-20261114-latch-param-option.json`†: write started 07:34:05.868, latch 07:34:37.377 =
   31.5 s = the 30 s idle timeout plus pre-reads. "TimeoutError: no MIDI reply progress within 30.0s", LINK_LOST, `bridge_error: {}`
   (the bridge never replied). Args: `param 37`, `option "Off"` (the CURRENT display, to learn the list; `scripts/live_trial3.py:476-483`),
   default 64 steps, `expected_before.normalized_value` 0.0. [evidence]
@@ -396,3 +396,5 @@ Notes:
 
 ### Open questions
 - Was FL's Script output log saved from the 14.11 failure (discriminates H2/H3)? Archive the next set_playing receipt in `docs/evidence/raw/`.
+
+† Not included in the public release / poza wydaniem publicznym.

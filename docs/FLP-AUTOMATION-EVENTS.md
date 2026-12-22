@@ -6,7 +6,7 @@ PROVEN (seen in an FL-written file), CODE (read from a source file) or INFERRED 
 
 ## The two FL-written samples
 
-Local copies, git-ignored (`*.flp`): `docs/evidence/samples/automation-before-20261115.flp` and
+Local copies, git-ignored (`*.flp`): `docs/evidence/samples/automation-before-20261115.flp`† and
 `automation-after-20261115.flp`. FL saved the second one after one live recording
 (`docs/evidence/LIVE-ACCEPTANCE-20261115.md`): mixer insert 16 volume 0.8 -> 0.5, PPQ 96, FL 26.1.7.5654. They are the
 ONLY FL-written files that hold a recorded event (165 FLPs scanned; event 223 appears in no other file).
@@ -42,7 +42,7 @@ name. Event 202 is NEVER touched by the writer.
 
 `<u32 tick = 0, u32 control id, u32 value>`, 12 bytes per control. It exists in 156 of 165 files with exactly
 the one default record `(0, 0x71008000, 1024)` (8 files hold it empty) and grew by one record in the sample. `0x71008000` is the control driven by the default automation clip that 128 files carry
-(event 227, bytes `00 80 00 71`, `docs/FLP-DONOR-CHANNELS.md`), so INFERRED: 216 lists the initial value of every
+(event 227, bytes `00 80 00 71`, `docs/FLP-DONOR-CHANNELS.md`†), so INFERRED: 216 lists the initial value of every
 control that has automation (a clip, or recorded events). New record in front is PROVEN for ONE new record; the
 order for several (newest first vs sorted by descending id: both agree on the sample) is UNPROVEN.
 
@@ -82,7 +82,7 @@ id(insert, volume) = 0x70001FC0 + (insert << 22)       insert 16: 0x70001FC0 + 0
 ```
 
 Second, independent check: event 225 (mixer state, FL-written) has records `(0, id, value)` whose `id` field is
-`id | slot << 16` with slot `0x7000 + insert*64` (`docs/FLP-MIXER-LEVELS.md`). For every insert 0..16 of the sample
+`id | slot << 16` with slot `0x7000 + insert*64` (`docs/FLP-MIXER-LEVELS.md`†). For every insert 0..16 of the sample
 that u32 equals `mixer_automation_control_id(insert, prop)` for volume, pan and stereo separation (checked in
 `tests/test_automation.py`), so the formula holds for all 17 inserts and all three mixer properties as a CONTROL ID.
 Only insert 16 volume is proven as an automation record id; other inserts are the same formula (strong inference).
@@ -95,7 +95,7 @@ usual value is the channel number times 0x10000, unconfirmed); plug-in parameter
 
 | Control | Scale | Status |
 |---|---|---|
-| mixer insert volume | `raw = round(normalised * 16000)`; 12800 = 0.8 (the default, 0 dB), 8000 = 0.5 | PROVEN at 0.8 and 0.5 (the sample, 216 and 223). `docs/FLP-MIXER-LEVELS.md` agrees (event 225: `raw / 16000`, 12800 default). Above 0.8 only extrapolated. |
+| mixer insert volume | `raw = round(normalised * 16000)`; 12800 = 0.8 (the default, 0 dB), 8000 = 0.5 | PROVEN at 0.8 and 0.5 (the sample, 216 and 223). `docs/FLP-MIXER-LEVELS.md`† agrees (event 225: `raw / 16000`, 12800 default). Above 0.8 only extrapolated. |
 | mixer pan, stereo separation | the bridge normalises (pan + 1) / 2; 225's raw defaults are 0 | raw automation scale UNPROVEN, not implemented |
 | channel volume / pan | bridge: volume as is, pan (x + 1) / 2; event 219 volume uses 12800 = 1.0 | UNPROVEN for automation |
 
@@ -140,7 +140,7 @@ playlist. The writer reproduces the sample byte for byte (`tests/test_automation
 
 ## Długość patternu (pattern length) and the automation lane
 
-Claude Code (sub-agent), 15.11.2026. Read-only research on the FL-written pair `docs/evidence/samples/patlen-before-20261115.flp`
+Claude Code (sub-agent), 15.11.2026. Read-only research on the FL-written pair `docs/evidence/samples/patlen-before-20261115.flp`†
 / `patlen-after-20261115.flp` (pattern 6 changed from 64 to 32 steps through the bridge, then saved; PPQ 96) and on all
 185 FLPs under `projects/` and `docs/evidence/samples/`. FL was not started.
 
@@ -223,3 +223,5 @@ MusicPlan passes `bars` = the plan's bars and the track after the last role trac
 entries) exactly when one of its role's inserts is automated; other stems have neither pattern nor clip. Entries WITH `part` keep
 writing into that part's pattern (warning `AUTOMATION_REPEATS_WITH_PATTERN`, error `AUTOMATION_BEYOND_PATTERN` for a point at or
 after the pattern's end).
+
+† Not included in the public release / poza wydaniem publicznym.

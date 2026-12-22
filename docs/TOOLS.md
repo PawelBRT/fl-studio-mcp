@@ -517,7 +517,7 @@ Parser jest strażnikiem: nieobsługiwany układ daje `FLP_UNSUPPORTED`.
 | `verify` | expected_flp, actual_flp, expected_sha256, actual_sha256, require_opaque_equal, ignore_elapsed_time (jak `project_verify` brokera); `verified` na wierzchu, pełne porównanie w `result`. Porównuje zapisaną semantykę, nie render ani jakość muzyczną. Zawsze, bez `require_opaque_equal`, sprawdza też zdekodowane `channel_levels` (głośność kanału, surowo 0-12800), `mixer_levels` (głośność wstawki) i `channel_samples` (ścieżki próbek sampler); różnica daje `mismatch` i czytelną listę `differences.level_changes` (kanał/wstawka, nazwa, przed, po). `require_opaque_equal` nadal pilnuje reszty na poziomie bajtów |
 | `build` | plan (plan aranżacji 1.3; pole `automation` bez `pattern` wymaga `automation_lane: {bars, track?, name?}`, `docs/MUSIC-PLAN-1.0.md`; `template_flp` i `output_flp` wewnątrz workspace), dry_run (domyślnie true; `status: validated`); `dry_run: false` zapisuje NOWY plik (`status: built`), nigdy nie nadpisuje (`OUTPUT_EXISTS`) |
 | `scan_template` | flp; tylko odczyt: szkic deskryptora szablonu MusicPlan (`descriptor`) i raport (`report`: kanały, patterny, role z uzasadnieniem `why`, `blockers`, `usable`); nic nie zapisuje |
-| `list_donor_channels` | flp; tylko odczyt: kanały generatorów (sampler, wtyczka) tego FLP, które można sklonować jako `donor_channels` planu albo `instruments` MusicPlan 1.3: index, name, type, plugin, sample (+ istnienie), insert, volume_raw, `usable` z powodem (próba klonu na kopii), `sha256` pliku do odwołania. Opis: `docs/FLP-DONOR-CHANNELS.md` |
+| `list_donor_channels` | flp; tylko odczyt: kanały generatorów (sampler, wtyczka) tego FLP, które można sklonować jako `donor_channels` planu albo `instruments` MusicPlan 1.3: index, name, type, plugin, sample (+ istnienie), insert, volume_raw, `usable` z powodem (próba klonu na kopii), `sha256` pliku do odwołania. Opis: `docs/FLP-DONOR-CHANNELS.md`† |
 | `save_template` | flp, id (`[a-z0-9][a-z0-9-]*`, do 40 znaków), roles (opcjonalne nadpisania: rola -> indeks kanału, pełny obiekt roli albo null); zapisuje `templates/<id>.template.json` dopiero po dry-run buildzie małego planu na rolę; nigdy nie nadpisuje (`DESCRIPTOR_EXISTS`); zły lub brakujący `id` daje `INVALID_TEMPLATE_ID` (z `path: args.id`); błędy `INVALID_TEMPLATE_ID`, `TEMPLATE_BLOCKED`, `DESCRIPTOR_INVALID`, `DRY_RUN_REJECTED`. Opis: `docs/TEMPLATES.md` |
 
 ```json
@@ -561,3 +561,5 @@ Kody błędów pomiarów: `INVALID_ARGUMENT`, `UNKNOWN_ACTION`, `PATH_OUTSIDE_WO
 ```json
 {"request": {"action": "loudness", "path": "projects/_runs/demo-20261113T080509/mix.wav"}}
 ```
+
+† Not included in the public release / poza wydaniem publicznym.

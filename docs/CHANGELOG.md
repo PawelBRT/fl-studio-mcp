@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-12-22)
+
+- README: corrected the evidence figures (86 operations on a running FL Studio, 31 file and analysis tools) and the
+  description of the test fixtures.
+- References to files that are not part of the public release are marked with a dagger.
+
 ## 0.2.0 (2026-12-21) - first public release
 
 - One MCP server, `fl-studio` (`python -m fl_studio.server`), with 22 tools and 121 registered operations. Start with `capabilities`, which lists every operation with its evidence level, guards and arguments.

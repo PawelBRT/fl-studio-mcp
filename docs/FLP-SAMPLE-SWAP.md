@@ -118,10 +118,12 @@ samples, so only it is replaced. Same-format swaps are the only case backed by d
 
 ## Render check, 13.11.2026 (Claude Code)
 
-Native render, `projects/m1-eight-bars/p5-hatswap/run.json` against `p2`:
+Native render, `projects/m1-eight-bars/p5-hatswap/run.json`† against `p2`:
 the hat channel pointed at a peak-normalised 24-bit copy of the same sample
 (`audio_prepare` action `normalize`, +11.6 dB). FL loaded it without a
 dialog; the hat stem went from −48.4 to −36.8 dB RMS (+11.6 dB) and peak
 −23.8 to −12.2 dB; clap and kick stems are unchanged to 0.1 dB. This also
 shows a 24-bit WAV loads in a channel that held a 16-bit sample. Mono and
 other sample rates remain untested.
+
+† Not included in the public release / poza wydaniem publicznym.

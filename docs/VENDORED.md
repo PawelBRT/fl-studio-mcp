@@ -53,7 +53,7 @@ Tests: `tests/vendored/test_bridge_reads_ext.py` (72 checks, fake FL), `tests/te
 ### Phase 2 (15.11.2026): one read and four write handlers
 
 Same rules as phase 1: every FL function used is listed in the live API inventory
-(`docs/evidence/raw/bridge-reads-20261115.json`), no existing handler body, write command set entry or `HANDLERS` entry was
+(`docs/evidence/raw/bridge-reads-20261115.json`†), no existing handler body, write command set entry or `HANDLERS` entry was
 touched. `git diff --stat` against the phase-1 script: 410 added lines and two changed lines (the two constant lines that
 gained names on the same line, so no existing line number moved: `READ_ONLY_COMMANDS` got `"channel.swing_get"` and
 `LEAN_WRITE_COMMANDS` got the four writes). The new block sits directly before `HANDLERS`; the script is now 7937 lines.
@@ -82,7 +82,7 @@ would open a Save As dialog) from a saved one. The host therefore pins the file:
 
 ### Changes of 19.11.2026 (fixes after the Codex review of commit ebb6846)
 
-Proven live on scratch copies on 19.11.2026 (FL 26.1.7; `docs/evidence/raw/acceptance8-a/-b/-c-20261119.json`, `e8-swing-survey-20261119.json`,
+Proven live on scratch copies on 19.11.2026 (FL 26.1.7; `docs/evidence/raw/acceptance8-a/-b/-c-20261119.json`†, `e8-swing-survey-20261119.json`,
 `e8-swing-survey-global-20261119.json`, `e9-swing-global-20261119.json`, `live-trial6-r-20261119.json`):
 
 - `pattern.move` refuses unless the pattern group "All patterns" is active (`patterns.getActivePatternGroup() == -1`). The Picker selection is read over the whole
@@ -183,10 +183,12 @@ the unvendored inspector); `test_mp3_eof` lost the advisory import.
 
 Skipped (marked `unittest.skip`, with reason): `test_bridge_install`: `test_missing_windows_endpoint_is_refused_without_a_native_probe`,
 `test_user_data_override_reaches_every_runtime_consumer` (diagnostics/advisory), `test_clone_installer_uses_shared_paths_without_overwriting_client_config`
-(`scripts/install.sh`); `test_mp3_eof`: `test_eof_metadata_fits_public_response_contract` (advisory).
+(`scripts/install.sh`†); `test_mp3_eof`: `test_eof_metadata_fits_public_response_contract` (advisory).
 
 Not ported, because they need modules that are not vendored: `test_request_budget` (budget_server), `test_mixer_failure`,
 `test_parameter_failure`, `test_mixer_execution_guard`, `test_idle_race_harness`, `test_channel_session_races`
 (all import `test_readonly`: inspector, verified_writer, performance), `test_connection_health`, `test_creative`
 (transcription half), and everything about sound selection, atlas, creation review and production runs.
 No fixture over 2 MB was needed; `tests/fixtures/creation_review/` was not copied.
+
+† Not included in the public release / poza wydaniem publicznym.

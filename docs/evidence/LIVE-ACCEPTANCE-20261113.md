@@ -4,8 +4,8 @@
 
 
 Zgoda właściciela z 13.11 wieczorem na pracę na otwartym FL. Projekt testowy:
-`projects/_live-tests/20261113/live-test-scratch.flp` (kopia
-`archive/audit/stage1o/Stage1o-mixer-baseline.flp`). Nie zapisano go po próbie. FL
+`projects/_live-tests/20261113/live-test-scratch.flp`† (kopia
+`archive/audit/stage1o/Stage1o-mixer-baseline.flp`†). Nie zapisano go po próbie. FL
 26.1.7 build 5654, transport MIDI przez loopMIDI. Stary broker działał, ale
 nie miał uruchomionego PostFadera, więc port był wolny. Po próbie FL i
 loopMIDI zamknięte, tak jak przed nią.
@@ -76,3 +76,5 @@ Parametry i presety wtyczek, patterny i playlista (kopia testowa nie ma
 patternów), EQ, wysyłki, routing, zapis nowej wersji, Gopher, pozostałe
 operacje transportu. Poziom dowodu w rejestrze pozostaje `synthetic_test`
 poza trzema sprawdzonymi operacjami zapisu i trybem zapisu.
+
+† Not included in the public release / poza wydaniem publicznym.
