@@ -42,7 +42,7 @@ def preview(before: flp_format.Project, after: flp_format.Project) -> dict:
 
     def note_text(note):
         position, key, length, velocity, _channel = note
-        return f"{_place(position, ppq, meter)} {key_name(key)} length {length / beat_ticks:g} beats velocity {velocity}"
+        return f"{_place(position, ppq, meter)} {key_name(key)} length {length / beat_ticks:g} beats velocity {round(velocity * 127 / 128)}"
 
     old, new = notes(before), notes(after)
     patterns = []

@@ -26,10 +26,10 @@ class TestCoverageDoc(unittest.TestCase):
         rows = gen.table().splitlines()[2:]
         self.assertEqual(len(rows), len(registry.operations()))
         refused = [row for row in rows if "| no |" in row]
-        self.assertEqual(len(refused), 4)
+        self.assertEqual(len(refused), 6)
         self.assertTrue(all(row.rstrip().rstrip("|").rstrip() and not row.endswith("|  |") for row in refused))
         summary = gen.summary()
-        self.assertEqual(summary["documented"], 4)
+        self.assertEqual(summary["documented"], 6)
         self.assertIn(f"{summary['operations']} operations", gen.DOC.read_text(encoding="utf-8"))
         self.assertIn(f"{summary['native_test']} with `native_test` evidence", gen.DOC.read_text(encoding="utf-8"))
 

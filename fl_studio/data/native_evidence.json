@@ -503,5 +503,17 @@
   "date": "2026-11-16",
   "source": "docs/evidence/raw/e2-shuffle-096-final-20261116.json",
   "note": "raw_value 128 for a default channel and 32 after the guarded write (acceptance7-b-20261116.json); the unit is not checked against the UI"
+ },
+ "fl.write.mixer.slot_mix": {
+  "date": "2026-12-23",
+  "source": "docs/evidence/live-23-12-2026.md"
+ },
+ "fl.write.sequencer.step_set": {
+  "date": "2026-12-23",
+  "source": "docs/evidence/live-23-12-2026.md"
+ },
+ "fl.state.sequencer_step": {
+  "date": "2026-12-23",
+  "source": "docs/evidence/live-23-12-2026.md"
  }
 }

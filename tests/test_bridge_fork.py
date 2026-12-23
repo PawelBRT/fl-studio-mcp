@@ -15,7 +15,7 @@ from test_midi_provider import (BRIDGE_SOURCE, LIVE, SESSION, BridgeError, FakeC
                                 bridge_constant_client, make_bridge)
 
 UPSTREAM_SHA256 = "22fcaeed08f40b18e60db48274dbb02bb0bc5dece1f59e4e1852a5932d72b79c"
-NEW = {"api.inventory", "arrangement.markers", "general.main_shuffle_rec", "channel.swing_get"}
+NEW = {"api.inventory", "arrangement.markers", "general.main_shuffle_rec", "channel.swing_get", "channels.get", "sequencer.step_get", "playlist.get"}
 DATA = BRIDGE_SOURCE.parents[2] / "data"
 
 
@@ -36,10 +36,13 @@ class TestHashPinning(unittest.TestCase):
         self.assertEqual(self.rules["contracts_source_sha256"], digest)
         self.assertEqual(write_rules.source_sha256(), digest)
 
-    def test_accepted_hashes_are_exactly_the_lf_and_crlf_forms_of_this_script(self):
+    def test_accepted_hashes_are_this_script_and_its_listed_predecessor(self):
         lf = hashlib.sha256(self.body).hexdigest()
         crlf = hashlib.sha256(self.body.replace(b"\n", b"\r\n")).hexdigest()
-        self.assertEqual(write_rules.accepted_source_hashes(), frozenset({lf, crlf}))
+        self.assertEqual(write_rules.accepted_source_hashes(), frozenset({lf, crlf, *self.contracts["compatible_source_sha256"]}))
+        self.assertEqual(self.contracts["compatible_source_sha256"], [])
+        # any other script change: empty compatible_source_sha256 in the catalogue, then update this pin
+        self.assertEqual(lf, "d1bcb0eb2ed0dbcf3c85360fd0a1a926fe0b9f4611fc64a9c3de7c44ad96d2ab")
         self.assertNotIn(UPSTREAM_SHA256, write_rules.accepted_source_hashes())
 
     def test_installer_stamp_hashes_the_unstamped_source(self):
@@ -172,6 +175,84 @@ class TestFlStateNewScopes(unittest.TestCase):
         client = FakeClient(fail={"api.inventory": BridgeError("ValueError: module must be one of: midi")})
         out = tools.fl_state("api_inventory", {"module": "midi"}, bridge=make_bridge(client)[0], predicates=LIVE)
         self.assertEqual(out["code"], "BRIDGE_REJECTED")
+
+
+class TestSingleChannelRead(unittest.TestCase):
+    """channels.get for single-channel writes; channels.list only when the running script does not know it."""
+
+    PROHIBITED = ("BridgeError: bridge exposes only read commands, session control, and verified writes; command "
+                  "'channels.get' is prohibited\navailable commands: ping, channels.list")
+
+    def bound(self, failure=None):
+        client = FakeClient({"ping": {"pong": True, "session_fingerprint": SESSION,
+                                      "bridge_source_sha256": write_rules.source_sha256()}},
+                            fail={"channels.get": failure} if failure else None,
+                            peer=(SESSION, write_rules.source_sha256()))
+        bridge = make_bridge(client)[0]
+        with tempfile.TemporaryDirectory() as raw:
+            out = write.GuardedWriter(bridge, workspace=Path(raw))._bound_read("channels.get", {"index": 3}, SESSION)
+        return out, [(cmd, args) for cmd, args in client.calls if cmd != "ping"]
+
+    def test_the_single_channel_writes_read_one_channel(self):
+        rules = json.loads((DATA / "write_rules.json").read_text(encoding="utf-8"))["operations"]
+        for command in ("channel.set_mix", "channel.set_solo", "channel.set_pitch", "channel.set_identity",
+                        "channel.route_to_mixer"):
+            self.assertEqual(rules[command]["verify"]["read"],
+                             {"command": "channels.get", "args": {"index": {"arg": "channel"}}}, command)
+        self.assertEqual(rules["channel.select"]["verify"]["read"]["command"], "channels.list")
+
+    def test_new_script_answers_with_one_read(self):
+        (answer, bad), calls = self.bound()
+        self.assertIsNone(bad)
+        self.assertEqual(calls, [("channels.get", {"index": 3})])
+
+    def test_older_script_falls_back_to_the_list(self):
+        (answer, bad), calls = self.bound(BridgeError(self.PROHIBITED))
+        self.assertIsNone(bad)
+        self.assertEqual(calls, [("channels.get", {"index": 3}), ("channels.list", {})])
+
+    def test_any_other_failure_does_not_fall_back(self):
+        (answer, bad), calls = self.bound(BridgeError("ValueError: something else"))
+        self.assertEqual((answer, bad[0]), (None, "READ_FAILED"))
+        self.assertEqual(calls, [("channels.get", {"index": 3})])
+
+
+class TestSinglePlaylistTrackRead(unittest.TestCase):
+    """playlist.get for the single-track playlist writes; playlist.list only when the running script does not know it."""
+
+    def bound(self, failure=None):
+        client = FakeClient({"ping": {"pong": True, "session_fingerprint": SESSION,
+                                      "bridge_source_sha256": write_rules.source_sha256()}},
+                            fail={"playlist.get": failure} if failure else None,
+                            peer=(SESSION, write_rules.source_sha256()))
+        bridge = make_bridge(client)[0]
+        with tempfile.TemporaryDirectory() as raw:
+            out = write.GuardedWriter(bridge, workspace=Path(raw))._bound_read("playlist.get", {"index": 3}, SESSION)
+        return out, [(cmd, args) for cmd, args in client.calls if cmd != "ping"]
+
+    def test_the_playlist_writes_read_one_track(self):
+        rules = json.loads((DATA / "write_rules.json").read_text(encoding="utf-8"))["operations"]
+        for command in ("playlist.set_identity", "playlist.set_state"):
+            self.assertEqual(rules[command]["verify"]["read"],
+                             {"command": "playlist.get", "args": {"index": {"arg": "track"}}}, command)
+
+    def test_new_script_answers_with_one_read(self):
+        (answer, bad), calls = self.bound()
+        self.assertIsNone(bad)
+        self.assertEqual(calls, [("playlist.get", {"index": 3})])
+        self.assertNotIn("read_fallback", answer)
+
+    def test_older_script_falls_back_to_the_list_and_says_so(self):
+        (answer, bad), calls = self.bound(BridgeError(TestSingleChannelRead.PROHIBITED.replace("channels.", "playlist.")))
+        self.assertIsNone(bad)
+        self.assertEqual(calls, [("playlist.get", {"index": 3}), ("playlist.list", {})])
+        self.assertEqual(write._read_made(answer, "playlist.get", {"index": 3}),
+                         {"read": "playlist.list", "args": {}, "fallback_from": "playlist.get"})
+
+    def test_any_other_failure_does_not_fall_back(self):
+        (answer, bad), calls = self.bound(BridgeError("ValueError: something else"))
+        self.assertEqual((answer, bad[0]), (None, "READ_FAILED"))
+        self.assertEqual(calls, [("playlist.get", {"index": 3})])
 
 
 class TestSwingSurface(unittest.TestCase):

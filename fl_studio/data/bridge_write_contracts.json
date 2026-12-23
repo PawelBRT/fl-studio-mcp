@@ -1,8 +1,9 @@
 {
  "schema_version": "1.0",
- "source_sha256": "6038340d7982d7c8cd9b127dd828d915f3f5dfa0c6749199ec0c773039df0a22",
+ "source_sha256": "d1bcb0eb2ed0dbcf3c85360fd0a1a926fe0b9f4611fc64a9c3de7c44ad96d2ab",
+ "compatible_source_sha256": [],
  "source_file": "fl_studio/bridge/fl_script/device_UniversalBridge.py",
- "source_note": "sha256 of the repository copy (BRIDGE_SOURCE_SHA256 placeholder is empty there; the installed copy carries the injected hash). Fork of upstream 22fcaeed...b79c with three added read handlers (docs/VENDORED.md); the L-line references below were taken from the upstream text and stay valid for every handler, because the additions sit after them; phase 2 (pattern.clone, pattern.move, channel.swing, project.save; since 16.11.2026 pattern.move, channel.swing and channel.swing_get are enabled and general.main_shuffle_set is added) and a changed creative.prepare_piano_roll position are hand-added entries of the fork, their L-lines are 0",
+ "source_note": "sha256 of the repository copy (BRIDGE_SOURCE_SHA256 placeholder is empty there; the installed copy carries the injected hash). Fork of upstream 22fcaeed...b79c with three added read handlers (docs/VENDORED.md); the L-line references below were taken from the upstream text and stay valid for every handler, because the additions sit after them; phase 2 (pattern.clone, pattern.move, channel.swing, project.save; since 16.11.2026 pattern.move, channel.swing and channel.swing_get are enabled and general.main_shuffle_set is added) and mixer.set_slot_enabled, mixer.set_slot_mix, sequencer.step_get/step_set and a changed creative.prepare_piano_roll position are hand-added entries of the fork, their L-lines are 0",
  "commands": {
   "arrangement.add_markers": {
    "command": "arrangement.add_markers",
@@ -5889,6 +5890,442 @@
    "native_evidence": "none: fork phase 2 (15.11.2026, docs/VENDORED.md): not in the upstream script; line numbers are those of the forked script text; synthetic tests only (tests/vendored/test_bridge_phase2.py)",
    "doubt": "the script cannot tell an untitled project from a saved one: getProjectTitle is the Project Info title (empty live on saved projects too), getProgTitle is the fixed program name and FL exposes no project path; the host pins the file (fl_save_project), but the operation is PERMANENTLY disabled through MCP (decision 19.11.2026 after the second Codex review): the record fl_open_project leaves (session fingerprint -> resolved path) says which file the server opened, not which file FL has open now, so a manual Save as to the same name in another folder inside the session redirects the overwrite without a trace; use fl_save_version",
    "weak": "verified only means the unsaved-changes flag read 0; the file on disk is checked host side (size or sha256 changed; a new mtime alone does not count)"
+  },
+  "mixer.set_slot_enabled": {
+   "command": "mixer.set_slot_enabled",
+   "handler": "cmd_mixer_set_slot_enabled",
+   "args": {
+    "track": {
+     "type": "int",
+     "required": true,
+     "default": null,
+     "min": 0,
+     "max": 125,
+     "enum": null,
+     "validation": "_lean_track; master needs allow_master"
+    },
+    "slot": {
+     "type": "int",
+     "required": true,
+     "default": null,
+     "min": 0,
+     "max": 9,
+     "enum": null,
+     "validation": "_effect_slot_index; the slot must hold a plug-in"
+    },
+    "enabled": {
+     "type": "bool",
+     "required": true,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": null,
+     "validation": ""
+    },
+    "allow_master": {
+     "type": "bool",
+     "required": false,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": null,
+     "validation": ""
+    },
+    "session_fingerprint": {
+     "type": "str|null",
+     "required": true,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": null,
+     "validation": "_check_session_precondition: non-str or != SESSION_FINGERPRINT => refused"
+    },
+    "expected_before": {
+     "type": "object",
+     "required": true,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": null,
+     "validation": "exactly value, mixer_target, target_fingerprint"
+    }
+   },
+   "guards": {
+    "write_mode": true,
+    "session_arg": "session_fingerprint",
+    "expected_before": "required: {value, mixer_target, target_fingerprint}",
+    "identity_args": [
+     "expected_before.mixer_target",
+     "expected_before.target_fingerprint"
+    ],
+    "omitted_guard_behaviour": "refused"
+   },
+   "effect": "mixer.setPluginMuteState(track, slot, 1|0); 1 = enabled",
+   "readback": {
+    "by_handler": true,
+    "spans_idle_ticks": true,
+    "result_keys": [
+     "command",
+     "undo_point_created",
+     "track",
+     "slot",
+     "target_fingerprint",
+     "requested",
+     "before",
+     "after",
+     "verified"
+    ]
+   },
+   "refusal": {
+    "zero_entry": "empty slot, other plug-in, stale value or mixer target => typed refused/not_executed",
+    "failed_after_mutation": "plug-in or track identity changed => unknown; verified=false when the read-back differs"
+   },
+   "independent_read": {
+    "command": "mixer.track",
+    "field": "plugins[slot].enabled",
+    "args_from": {
+     "track": "track"
+    }
+   },
+   "undo": "_save_undo; whether FL undo restores slot state is not proven",
+   "lines": [
+    0,
+    0
+   ],
+   "python_caller_today": "fl_studio.write only",
+   "native_evidence": "Live trial 2026-12-23: a disabled slot could not be re-enabled by the script (docs/evidence/live-23-12-2026.md).",
+   "weak": "enable (false to true) did not take effect live"
+  },
+  "mixer.set_slot_mix": {
+   "command": "mixer.set_slot_mix",
+   "handler": "cmd_mixer_set_slot_mix",
+   "args": {
+    "track": {
+     "type": "int",
+     "required": true,
+     "default": null,
+     "min": 0,
+     "max": 125,
+     "enum": null,
+     "validation": "_lean_track; master needs allow_master"
+    },
+    "slot": {
+     "type": "int",
+     "required": true,
+     "default": null,
+     "min": 0,
+     "max": 9,
+     "enum": null,
+     "validation": "_effect_slot_index; the slot must hold a plug-in"
+    },
+    "value": {
+     "type": "number",
+     "required": true,
+     "default": null,
+     "min": 0,
+     "max": 1,
+     "enum": null,
+     "validation": ""
+    },
+    "allow_master": {
+     "type": "bool",
+     "required": false,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": null,
+     "validation": ""
+    },
+    "session_fingerprint": {
+     "type": "str|null",
+     "required": true,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": null,
+     "validation": "_check_session_precondition: non-str or != SESSION_FINGERPRINT => refused"
+    },
+    "expected_before": {
+     "type": "object",
+     "required": true,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": null,
+     "validation": "exactly value, mixer_target, target_fingerprint"
+    }
+   },
+   "guards": {
+    "write_mode": true,
+    "session_arg": "session_fingerprint",
+    "expected_before": "required: {value, mixer_target, target_fingerprint}",
+    "identity_args": [
+     "expected_before.mixer_target",
+     "expected_before.target_fingerprint"
+    ],
+    "omitted_guard_behaviour": "refused"
+   },
+   "effect": "mixer.setPluginMixLevel(track, slot, value)",
+   "readback": {
+    "by_handler": true,
+    "spans_idle_ticks": true,
+    "result_keys": [
+     "command",
+     "undo_point_created",
+     "track",
+     "slot",
+     "target_fingerprint",
+     "requested",
+     "before",
+     "after",
+     "verified"
+    ]
+   },
+   "refusal": {
+    "zero_entry": "empty slot, other plug-in, stale value or mixer target => typed refused/not_executed",
+    "failed_after_mutation": "plug-in or track identity changed => unknown; verified=false when the read-back differs"
+   },
+   "independent_read": {
+    "command": "mixer.track",
+    "field": "plugins[slot].mix_level",
+    "args_from": {
+     "track": "track"
+    }
+   },
+   "undo": "_save_undo; whether FL undo restores slot state is not proven",
+   "lines": [
+    0,
+    0
+   ],
+   "python_caller_today": "fl_studio.write only",
+   "native_evidence": "Applied and verified on a scratch copy, 2026-12-23 (docs/evidence/live-23-12-2026.md).",
+   "weak": "only 1.0 -> 0.5 -> 1.0 tried live"
+  },
+  "sequencer.step_set": {
+   "command": "sequencer.step_set",
+   "handler": "cmd_sequencer_step_set",
+   "args": {
+    "pattern": {
+     "type": "int",
+     "required": true,
+     "default": null,
+     "min": 1,
+     "max": null,
+     "enum": null,
+     "validation": "must be the current pattern"
+    },
+    "channel": {
+     "type": "int",
+     "required": true,
+     "default": null,
+     "min": 0,
+     "max": "channels.channelCount(True)-1",
+     "enum": null,
+     "validation": ""
+    },
+    "index_scope": {
+     "type": "str",
+     "required": true,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": [
+      "global"
+     ],
+     "validation": ""
+    },
+    "step_index": {
+     "type": "int",
+     "required": true,
+     "default": null,
+     "min": 0,
+     "max": null,
+     "enum": null,
+     "validation": "within the pattern length; the step must be on"
+    },
+    "param": {
+     "type": "str",
+     "required": true,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": [
+      "pitch",
+      "velocity",
+      "release",
+      "fine_pitch",
+      "pan",
+      "mod_x",
+      "mod_y"
+     ],
+     "validation": ""
+    },
+    "value": {
+     "type": "int",
+     "required": true,
+     "default": null,
+     "min": 0,
+     "max": 255,
+     "enum": null,
+     "validation": "per parameter: fine_pitch 0..240, mod_x/mod_y 0..255, all others 0..127"
+    },
+    "expected_digest": {
+     "type": "str",
+     "required": true,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": null,
+     "validation": "digest of sequencer.step_get"
+    },
+    "session_fingerprint": {
+     "type": "str|null",
+     "required": false,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": null,
+     "validation": "_check_session_precondition: non-str or != SESSION_FINGERPRINT => refused"
+    },
+    "expected_before": {
+     "type": "(forbidden)",
+     "required": false,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": null,
+     "validation": ""
+    }
+   },
+   "guards": {
+    "write_mode": true,
+    "session_arg": "session_fingerprint",
+    "expected_before": null,
+    "identity_args": [
+     "expected_digest"
+    ],
+    "omitted_guard_behaviour": "refused"
+   },
+   "effect": "channels.setStepParameterByIndex(channel, pattern, step, param, value, True)",
+   "readback": {
+    "by_handler": true,
+    "spans_idle_ticks": true,
+    "result_keys": [
+     "command",
+     "before",
+     "after",
+     "verified",
+     "undo_point_created"
+    ]
+   },
+   "refusal": {
+    "zero_entry": "digest conflict, step off, wrong pattern or range => refused before any change",
+    "failed_after_mutation": "verified=false when the read-back differs"
+   },
+   "independent_read": {
+    "command": "sequencer.step_get",
+    "field": "params.<param>",
+    "args_from": {
+     "pattern": "pattern",
+     "channel": "channel",
+     "step_index": "step_index"
+    }
+   },
+   "undo": "_save_undo; whether FL undo restores step parameters is not proven",
+   "lines": [
+    0,
+    0
+   ],
+   "python_caller_today": "fl_studio.write only",
+   "native_evidence": "Applied and verified on a scratch copy, 2026-12-23 (docs/evidence/live-23-12-2026.md).",
+   "weak": ""
+  },
+  "arrangement.jump_to_marker": {
+   "command": "arrangement.jump_to_marker",
+   "handler": "cmd_arrangement_jump_to_marker",
+   "args": {
+    "delta": {
+     "type": "int",
+     "required": true,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": [
+      -1,
+      1
+     ],
+     "validation": "-1 previous marker, 1 next marker"
+    },
+    "select": {
+     "type": "bool",
+     "required": true,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": null,
+     "validation": "passed to jumpToMarker as 0/1: also select the marker"
+    },
+    "session_fingerprint": {
+     "type": "str|null",
+     "required": false,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": null,
+     "validation": "_check_session_precondition: non-str or != SESSION_FINGERPRINT => refused"
+    },
+    "expected_before": {
+     "type": "object|null",
+     "required": false,
+     "default": null,
+     "min": null,
+     "max": null,
+     "enum": null,
+     "validation": "{song_pos_ticks: int}"
+    }
+   },
+   "guards": {
+    "write_mode": true,
+    "session_arg": "session_fingerprint",
+    "expected_before": {
+     "keys": [
+      "song_pos_ticks"
+     ],
+     "rules": "_track_b_expected / _expect_track_b_value"
+    },
+    "identity_args": [],
+    "omitted_guard_behaviour": "skipped"
+   },
+   "effect": "arrangement.jumpToMarker(delta, select)",
+   "readback": {
+    "by_handler": true,
+    "spans_idle_ticks": true,
+    "result_keys": [
+     "command",
+     "requested",
+     "before",
+     "after",
+     "verified(true when the playhead moved, else null)",
+     "undo_point_created(None)"
+    ]
+   },
+   "refusal": {
+    "zero_entry": "playing, recording, no markers, stale expected_before => refused before the call",
+    "failed_after_mutation": "none reported; an unmoved playhead gives verified=null"
+   },
+   "independent_read": {
+    "command": "arrangement.markers",
+    "field": "song_pos_ticks",
+    "args_from": {}
+   },
+   "undo": "no",
+   "lines": [
+    0,
+    0
+   ],
+   "python_caller_today": "fl_studio.write only",
+   "native_evidence": "none: not yet tried on a running FL",
+   "weak": "which marker was reached and the selection cannot be checked"
   }
  }
 }

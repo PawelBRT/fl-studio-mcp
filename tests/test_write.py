@@ -155,6 +155,14 @@ class WriterCase(unittest.TestCase):
         return self.writer.write(**call)
 
 
+class TestSignedColours(WriterCase):
+    def test_a_signed_colour_in_the_target_passes_the_guard_and_is_sent_unsigned(self):
+        receipt = self.volume(expected_before={"value": 0.8, "mixer_target": dict(TRACK_ID, color_rgba=-10261391)})
+        self.assertNotEqual(receipt.get("code"), "GUARD_INVALID", receipt)
+        sent = self.client.sent("mixer.set_volume")
+        self.assertEqual(sent[0]["expected_before"]["mixer_target"]["color_rgba"], 4284705905)
+
+
 # ------------------------------------------------------------------ registry and rules
 
 class TestRegistry(unittest.TestCase):
@@ -168,13 +176,13 @@ class TestRegistry(unittest.TestCase):
         self.assertEqual(set(commands), midi.WRITE_COMMANDS)
         # 46 + pattern.clone, pattern.move, channel.swing, project.save (fork phase 2) + creative.prepare_piano_roll
         # + general.main_shuffle_set (operation general.main_swing, 16.11.2026)
-        self.assertEqual((len(commands), len(write_rules.excluded())), (52, 0))
+        self.assertEqual((len(commands), len(write_rules.excluded())), (56, 0))
 
     def test_operations_per_tool(self):
         counts = {}
         for op in self.OPS:
             counts[op.tool] = counts.get(op.tool, 0) + 1
-        self.assertEqual(counts, {"fl_set": 28, "fl_transport": 11, "fl_patterns": 10, "fl_save_version": 1,
+        self.assertEqual(counts, {"fl_set": 30, "fl_transport": 12, "fl_patterns": 11, "fl_save_version": 1,
                                   "fl_save_project": 1, "fl_write_mode": 1})
 
     def test_route_and_evidence(self):
@@ -184,7 +192,8 @@ class TestRegistry(unittest.TestCase):
         documented = {op.command for op in self.OPS if op.routes[0].evidence == "documented"}
         # 16.11.2026: pattern.move, channel.swing, general.main_swing and channel.trigger_note passed the acceptance run
         self.assertEqual(documented, {"automation.record_value", "channels.rerollLoopStarterLoop", "channel.set_solo",
-                                      "project.save"})
+                                      "project.save", "mixer.set_slot_enabled",
+                                      "arrangement.jump_to_marker"})
         reasons = {item["name"]: item.get("evidence_reason") for item in registry.describe(LIVE)}
         for op in self.OPS:
             if op.command in documented or op.command in ("arrangement.add_markers", "pattern.clone",
@@ -207,16 +216,16 @@ class TestRegistry(unittest.TestCase):
     def test_native_evidence_file_matches_the_live_report(self):
         overrides = registry.native_evidence_overrides()
         writes = {name for name in overrides if name.startswith(write_rules.PREFIX)}
-        self.assertEqual(len(writes), 48)   # +4 on 16.11.2026 (pattern.move, channel.swing, general.main_swing, channel.trigger_note); 4 from the 13.11 run, 14.11 runs, plugin.param_option, add_markers, pattern.clone and prepare_piano_roll from 15.11
+        self.assertEqual(len(writes), 50)   # slot_mix and step_set from 23.12; +4 on 16.11.2026 (pattern.move, channel.swing, general.main_swing, channel.trigger_note); 4 from the 13.11 run, 14.11 runs, plugin.param_option, add_markers, pattern.clone and prepare_piano_roll from 15.11
         # every read scope except shuffle (F48) = 20, plus fl.project.open, fl.project.edit_notes, the composite
         # solo_safe, the composite automation.record, eight gopher operations and the 31 file/analysis operations
         # exercised for real on real workspace data on 15.11 (docs/evidence/FILE-TOOLS-EVIDENCE-20261115.md)
-        self.assertEqual(len(overrides) - len(writes), 68)   # +3 on 16.11.2026: shuffle, shuffle_rec, channel_swing
-        self.assertEqual(len([n for n in overrides if n.startswith("fl.state.")]), 25)
+        self.assertEqual(len(overrides) - len(writes), 69)   # +3 on 16.11.2026: shuffle, shuffle_rec, channel_swing
+        self.assertEqual(len([n for n in overrides if n.startswith("fl.state.")]), 26)
         by_name = {op.name: op for op in registry.operations()}
         for name, entry in overrides.items():
             self.assertEqual(by_name[name].routes[0].evidence, "native_test", name)
-            self.assertIn(entry["date"], ("2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-19"))
+            self.assertIn(entry["date"], ("2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-19", "2026-12-23"))
         self.assertEqual(by_name["fl.state.shuffle"].routes[0].evidence, "native_test")   # 16.11.2026
         # every write operation is either proven live or documented-only (not selectable); none is merely synthetic
         # project.save awaits the Codex review of its session binding (documented, not selectable)
@@ -351,6 +360,8 @@ def _put(data, path, value, args):
     parts = path.split(".")
     for position, segment in enumerate(parts):
         name, _, selector = segment.partition("[")
+        if name.startswith("@"):
+            name = str(args[name[1:]])
         last = position == len(parts) - 1
         if not selector:
             if last:
@@ -420,7 +431,7 @@ class TestSamples(unittest.TestCase):
             self.assertTrue(good and all(item["ok"] for item in good), (op.name, good))
             self.assertTrue(bad and not any(item["ok"] for item in bad), (op.name, bad))
             checked += 1
-        self.assertEqual(checked, 43)
+        self.assertEqual(checked, 45)
 
     def test_tolerance_edges(self):
         op = next(o for o in TestRegistry.OPS if o.command == "mixer.set_volume")
@@ -622,6 +633,13 @@ class TestWrite(WriterCase):
         self.assertIsNone(self.writer.latch())
         self.assertFalse(self.latch_file.exists())
         json.dumps(receipt)
+
+    def test_signed_colours_from_a_read_are_sent_as_the_same_unsigned_bits(self):
+        op = next(o for o in TestRegistry.OPS if o.command == "mixer.set_color")
+        before = {"value": -10261391, "mixer_target": {"track_index": 2, "name": "x", "color_rgba": -1}}
+        sent = write._unsigned_colours(op, before)
+        self.assertEqual((sent["value"], sent["mixer_target"]["color_rgba"]), (4284705905, 4294967295))
+        self.assertEqual(before["value"], -10261391)  # the caller's object is left alone
 
     def test_write_log_has_exactly_one_line_per_attempt(self):
         self.volume()
@@ -997,6 +1015,8 @@ class TestStaleExpectation(WriterCase):
             args, base_before = sample_call(op)
             before, expected_args = dict(base_before or {}), dict(args)
             for key, check in spec["keys"].items():
+                if "const" in check:
+                    continue   # a fixed requirement, neither an argument nor part of expected_before
                 if check.get("from") == "arg":
                     expected_args[key] = "d"
                 else:
@@ -1005,7 +1025,8 @@ class TestStaleExpectation(WriterCase):
             for wrong in (False, True):
                 data = {}
                 for key, check in spec["keys"].items():
-                    expected = expected_args[key] if check.get("from") == "arg" else before[key]
+                    expected = (check["const"] if "const" in check else
+                                expected_args[key] if check.get("from") == "arg" else before[key])
                     if "map" in check:
                         expected = check["map"][expected]
                     kind = check["kind"]
@@ -1022,7 +1043,7 @@ class TestStaleExpectation(WriterCase):
                 self.assertEqual(len(rows), len(spec["keys"]), op.name)
                 self.assertEqual([row["ok"] for row in rows], [not wrong] * len(rows), (op.name, wrong, rows))
             covered += 1
-        self.assertEqual(covered, 40)
+        self.assertEqual(covered, 44)
 
     def test_operations_without_a_certain_mapping_skip_the_pre_check(self):
         skipped = {op.command for op in TestRegistry.OPS if not op.rules.get("before_checks")}
@@ -1212,7 +1233,7 @@ class TestExecutionProof(WriterCase):
         names = {op.command for op in TestRegistry.OPS if op.rules.get("proof")}
         self.assertEqual(names, {"mixer.set_" + n for n in ("volume", "volume_db", "pan", "mute", "solo", "arm",
                                                            "color", "name", "stereo_separation", "eq", "send",
-                                                           "send_level")}
+                                                           "send_level", "slot_enabled", "slot_mix")}
                          | {"mixer.select_track", "channel.route_to_mixer", "plugin.set_param",
                             "plugin.set_param_display", "plugin.set_param_option"})
         for op in TestRegistry.OPS:
@@ -1526,7 +1547,8 @@ class TestAcceptedSourceHashes(unittest.TestCase):
         with tempfile.TemporaryDirectory() as raw, mock.patch.object(write_rules, "source_sha256", return_value=lf):
             script = Path(raw) / "bridge.py"
             script.write_bytes(body.replace(b"\n", b"\r\n"))
-            self.assertEqual(write_rules.accepted_source_hashes(script), frozenset({lf, crlf}))
+            older = write_rules._read(write_rules.CONTRACTS_FILE)["compatible_source_sha256"]
+            self.assertEqual(write_rules.accepted_source_hashes(script), frozenset({lf, crlf, *older}))
             script.write_bytes(body + b"extra = 1\n")
             self.assertEqual(write_rules.accepted_source_hashes(script), frozenset({lf}))
             self.assertEqual(write_rules.accepted_source_hashes(Path(raw) / "missing.py"), frozenset({lf}))

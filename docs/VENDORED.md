@@ -50,6 +50,38 @@ CRLF form of the new script, so the old upstream hash is no longer accepted for 
 handler that existed before; only lines after `HANDLERS` moved (by 141 after phase 1; the phase-2 block is also before `HANDLERS`, so lines after `HANDLERS` moved by a further 410 and the catalogue entries of phase 2 carry line 0).
 Tests: `tests/vendored/test_bridge_reads_ext.py` (72 checks, fake FL), `tests/test_bridge_fork.py`.
 
+### `channels.get` (23.12.2026): one channel
+
+`cmd_channels_get` (`{index}`, global) returns the `channels.list` row of one channel with `partial: true`; an index outside the
+rack gives an empty list. The single-channel writes read it before and after; `channel.select` and `channel.solo_safe` keep the
+whole list. An older installed script refuses the command at its dispatch gate and the writer reads `channels.list` instead.
+Therefore `compatible_source_sha256` in the catalogue also accepts the LF and CRLF hashes of the previous script, which
+differs only by lacking this command. Empty that list with any other change of the script. Not yet tried on a live FL.
+
+### `playlist.get` (23.12.2026): one playlist track
+
+`cmd_playlist_get` (`{index}`, 1-based) returns the `playlist.list` row of one track with `partial: true`; an index outside
+the playlist gives an empty list. `playlist.set_identity` and `playlist.set_state` read it before and after. An older
+installed script refuses the command and the writer reads `playlist.list` instead; because `compatible_source_sha256` is
+empty, such a script is still refused for writes. Not yet tried on a live FL.
+
+### Effect slots and step parameters (23.12.2026)
+
+`mixer.set_slot_enabled` / `mixer.set_slot_mix` (`mixer.getPluginMuteState` 1 = enabled, `setPluginMuteState(track, slot, 0|1)`,
+`get/setPluginMixLevel`, range 0..1) and `sequencer.step_get` / `sequencer.step_set`
+(`channels.getCurrentStepParam`, `setStepParameterByIndex`; `pShift` read only). `mixer.track` slot rows got `enabled`.
+The script changed, so `compatible_source_sha256` is empty now: an older installed script is refused for writes.
+Upstream reported (FL 26.1.3/26.1.4) that a script mute could not be undone and the mix setter was ignored
+(`tests/vendored/fakefl/mixer.py` still models that). Live trial 23.12.2026: slot mix and step parameters proven and selectable;
+`slot_enabled` stays `documented` (a disabled slot was not re-enabled), so A/B = slot mix 0 and back. `mod_x`/`mod_y`
+are 0..255 (default reads 128).
+Tests: `tests/test_slot_step.py`.
+
+`arrangement.jump_to_marker` (one `arrangement.jumpToMarker(delta, select)`; stopped, not recording, at least one
+marker) and the extra fields of `arrangement.markers` (`has_markers`, `song_pos_ticks`, `selection_start`,
+`selection_end`, `playing`, `recording`): fake API only, `documented` until a live trial. Tests:
+`tests/test_marker_jump.py`.
+
 ### Phase 2 (15.11.2026): one read and four write handlers
 
 Same rules as phase 1: every FL function used is listed in the live API inventory

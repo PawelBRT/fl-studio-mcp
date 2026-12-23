@@ -7,7 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 MixerCommand = Literal['mixer.set_volume','mixer.set_volume_db','mixer.set_pan',
     'mixer.set_mute','mixer.set_solo','mixer.set_arm','mixer.set_color',
     'mixer.set_stereo_separation','mixer.select_track','mixer.set_eq',
-    'mixer.set_name','mixer.set_send','mixer.set_send_level','channel.route_to_mixer']
+    'mixer.set_name','mixer.set_send','mixer.set_send_level','channel.route_to_mixer',
+    'mixer.set_slot_enabled','mixer.set_slot_mix']
 
 
 class MixerOutcome(BaseModel):

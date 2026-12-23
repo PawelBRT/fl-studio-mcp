@@ -166,14 +166,23 @@ _STATE_READS: tuple[tuple[str, str, str, dict], ...] = (
     ("peaks", "mixer.peaks", "One lightweight frame of mixer peaks.",
      {"only_used": {"type": "bool"}, "max_tracks": {"type": "int", "min": 1, "max": 126}}),
     ("channels", "channels.list", "Channel rack with global indices.", {"global_count": {"type": "bool"}}),
+    ("channel", "channels.get", "One channel of the rack by global index (fork read; partial result).",
+     {"index": {"type": "int", "required": True, "min": 0}}),
     ("patterns", "patterns.list", "Patterns with the current one.", _NO_ARGS),
     ("empty_pattern", "patterns.find_empty", "First default (empty) pattern from a start number.",
      {"start": {"type": "int", "min": 1, "max": 999}}),
     ("playlist", "playlist.list", "Playlist tracks.", _NO_ARGS),
+    ("playlist_track", "playlist.get", "One playlist track by 1-based index (fork read; partial result).",
+     {"index": {"type": "int", "required": True, "min": 1}}),
     ("sequencer", "sequencer.get", "Step grid of one channel in the current pattern.",
      {"pattern": {"type": "int", "required": True, "min": 1},
       "channel": {"type": "int", "required": True, "min": 0},
       "index_scope": {"type": "str", "required": True, "enum": ["global"]}}),
+    ("sequencer_step", "sequencer.step_get", "Parameters of one step (current pattern) and their digest.",
+     {"pattern": {"type": "int", "required": True, "min": 1},
+      "channel": {"type": "int", "required": True, "min": 0},
+      "index_scope": {"type": "str", "required": True, "enum": ["global"]},
+      "step_index": {"type": "int", "required": True, "min": 0}}),
     ("plugin_params", "plugin.params", "One page of a plug-in's parameters.",
      _PLUGIN_TARGET | {"limit": {"type": "int", "min": 1, "max": 512}, "offset": _NONNEG,
                        "filter": {"type": "str"}, "skip_padding": {"type": "bool"}}),
@@ -369,6 +378,13 @@ _FILE_ANALYSIS_OPERATIONS = (
                     "expected_bpm": {"type": "number", "min": 20, "max": 300}}),
     Operation("flp.inspect", "Summary of an FLP: tempo, PPQ, channels, patterns with note counts, playlist clips.",
               "flp", _FILES, command="inspect", args={"path": _PATH}),
+    Operation("flp.notes", "Read the notes of a saved FLP, grouped by pattern and channel, in the units flp build and "
+              "fl_edit_project take; filtered and paged.", "flp", _FILES, command="notes",
+              args={"path": _PATH, "pattern": {"type": "int", "min": 1, "max": 999},
+                    "channel": {"type": "int", "min": 0}, "from_beat": {"type": "number", "min": 0},
+                    "to_beat": {"type": "number", "min": 0}, "key_min": {"type": "int", "min": 0, "max": 131},
+                    "key_max": {"type": "int", "min": 0, "max": 131}, "offset": {"type": "int", "min": 0},
+                    "limit": {"type": "int", "min": 1, "max": 5000}}),
     Operation("flp.verify", "Compare two saved FLPs semantically (notes, clips, channels, plug-in state).",
               "flp", _FILES, command="verify",
               args={"expected_flp": _PATH, "actual_flp": _PATH, "expected_sha256": _SHA256,
@@ -420,6 +436,12 @@ _WRITE_OPERATIONS = tuple(
 # fl_open_project: hands an FLP to FL by starting FL's own executable with the file (no desktop input).
 # fl_running / fl_closed are decided inside the tool, not as route predicates.
 _PROJECT_OPERATIONS = (
+    Operation("project.render", "Render a saved FLP of the workspace to WAV (FL closed) and measure it, optionally "
+              "against a reference WAV; no stems.", "project_render",
+              (Route("files+render", "synthetic_test", ("fl_closed", "render_backend_importable")),), command="render",
+              args={"path": {"type": "str", "required": True, "min_len": 1},
+                    "bpm": {"type": "number", "min": 10, "max": 999}, "bars": {"type": "int", "min": 1, "max": 2000},
+                    "reference": {"type": "str", "min_len": 1}}),
     Operation("fl.project.open", "Open a saved FLP in FL: starts the FL executable with the file (a running FL is "
               "expected to take it over); refuses unless the live project is clean and idle.",
               "fl_open_project", (Route("process", _midi_evidence("fl.project.open", "synthetic_test"), ("fl_executable_found",)),),
@@ -430,14 +452,29 @@ _PROJECT_OPERATIONS = (
               "new version, edit that file offline with the FLP builder, open the edited file (docs/EDIT-LOOP.md). "
               "Needs write mode ON (saving); the load switches it off. args: project_flp (the open file), patterns "
               "[{id, channel_name, notes, replace_pattern?, name?}], clips [{pattern, track, bar_start, bars}], "
-              "replace_playlist, dry_run (default true).",
+              "replace_playlist, dry_run (default true); also channel_levels, channel_samples, mixer_levels, "
+              "instruments (from a donor FLP), automation + automation_lane (mixer volume).",
               "fl_edit_project", (Route("midi+files+process", _midi_evidence("fl.project.edit_notes", "synthetic_test"),
                                         ("fl_running", "bridge_importable", "fl_executable_found")),),
               command="edit",
               args={"project_flp": {"type": "str", "required": True, "min_len": 1},
-                    "patterns": {"type": "list", "required": True, "min": 1, "max": 32},
-                    "clips": {"type": "list", "required": True, "min": 1, "max": 256},
+                    "patterns": {"type": "list", "max": 32}, "clips": {"type": "list", "max": 256},
+                    "channel_levels": {"type": "list", "max": 64}, "channel_samples": {"type": "list", "max": 64},
+                    "mixer_levels": {"type": "list", "max": 64}, "instruments": {"type": "list", "max": 16},
+                    "automation": {"type": "list", "max": 16}, "automation_lane": {"type": "object"},
                     "replace_playlist": {"type": "bool"}, "dry_run": {"type": "bool"}}),
+)
+
+# Batched writes: fl_apply runs writes of other tools one at a time (fl_studio.batch); no write of its own.
+_BATCH_OPERATIONS = (
+    Operation("fl.batch.apply", "Up to 32 writes of fl_set / fl_patterns / fl_transport in order, each through the "
+              "write guard; the list is validated first and it stops at the first step that is not applied and "
+              "verified. args: steps [{operation, args, expected_before?}], session_fingerprint, allow_unverifiable.",
+              "fl_apply", (Route("midi", _midi_evidence("fl.batch.apply", "synthetic_test"),
+                                 ("fl_running", "bridge_importable")),), command="apply",
+              args={"steps": {"type": "list", "required": True, "min": 1, "max": 32},
+                    "session_fingerprint": {"type": "str", "required": True},
+                    "allow_unverifiable": {"type": "bool"}}),
 )
 
 # Composite writes: several guarded writes behind one fl_set operation name (fl_studio.composite).
@@ -512,7 +549,7 @@ _OPERATIONS_DECLARED = (
               (Route("files", "synthetic_test", ("always",)),)),
 ) + (_SAMPLE_OPERATIONS + _AUDIO_OPERATIONS + _STATE_OPERATIONS + _WRITE_OPERATIONS
                   + _GOPHER_OPERATIONS + _FILE_ANALYSIS_OPERATIONS
-                  + _PROJECT_OPERATIONS + _COMPOSITE_OPERATIONS + _BANK_OPERATIONS)
+                  + _PROJECT_OPERATIONS + _BATCH_OPERATIONS + _COMPOSITE_OPERATIONS + _BANK_OPERATIONS)
 
 
 def _promoted(operation: Operation) -> Operation:
@@ -599,7 +636,7 @@ def select_route(name: str, min_evidence: str = "synthetic_test",
 
 # ------------------------------------------------------------------ views for the capabilities tool
 
-_SHORT_PREFIXES = ("fl.write.", "fl.state.", "fl.composite.", "fl.project.")
+_SHORT_PREFIXES = ("fl.write.", "fl.state.", "fl.composite.", "fl.project.", "fl.batch.")
 
 
 def short_name(name: str) -> str:

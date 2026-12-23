@@ -151,6 +151,7 @@ per-command Python function.
 | `fl_transport` | transport.set_playing / stop / set_song_position / set_loop_mode / set_tempo / set_recording / set_metronome / set_precount, project.set_time_signature_numerator, project.undo / redo |
 | `fl_save_version` | project.save_new_version, then `flp.verify` of the saved file when the path is readable |
 | `fl_save_project` | project.save (documented, PERMANENTLY disabled through MCP: owner's decision 19.11.2026 after the second Codex review; the binding records the file the server opened, not the file FL has open, so a manual Save as to a same-named file in another folder would redirect the overwrite; use `fl_save_version`; the code stays for in-process scratch-copy trials): OVERWRITES the project file; `fl_studio/project_save.py` pins the file by content signature and, since 16.11.2026, by the title of the one running FL window (`fl_studio/fl_window.py`; read-only), needs, as a necessary condition only (not proof of the open path), the full path from a load done by `fl_open_project` (it records session fingerprint -> resolved path in `session-binding.json` of the state directory, `fl_studio/session_binding.py`; otherwise `SESSION_NOT_BOUND`, nothing sent), checks the proof again after the send and requires the saved file to match the live project (`SESSION_NOT_BOUND` / `FILE_CONTENT_MISMATCH` / `POSTREAD_FAILED` are unknown + latch), and compares the file before and after (a changed size or sha256 counts, a new mtime alone does not; a separate tool so that `fl_save_version` keeps its "never overwrites" contract) |
+| `fl_apply` | no command of its own: up to 32 writes of `fl_set` / `fl_patterns` / `fl_transport` (see below) |
 | `fl_write_ack` | clears the latch |
 
 Tool call shape: `fl_set(operation, args, session_fingerprint, expected_before)`
@@ -212,5 +213,11 @@ wrong id refused; the generated registry covers all 47 commands exactly once
 
 ## Not in this stage
 
-Batches, plans and atomic multi-writes. One write per call until the single
-path has native evidence.
+Plans and atomic multi-writes (no rollback).
+
+## Batched writes (`fl_apply`, `fl_studio/batch.py`)
+
+A loop over `GuardedWriter.write`: the whole list (at most 32) is validated before anything is sent, the mutation
+lock is held across it, each step is attempted once, and the first step that is not applied and fully verified stops
+it (`allow_unverifiable` also passes `verified: null` and partial verification, never `false`). No guard is derived
+or filled in by the server. Project open / edit / save, write mode, composites and Gopher are not batchable.

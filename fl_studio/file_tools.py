@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
-from . import argspec, registry
+from . import argspec, redact, registry
 from .flp import build as flp_build, format as flp_format, verify as flp_verify
 from .music import measure, production, structure, template_scan
 from .providers import analysis
@@ -113,7 +113,7 @@ def audio_analyze(request: dict, *, root: Path | None = None, backend: Any | Non
     except analysis.AnalysisRefused as exc:
         return _error(exc.code, exc.message)
     except (RuntimeError, OSError, ValueError, TypeError, KeyError) as exc:
-        return _error("ANALYSIS_FAILED", f"{type(exc).__name__}: {exc}")
+        return _error("ANALYSIS_FAILED", redact.paths(f"{type(exc).__name__}: {exc}"))
 
 
 # ------------------------------------------------------------------ flp
@@ -133,10 +133,63 @@ def inspect_flp(path: Path) -> dict:
             "playlist": {"clips": len(clips), "per_track": {str(k): v for k, v in sorted(per_track.items())}}}
 
 
+NOTES_DEFAULT_LIMIT = 200
+
+
+def _writable_back(note: flp_format.Note) -> bool:
+    """flp build takes keys 0..127 and velocity 1..127; the file can hold keys up to 131 and velocity 0."""
+    return note.key <= 127 and note.velocity > 0
+
+
+def read_notes(path: Path, *, pattern: int | None = None, channel: int | None = None, from_beat: float | None = None,
+               to_beat: float | None = None, key_min: int = 0, key_max: int = 131, offset: int = 0,
+               limit: int = NOTES_DEFAULT_LIMIT) -> dict:
+    """Notes of a saved FLP, grouped by (pattern, channel), in the units flp build / fl_edit_project take:
+    start_beats and length_beats (beats of the time-signature denominator), MIDI key, velocity 1..127. A note build cannot take (key 128..131,
+    velocity 0) keeps its values and has ``writable_back: false``. Filters apply
+    before ``offset``/``limit``; ``from_beat``/``to_beat`` select by note start (to_beat exclusive)."""
+    project = flp_format.Project.parse(path.read_bytes())
+    numerator, denominator = flp_build._project_meter(project)
+    beat_ticks = project.ppq * 4 // denominator
+    info = project.channel_info()
+    plain = flp_format.Note(0, 0, 0, 0)
+    extras = ("pan", "fine_pitch", "release", "flags", "group", "midi_channel", "mod_x", "mod_y")
+    patterns, selected = [], []
+    for number, notes in sorted(project.patterns().items()):
+        if pattern is not None and number != pattern:
+            continue
+        patterns.append({"pattern": number, "notes": len(notes), "channels": sorted({n.channel for n in notes})})
+        for note in sorted(notes, key=lambda n: (n.channel, n.position, n.key)):
+            start = note.position / beat_ticks
+            if ((channel is None or note.channel == channel) and key_min <= note.key <= key_max
+                    and (from_beat is None or start >= from_beat) and (to_beat is None or start < to_beat)):
+                selected.append((number, note))
+    page = selected[offset:offset + limit]
+    groups: dict[tuple[int, int], dict] = {}
+    for number, note in page:
+        group = groups.setdefault((number, note.channel), {
+            "pattern": number, "channel": note.channel,
+            "channel_name": info.get(note.channel, {}).get("name"), "notes": []})
+        item = {"start_beats": note.position / beat_ticks, "length_beats": note.length / beat_ticks,
+                "key": note.key, "velocity": min(127, round(note.velocity * 127 / 128))}
+        if not _writable_back(note):   # the values stay as in the file; build refuses the extra key
+            item["writable_back"] = False
+        group["notes"].append(item)
+    end = offset + len(page)
+    return {"ppq": project.ppq, "tempo": project.tempo, "time_signature": [numerator, denominator],
+            "beat_ticks": beat_ticks, "total": len(selected), "returned": len(page), "offset": offset,
+            "next_offset": end if end < len(selected) else None,
+            "notes_not_writable_back": sum(not _writable_back(n) for _, n in page),
+            "notes_with_other_properties": sum(
+                any(getattr(n, key) != getattr(plain, key) for key in extras) for _, n in page),
+            "patterns": patterns, "groups": list(groups.values())}
+
+
 def flp(request: dict, *, root: Path | None = None, predicates: registry.Predicates | None = None) -> dict:
     """FLP files inside the workspace. ``request["action"]``: inspect, verify (compare two files), build (dry run by
     default), scan_template (draft descriptor + report, writes nothing), save_template (writes templates/<id>.template.json),
-    list_donor_channels (generator channels of an FLP that can be cloned into a plan; read-only)."""
+    list_donor_channels (generator channels of an FLP that can be cloned into a plan; read-only), notes (read the notes
+    of a saved FLP; read-only)."""
     prepared = _prepare(request, "flp", "flp.", root, predicates)
     if isinstance(prepared, dict):
         return prepared
@@ -156,6 +209,12 @@ def flp(request: dict, *, root: Path | None = None, predicates: registry.Predica
             comparison = flp_verify.compare_projects(str(found["paths"]["expected_flp"]),
                                                      str(found["paths"]["actual_flp"]), **options)
             return {"ok": True, "action": action, "verified": comparison["verified"], "result": comparison}
+        if action == "notes":
+            found = _resolve_all(args, ("path",), root, suffix=".flp")
+            if "paths" not in found:
+                return found
+            options = {key: value for key, value in args.items() if key != "path"}
+            return {"ok": True, "action": action, "result": read_notes(found["paths"]["path"], **options)}
         if action in ("scan_template", "save_template"):
             return _template_action(action, args, root)
         if action == "list_donor_channels":

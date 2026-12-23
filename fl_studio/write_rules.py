@@ -130,8 +130,10 @@ def accepted_source_hashes(script: Path | None = None) -> frozenset[str]:
     The installer stamps the script with the sha256 of the bytes it read, so a copy installed from a
     CRLF checkout reports a different hash than the LF file the catalogue was extracted from although
     the code is identical. When the script on disk still hashes (with LF endings) to the catalogue
-    value, the hash of its CRLF form is accepted too. Nothing else is: a script with different code
-    never matches. ``script`` defaults to the vendored bridge script (fl_studio/bridge/fl_script).
+    value, the hash of its CRLF form is accepted too. ``compatible_source_sha256`` in the catalogue may list
+    hashes of a previous script that is safe to write through; it is emptied on a script change (empty now).
+    Nothing else is accepted: a script with different code never matches. ``script`` defaults to the vendored
+    bridge script (fl_studio/bridge/fl_script).
     """
     catalogued = source_sha256()
     hashes = {catalogued}
@@ -142,6 +144,7 @@ def accepted_source_hashes(script: Path | None = None) -> frozenset[str]:
         return frozenset(hashes)
     if hashlib.sha256(lf).hexdigest() == catalogued:
         hashes.add(hashlib.sha256(lf.replace(LF, CRLF)).hexdigest())
+        hashes.update(_read(CONTRACTS_FILE).get("compatible_source_sha256", []))
     return frozenset(hashes)
 
 
@@ -189,6 +192,8 @@ _SESSION_NOTES = {
                                 "helper then lets an explicit null through",
     "sequencer.set": "optional (shared helper skips a missing/null value); the handler requires expected_digest and "
                      "refuses the generic expected_before",
+    "sequencer.step_set": "optional (shared helper skips a missing/null value); the handler requires expected_digest "
+                          "and refuses the generic expected_before",
 }
 _SESSION_DEFAULT = "optional: the shared helper skips a missing or null value"
 

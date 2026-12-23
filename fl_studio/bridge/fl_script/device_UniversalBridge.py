@@ -265,8 +265,8 @@ READ_ONLY_COMMANDS = frozenset({
     # A read, like plugin.params: it walks the same indices with the same
     # padding rule and writes nothing.
     "plugin.scan_params",
-    "channels.list",
-    "sequencer.get",
+    "channels.list", "channels.get", "playlist.get",
+    "sequencer.get", "sequencer.step_get",
     "patterns.list",
     "patterns.find_empty",
     "playlist.list",
@@ -325,6 +325,8 @@ LEAN_WRITE_COMMANDS = frozenset({
     "channel.trigger_note",
     "channels.rerollLoopStarterLoop", "pattern.clone", "pattern.move", "channel.swing", "project.save",
     "general.main_shuffle_set",
+    "mixer.set_slot_enabled", "mixer.set_slot_mix", "sequencer.step_set",
+    "arrangement.jump_to_marker",
 })
 
 MAX_PENDING_JOBS = 32
@@ -533,6 +535,11 @@ def _plugin_summary(track, slot, use_global_index=False):
         target["track"] = track
     return {
         "slot": slot,
+        # On/off switch of the effect slot. None for generators or when FL
+        # does not answer with 0/1.
+        "enabled": None if use_global_index else _safe(
+            lambda: _fl_bool(mixer.getPluginMuteState(track, slot)), None
+        ),
         "name": name,
         "user_name": user_name,
         "param_count": param_count,
@@ -3169,6 +3176,22 @@ def _write_and_read_back(write, read, matches, attempts=WRITE_ATTEMPTS):
     return current, False
 
 
+def _write_once_and_read_back(write, read, matches, attempts=WRITE_ATTEMPTS):
+    """Call the setter once, then retry only the read. A generator.
+
+    For writes guarded by expected_before: a second setter call would overwrite
+    a change made by someone else after the check.
+    """
+    write()
+    current = None
+    for _ in range(max(1, attempts)):
+        yield  # let FL run an idle tick; an immediate read is stale
+        current = read()
+        if matches(current):
+            return current, True
+    return current, False
+
+
 def _eq_band_state(track, band):
     return {
         "gain": _safe(lambda: mixer.getEqGain(track, band), None),
@@ -3183,7 +3206,69 @@ MIXER_EXECUTION_COMMANDS = frozenset({
     'mixer.set_solo', 'mixer.set_arm', 'mixer.set_color', 'mixer.set_stereo_separation',
     'mixer.select_track', 'mixer.set_eq', 'mixer.set_name', 'mixer.set_send',
     'mixer.set_send_level', 'channel.route_to_mixer',
+    'mixer.set_slot_enabled', 'mixer.set_slot_mix',
 })
+
+# Effect-slot handlers: handler name -> the slot property they change.
+_SLOT_PROPERTIES = {
+    'cmd_mixer_set_slot_enabled': 'enabled',
+    'cmd_mixer_set_slot_mix': 'mix_level',
+}
+
+
+def _slot_value(track, slot, prop):
+    """Live on/off state or mix level of one effect slot; raises when FL will not say."""
+    if prop == 'enabled':
+        value = _fl_bool(mixer.getPluginMuteState(track, slot))
+    else:
+        value = mixer.getPluginMixLevel(track, slot)
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value)):
+            value = None
+    if value is None:
+        raise ValueError("FL did not report the effect slot %s; nothing was changed" % prop)
+    return value
+
+
+def _slot_preflight(a, prop):
+    """Every check of an effect-slot write, using reads only.
+
+    Returns (track, slot, wanted, current, plug-in fingerprint). An empty slot,
+    another plug-in in the slot and a stale value are all refused.
+    """
+    track = _lean_track(a)
+    slot = _effect_slot_index(a.get('slot'))
+    if prop == 'enabled':
+        wanted = _lean_bool(a, 'enabled')
+    else:
+        wanted = _lean_value(a, 'value', 0.0, 1.0)
+    before = a.get('expected_before')
+    if not isinstance(before, dict) or set(before) != {'value', 'target_fingerprint'}:
+        raise ValueError('effect slot writes require expected_before value, mixer_target and target_fingerprint')
+    expected = before['value']
+    if prop == 'enabled':
+        if type(expected) is not bool:
+            raise ValueError('expected_before.value must be true or false')
+    elif (isinstance(expected, bool) or not isinstance(expected, (int, float))
+            or not math.isfinite(expected)):
+        raise ValueError('expected_before.value must be a finite number')
+    if not plugins.isValid(track, slot, False):
+        raise ValueError('effect slot %d of track %d is empty; nothing was changed' % (slot, track))
+    fingerprint = _plugin_observation(_slot_plugin_target(track, slot))['target_fingerprint']
+    if before['target_fingerprint'] != fingerprint:
+        raise ValueError('target_fingerprint precondition failed: another plug-in is in the slot; nothing was changed')
+    current = _slot_value(track, slot, prop)
+    matches = current is expected if prop == 'enabled' else _near(current, expected, MIXER_READBACK_TOLERANCE)
+    if not matches:
+        raise ValueError(
+            'expected_before precondition failed for effect slot %s: expected %r, found %r; '
+            'nothing was changed' % (prop, expected, current))
+    return track, slot, wanted, current, fingerprint
+
+
+def _slot_plugin_target(track, slot):
+    return {'target_kind': 'mixer_effect', 'index': track, 'track': track,
+            'slot': slot, 'use_global_index': False}
 
 
 class _MixerProgress:
@@ -3283,6 +3368,10 @@ def _mixer_operation(*, send=False, channel_route=False, ignore=()):
                     raise ValueError('planned mixer target precondition failed; no handler step executed')
                 return dict(track_index=index, name=actual[1], color_rgba=actual[2])
 
+            slot_property = _SLOT_PROPERTIES.get(handler.__name__)
+            if slot_property is not None and planned is None:
+                raise ValueError('effect slot writes require expected_before value, mixer_target and target_fingerprint')
+
             if planned is not None or planned_destination is not None:
                 if a.get('session_fingerprint') is None:
                     raise ValueError('planned mixer identity requires an explicit observed session')
@@ -3295,7 +3384,11 @@ def _mixer_operation(*, send=False, channel_route=False, ignore=()):
                     destination_at_start = check_plan(planned_destination, observed[1][0])
                 elif planned_destination is not None:
                     raise ValueError('this operation has no send destination')
-                if handler.__name__ not in ('cmd_mixer_set_volume_db', 'cmd_channel_route_to_mixer', 'cmd_mixer_set_eq'):
+                if slot_property is not None:
+                    a = dict(a, expected_before={k: v for k, v in before.items() if k != 'mixer_target'})
+                    # Refused here, before the handler is entered: not_executed.
+                    _slot_preflight(a, slot_property)
+                elif handler.__name__ not in ('cmd_mixer_set_volume_db', 'cmd_channel_route_to_mixer', 'cmd_mixer_set_eq'):
                     if set(before) - {'value', 'mixer_target', 'mixer_destination_target'} or 'value' not in before:
                         raise ValueError('planned scalar before-state requires value and mixer_target')
                     if handler.__name__ == 'cmd_mixer_set_name' and before['value'] != planned['name']:
@@ -3708,6 +3801,60 @@ def cmd_mixer_set_eq(a):
         "verified_fields": fields,
         **_precondition_report(a),
     }
+
+
+def _set_slot(a, prop):
+    """Change one effect slot's on/off switch or mix level, with read-back."""
+    _check_session_precondition(a)
+    track, slot, wanted, before, fingerprint = _slot_preflight(a, prop)
+    target = _slot_plugin_target(track, slot)
+
+    def check_plugin():
+        if (not plugins.isValid(track, slot, False)
+                or _plugin_observation(target)['target_fingerprint'] != fingerprint):
+            raise ValueError('plug-in in the effect slot changed during operation; outcome may be partial')
+
+    label = 'on/off' if prop == 'enabled' else 'mix level'
+    undone = _save_undo("Universal Bridge: track %d slot %d %s" % (track, slot, label))
+
+    def write():
+        check_plugin()
+        if prop == 'enabled':
+            mixer.setPluginMuteState(track, slot, 1 if wanted else 0)
+        else:
+            mixer.setPluginMixLevel(track, slot, wanted)
+
+    after, verified = yield from _write_once_and_read_back(
+        write,
+        lambda: _safe(lambda: _slot_value(track, slot, prop), None),
+        (lambda got: got is wanted) if prop == 'enabled'
+        else (lambda got: _near(got, wanted, MIXER_READBACK_TOLERANCE)),
+    )
+    check_plugin()
+    return {
+        "command": "mixer.set_slot_enabled" if prop == 'enabled' else "mixer.set_slot_mix",
+        "undo_point_created": undone,
+        "track": track,
+        "slot": slot,
+        "target_fingerprint": fingerprint,
+        "requested": wanted,
+        "before": before,
+        "after": after,
+        "verified": verified,
+        **_precondition_report(a),
+    }
+
+
+@_mixer_operation()
+def cmd_mixer_set_slot_enabled(a):
+    """Switch one effect slot on or off. A state, never a toggle."""
+    return (yield from _set_slot(a, 'enabled'))
+
+
+@_mixer_operation()
+def cmd_mixer_set_slot_mix(a):
+    """Set the mix (wet) level of one effect slot, normalised 0..1."""
+    return (yield from _set_slot(a, 'mix_level'))
 
 
 @_parameter_operation('plugin.set_param')
@@ -5774,6 +5921,113 @@ def cmd_sequencer_set(a):
     }
 
 
+# Step parameters: name -> (midi.p* number, lowest, highest accepted value).
+# pShift (7) is read only: its range depends on the project PPQ.
+STEP_PARAMS = {
+    "pitch": (0, 0, 127), "velocity": (1, 0, 127), "release": (2, 0, 127),
+    "fine_pitch": (3, 0, 240), "pan": (4, 0, 127), "mod_x": (5, 0, 255),
+    "mod_y": (6, 0, 255),
+}
+STEP_PARAM_SHIFT = 7
+
+
+def _step_state(pattern, channel, step):
+    """One step of the current pattern: grid bit, parameters and their digest."""
+    current = _safe(lambda: patterns.patternNumber(), None)
+    if current != pattern:
+        raise ValueError(
+            "step APIs are current-pattern-only: requested pattern %d, "
+            "current pattern %r; nothing was changed" % (pattern, current)
+        )
+    if step >= _step_count(pattern):
+        raise ValueError("step_index is outside the pattern's step grid")
+    enabled = bool(channels.getGridBit(channel, step, True))
+    numbers = {name: spec[0] for name, spec in STEP_PARAMS.items()}
+    numbers["shift"] = STEP_PARAM_SHIFT
+    params = {}
+    for name, number in numbers.items():
+        value = channels.getCurrentStepParam(channel, step, number, True)
+        if type(value) is not int:
+            raise ValueError("FL did not report an integer step parameter %s" % name)
+        params[name] = value
+    state = {
+        "pattern": pattern,
+        "channel": channel,
+        "channel_name": channels.getChannelName(channel, True),
+        "channel_fingerprint": _channel_summary(channel)["channel_fingerprint"],
+        "step_index": step,
+        "enabled": enabled,
+        "params": params,
+    }
+    state["digest"] = _sha256_json(state)
+    state["digest_algorithm"] = STEP_DIGEST_ALGORITHM
+    state["index_scope"] = "global"
+    return state
+
+
+def _step_index_arg(a):
+    step = _strict_integer(a.get("step_index"), "step_index")
+    if step < 0:
+        raise ValueError("step_index must be a non-negative integer")
+    return step
+
+
+def cmd_sequencer_step_get(a):
+    if set(a) - {"pattern", "channel", "index_scope", "step_index"}:
+        raise ValueError("sequencer.step_get received unsupported arguments")
+    pattern, channel = _sequence_target(a)
+    result = _step_state(pattern, channel, _step_index_arg(a))
+    result["command"] = "sequencer.step_get"
+    result["unsaved_changes"] = _safe(lambda: general.getChangedFlag(), None)
+    return result
+
+
+def cmd_sequencer_step_set(a):
+    """Set one parameter of one step that is already on."""
+    if "expected_before" in a:
+        raise ValueError(
+            "sequencer.step_set does not accept expected_before; expected_digest is its guard"
+        )
+    pattern, channel = _sequence_target(a)
+    _check_session_precondition(a)
+    step = _step_index_arg(a)
+    param = a.get("param")
+    if not isinstance(param, str) or param not in STEP_PARAMS:
+        raise ValueError("param must be one of: %s" % ", ".join(sorted(STEP_PARAMS)))
+    number, low, high = STEP_PARAMS[param]
+    value = _strict_integer(a.get("value"), "value")
+    if value < low or value > high:
+        raise ValueError("%s must be within %d..%d" % (param, low, high))
+    expected_digest = a.get("expected_digest")
+    before = _step_state(pattern, channel, step)
+    if not isinstance(expected_digest, str) or before["digest"] != expected_digest:
+        raise ValueError("expected_digest conflict: the step changed; nothing was changed")
+    if not before["enabled"]:
+        raise ValueError("the step is off; switch it on with sequencer.set first; nothing was changed")
+    undone = _save_undo(
+        "Universal Bridge: pattern %d channel %d step %d %s" % (pattern, channel, step, param)
+    )
+    channels.setStepParameterByIndex(channel, pattern, step, number, value, True)
+    yield
+    after = _step_state(pattern, channel, step)
+    return {
+        "command": "sequencer.step_set",
+        "pattern": pattern,
+        "channel": channel,
+        "index_scope": "global",
+        "step_index": step,
+        "param": param,
+        "requested": value,
+        "expected_digest": expected_digest,
+        "before": before,
+        "after": after,
+        "verified": (after["channel_fingerprint"] == before["channel_fingerprint"]
+                     and after["enabled"] and after["params"][param] == value),
+        "undo_point_created": undone,
+        **_precondition_report(a),
+    }
+
+
 def _release_active_note(active):
     """Send one registered note-off, retaining failures for deinit cleanup."""
     if (
@@ -5995,6 +6249,55 @@ def _arrangement_marker_names():
             break
         names.append(name)
     return names
+
+
+def _marker_jump_state():
+    """What can be read around a marker jump: playhead ticks, selection ends and transport flags."""
+    return {
+        "song_pos_ticks": _safe(lambda: transport.getSongPos(midi.SONGLENGTH_ABSTICKS), None),
+        "selection_start": _safe(lambda: arrangement.selectionStart(), None),
+        "selection_end": _safe(lambda: arrangement.selectionEnd(), None),
+        "playing": _safe(lambda: bool(transport.isPlaying()), None),
+        "recording": _safe(lambda: bool(transport.isRecording()), None),
+    }
+
+
+def cmd_arrangement_jump_to_marker(a):
+    """Move to the previous or next marker: one arrangement.jumpToMarker(delta, select) call.
+
+    FL has no marker-time getter, so which marker was reached cannot be checked. verified is true
+    when the playhead moved and null when it did not (one marker, already on it), never false.
+    """
+    if set(a) - {"delta", "select", "session_fingerprint", "expected_before"}:
+        raise ValueError("arrangement.jump_to_marker received unsupported arguments")
+    delta = _strict_integer(a.get("delta"), "delta")
+    if delta not in (-1, 1):
+        raise ValueError("delta must be -1 (previous marker) or 1 (next marker)")
+    select = _lean_bool(a, "select")
+    _check_session_precondition(a)
+    before = _marker_jump_state()
+    if before["playing"] is not False or before["recording"] is not False:
+        raise ValueError("arrangement.jump_to_marker requires stopped playback and recording off; nothing was changed")
+    if not _arrangement_marker_names():
+        raise ValueError("the arrangement has no markers; nothing was changed")
+    expected = _track_b_expected(a, {"song_pos_ticks"}, "marker jump")
+    _expect_track_b_value(expected, "song_pos_ticks", before["song_pos_ticks"], "song position in ticks")
+    arrangement.jumpToMarker(delta, 1 if select else 0)
+    yield
+    after = _marker_jump_state()
+    moved = (before["song_pos_ticks"] is not None and after["song_pos_ticks"] is not None
+             and after["song_pos_ticks"] != before["song_pos_ticks"]
+             # a running transport moves the playhead by itself
+             and after["playing"] is False and after["recording"] is False)
+    return {
+        "command": "arrangement.jump_to_marker",
+        "requested": {"delta": delta, "select": select},
+        "before": before,
+        "after": after,
+        "verified": True if moved else None,
+        "undo_point_created": None,
+        **_precondition_report(a),
+    }
 
 
 def cmd_creative_piano_roll_target(a):
@@ -6428,6 +6731,8 @@ def cmd_arrangement_markers(a):
         "truncated": len(names) >= MAX_ARRANGEMENT_MARKERS_SCANNED,
         "contiguous_until_first_blank": True,
         "times_available": False,
+        "has_markers": bool(names),
+        **_marker_jump_state(),
         "session_fingerprint": session,
         "bridge_source_sha256": BRIDGE_SOURCE_SHA256,
         "semantics_verified": False, "project_modified": False,
@@ -7122,6 +7427,36 @@ def cmd_project_save(a):
     }
 
 
+def cmd_playlist_get(a):
+    """One track of playlist.list, by 1-based index (read-only). An index outside the playlist gives an empty list."""
+    if set(a) != {"index"}:
+        raise ValueError("playlist.get accepts exactly: index")
+    index = _strict_integer(a["index"], "Playlist track index")
+    count = _playlist_track_count()
+    return {
+        "command": "playlist.get",
+        "track_count": count,
+        "partial": True,
+        "unsaved_changes": _safe(lambda: general.getChangedFlag(), None),
+        "tracks": [_playlist_track_summary(index)] if 1 <= index <= count else [],
+    }
+
+
+def cmd_channels_get(a):
+    """One channel of channels.list, by global index (read-only). An index outside the rack gives an empty list."""
+    if set(a) != {"index"}:
+        raise ValueError("channels.get accepts exactly: index")
+    index = _strict_integer(a["index"], "channel index")
+    n = channels.channelCount(True)
+    return {
+        "command": "channels.get",
+        "channel_count": n,
+        "partial": True,
+        "unsaved_changes": _safe(lambda: general.getChangedFlag(), None),
+        "channels": [_channel_summary(index)] if 0 <= index < n else [],
+    }
+
+
 HANDLERS = {
     "ping": cmd_ping,
     "api.candidates": cmd_api_candidates,
@@ -7158,6 +7493,10 @@ HANDLERS = {
     "mixer.set_eq": cmd_mixer_set_eq,
     "mixer.set_name": cmd_mixer_set_name,
     "mixer.set_send": cmd_mixer_set_send,
+    "mixer.set_slot_enabled": cmd_mixer_set_slot_enabled,
+    "mixer.set_slot_mix": cmd_mixer_set_slot_mix,
+    "sequencer.step_get": cmd_sequencer_step_get,
+    "sequencer.step_set": cmd_sequencer_step_set,
     "mixer.set_send_level": cmd_mixer_set_send_level,
     "plugin.set_param": cmd_plugin_set_param,
     "plugin.set_param_display": cmd_plugin_set_param_display,
@@ -7169,10 +7508,10 @@ HANDLERS = {
     "plugin.pad_map": cmd_plugin_pad_map,
     "plugin.select_preset": cmd_plugin_select_preset,
     "plugin.scan_params": cmd_plugin_scan_params,
-    "channels.list": cmd_channels_list,
+    "channels.list": cmd_channels_list, "channels.get": cmd_channels_get,
     "patterns.list": cmd_patterns_list,
     "patterns.find_empty": cmd_patterns_find_empty,
-    "playlist.list": cmd_playlist_list,
+    "playlist.list": cmd_playlist_list, "playlist.get": cmd_playlist_get,
     "channel.set_mix": cmd_channel_set_mix,
     "channel.set_solo": cmd_channel_set_solo,
     "channel.set_pitch": cmd_channel_set_pitch,
@@ -7192,6 +7531,7 @@ HANDLERS = {
     "creative.prepare_piano_roll": cmd_creative_prepare_piano_roll,
     "creative.piano_roll_target": cmd_creative_piano_roll_target,
     "arrangement.add_markers": cmd_arrangement_add_markers,
+    "arrangement.jump_to_marker": cmd_arrangement_jump_to_marker,
     "automation.record_value": cmd_automation_record_value,
     "api.inventory": cmd_api_inventory,
     "arrangement.markers": cmd_arrangement_markers,

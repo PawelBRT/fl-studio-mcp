@@ -77,6 +77,17 @@ class TestFormatSynthetic(unittest.TestCase):
         project.set_channel_sample_path(0, "C:\\a\\one.wav")  # shorter again: byte-identical to the start
         self.assertEqual(project.serialize(), synthetic_project().serialize())
 
+    def test_a_cloned_audio_channel_does_not_copy_pattern_metadata_between_blocks(self):
+        project = synthetic_project()
+        metadata = [(65, struct.pack("<H", 1)), (193, "Intro\x00".encode("utf-16-le"))]   # FL can keep these between blocks
+        last = [(64, struct.pack("<H", 3)), (21, b"\x00"), (170, b"\x01\x02\x03\x04"), (51, b"\x00")]
+        project.events += metadata + last
+        project.channels = 4
+        new_index = project.add_audio_channel(2, "clone", "C:\\a\\other.wav")
+        self.assertEqual(new_index, 4)
+        self.assertEqual([eid for eid, _ in project.events].count(193), 1)
+        self.assertEqual([eid for eid, _ in project.events].count(196), 3)   # the source clip keeps its own path
+
     def test_refuses_other_channel_types(self):
         project = synthetic_project()
         for index in (1, 2):  # plugin generator, audio clip
@@ -261,6 +272,14 @@ class TestBuilder(unittest.TestCase):
 
     def entry(self, sample="samples/hat.wav", channel=2, name="808 HiHat"):
         return {"channel": channel, "expected_channel_name": name, "sample": sample}
+
+    def test_a_clip_beyond_the_32_bit_tick_range_is_refused_even_in_a_dry_run(self):
+        for bar_start, bars in ((1000000000, 1.0), (1, 1e308), (1e308, 1.0)):
+            clips = [{"id": "hat-1", "track": 3, "bar_start": bar_start, "bars": bars, "source": {"new_pattern": "hat"}}]
+            for dry_run in (True, False):
+                with self.subTest(bar_start=bar_start, bars=bars, dry_run=dry_run):
+                    self.assertEqual(self.code([self.entry()], clips=clips, dry_run=dry_run), "INVALID_VALUE")
+        self.assertEqual(list(self.ws.glob("*.flp")), [])
 
     def test_swaps_only_the_path_and_records_it(self):
         report = self.build([self.entry()])

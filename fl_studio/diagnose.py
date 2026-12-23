@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from typing import Callable, Mapping
 
+from . import redact
 from .bridge import host_config, install, stamp
 from .providers import midi
 
@@ -67,7 +68,7 @@ def diagnose(code: str | None = None, *, environ: Mapping[str, str] | None = Non
         except Exception as exc:  # noqa: BLE001 - a diagnosis must not fail
             checks.append({"check": name, "ok": None, "detail": f"could not check ({type(exc).__name__})"})
             return
-        checks.append({"check": name, "ok": ok, "detail": detail})
+        checks.append({"check": name, "ok": ok, "detail": redact.paths(detail)})
         if not ok:
             advice.append((cause, step))
 

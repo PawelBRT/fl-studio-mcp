@@ -8,7 +8,7 @@ One MCP server (`fl-studio`, Python package `fl_studio/`) that lets an AI model 
 - talk to FL's built-in assistant (Gopher) through its panel;
 - search a local Loopcloud catalogue (read-only) and a production knowledge base (`knowledge/`).
 
-22 tools, 122 operations. Start every session with the `capabilities` tool: it says what is usable right now, what
+24 tools, 132 operations. Start every session with the `capabilities` tool: it says what is usable right now, what
 blocks the rest, and how each operation was proven. Tool reference: `docs/TOOLS.md`.
 
 ## Status of this release
@@ -16,9 +16,9 @@ blocks the rest, and how each operation was proven. Tool reference: `docs/TOOLS.
 - Developed and tested on **one** computer: Windows 11, FL Studio 2026 Producer Edition 26.1.7, Python 3.12–3.14.
   It has not been installed by anyone else yet. Expect rough edges and please report them.
 - Windows only (the bridge installer reads the Windows registry; rendering starts `FL64.exe`).
-- 117 of the 122 operations have `native_test` evidence: 86 were exercised on a running FL Studio 26.1.7, the other
+- 120 of the 132 operations have `native_test` evidence: 89 were exercised on a running FL Studio 26.1.7, the other
   31 are file and analysis tools run on real data (`docs/COVERAGE.md`);
-  4 are documented but not usable (`docs/KNOWN-ISSUES.md`).
+  6 are covered by tests only, and 6 are documented but not usable (`docs/KNOWN-ISSUES.md`).
 - Documentation, code, tool descriptions and error messages are in English.
 - Building new projects (`music_run`, `sound_bank` auditions, `flp build`) needs an FLP **template of your own**:
   none is shipped, because a project file carries its author's sounds and samples. See `docs/TEMPLATES.md`

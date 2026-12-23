@@ -19,23 +19,26 @@ Core logic only; ``fl_studio.tools.fl_edit_project`` supplies the real seams and
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import math
 import re
+import dataclasses
 import tempfile
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from . import edit_preview, file_tools, session_binding
+from . import edit_extras, edit_preview, file_tools, session_binding
 from .flp import build as flp_build, format as flp_format, verify as flp_verify
 from .open_project import IDENTITY_NOTE, _SESSION, _is_flag, compare_loaded
 from .write import MutationBusy
 
 OPERATION = "fl.project.edit_notes"
 SAVE_TIME_SLACK_S = 2.0          # file timestamps are compared with the call start; FAT/NTFS rounding and clock slack
-REQUEST_FIELDS = {"project_flp", "patterns", "clips", "replace_playlist", "dry_run"}
+REQUEST_FIELDS = {"project_flp", "patterns", "clips", "replace_playlist", "dry_run"} | edit_extras.EXTRA_REQUEST_FIELDS
 PATTERN_FIELDS = {"id", "channel_name", "replace_pattern", "name", "notes"}
 CLIP_FIELDS = {"pattern", "track", "bar_start", "bars"}
 ALLOWED_EVENT_IDS = {"65", "224"}   # pattern header and note block: all that a pattern edit may touch outside the playlist
@@ -89,12 +92,20 @@ def validate_request(request: object) -> dict:
     for key in ("replace_playlist", "dry_run"):
         if key in request and not isinstance(request[key], bool):
             raise _Invalid("INVALID_ARGUMENT", f"request.{key}: must be a boolean")
-    patterns, clips = request.get("patterns"), request.get("clips")
-    if not isinstance(patterns, list) or not 1 <= len(patterns) <= MAX_PATTERNS:
-        raise _Invalid("INVALID_ARGUMENT", f"request.patterns: a list of 1..{MAX_PATTERNS} patterns")
+    patterns, clips = request.get("patterns", []), request.get("clips", [])
+    if not isinstance(patterns, list) or len(patterns) > MAX_PATTERNS:
+        raise _Invalid("INVALID_ARGUMENT", f"request.patterns: a list of at most {MAX_PATTERNS} patterns")
     if not isinstance(clips, list) or len(clips) > MAX_CLIPS:
         raise _Invalid("INVALID_ARGUMENT", f"request.clips: a list of at most {MAX_CLIPS} clips")
-    if not clips:
+    try:
+        edit_extras.validate(request)
+    except edit_extras.ExtraError as exc:
+        raise _Invalid(exc.code, exc.message) from exc
+    extras = edit_extras.has_extras(request)
+    if not patterns and not extras:
+        raise _Invalid("INVALID_ARGUMENT", f"request.patterns: a list of 1..{MAX_PATTERNS} patterns (may be left out "
+                                           "only when levels, samples, instruments or automation change)")
+    if not clips and (patterns or request.get("replace_playlist") or not extras):
         raise _Invalid("NO_CLIPS", "request.clips: at least one playlist clip is required (the builder refuses an "
                                    "empty clip list); a pattern edit alone is not supported")
     ids: set[str] = set()
@@ -124,7 +135,7 @@ def validate_request(request: object) -> dict:
             raise _Invalid("UNKNOWN_PATTERN_ID", f"{where}.pattern: {target!r} is not an id in request.patterns")
         if isinstance(target, int) and target < 1:
             raise _Invalid("INVALID_ARGUMENT", f"{where}.pattern: an existing pattern number is >= 1")
-    return request
+    return {**request, "patterns": patterns, "clips": clips}
 
 
 def _names(items: list[str]) -> list[str]:
@@ -138,8 +149,12 @@ def resolve_channels(request: dict, flp: flp_format.Project, live_channels: list
     info = flp.channel_info()
     live_names = [row.get("name") for row in (live_channels or []) if isinstance(row, dict)]
     result: dict[str, int] = {}
-    for item in request["patterns"]:
-        name = item["channel_name"]
+    new = [item["name"] for item in request.get("instruments", [])]
+    for name in new:
+        if name in live_names or any(entry.get("name") == name for entry in info.values()):
+            raise _Invalid("CHANNEL_NAME_AMBIGUOUS", f"instruments: a channel named {name!r} already exists")
+
+    def index_of(name: str) -> int:
         if live_channels is not None and live_names.count(name) != 1:
             raise _Invalid("CHANNEL_NOT_FOUND" if name not in live_names else "CHANNEL_NAME_AMBIGUOUS",
                            f"channel {name!r}: found {live_names.count(name)} times in the live channel rack",
@@ -152,13 +167,22 @@ def resolve_channels(request: dict, flp: flp_format.Project, live_channels: list
                            **({"live_channel_names": _names(live_names)} if live_channels is not None else {}))
         if matches[0].get("type") not in flp_build.GENERATOR_TYPES:
             raise _Invalid("NOT_A_GENERATOR", f"channel {name!r} is not a sampler or plug-in generator")
-        result[item["id"]] = matches[0]["index"]
+        return matches[0]["index"]
+
+    for item in request["patterns"]:
+        name = item["channel_name"]   # a new instrument is appended after the existing channels
+        result[item["id"]] = len(info) + new.index(name) if name in new else index_of(name)
+    for field in ("channel_levels", "channel_samples"):
+        for item in request.get(field, []):
+            index_of(item["channel_name"])
     return result
 
 
 def make_plan(request: dict, flp: flp_format.Project, indexes: dict[str, int], template: Path, template_sha: str,
-              output: Path, dry_run: bool) -> dict:
-    """The builder plan (schema 1.3) that carries the request: new/replaced patterns with notes and the clips."""
+              output: Path, dry_run: bool, root: Path) -> dict:
+    """The builder plan (schema 1.3) that carries the request: new/replaced patterns with notes and the clips. The
+    plan shares no object with ``request``, which stays the reference of the difference check."""
+    request = copy.deepcopy(request)
     num, den = flp_build._project_meter(flp)
     new_patterns = []
     for item in request["patterns"]:
@@ -174,11 +198,16 @@ def make_plan(request: dict, flp: flp_format.Project, indexes: dict[str, int], t
                       "bars": clip["bars"],
                       "source": {"new_pattern": target} if isinstance(target, str) else {"pattern": target}})
     tracks = sorted({clip["track"] for clip in request["clips"] if _is_int(clip["track"])})
+    names = {entry.get("name"): index for index, entry in flp.channel_info().items()}
+    try:
+        extra = edit_extras.plan_fields(request, flp, names.__getitem__, root)
+    except edit_extras.ExtraError as exc:
+        raise _Invalid(exc.code, exc.message, stage="build") from exc
     return {"schema_version": "1.3", "template_flp": str(template), "template_sha256": template_sha,
             "output_flp": str(output), "bpm_expected": flp.tempo, "ppq_expected": flp.ppq,
             "time_signature_expected": {"numerator": num, "denominator": den}, "dry_run": dry_run,
             "replace_playlist": bool(request.get("replace_playlist", False)),
-            "tracks": [{"index": track} for track in tracks], "new_patterns": new_patterns, "clips": clips}
+            "tracks": [{"index": track} for track in tracks], "new_patterns": new_patterns, "clips": clips, **extra}
 
 
 def run_builder(plan: dict, root: Path) -> dict:
@@ -191,6 +220,13 @@ def run_builder(plan: dict, root: Path) -> dict:
         raise _Invalid("BUILD_FAILED", f"{type(exc).__name__}: {exc}", stage="build") from exc
 
 
+def _other_changes(report: dict) -> dict:
+    """The builder's rows for everything that is not a note or a clip (only the non-empty ones)."""
+    keys = ("donor_channels", "channel_samples", "channel_levels", "mixer_levels", "automation", "automation_lane")
+    found = {key: report[key] for key in keys if report.get(key)}
+    return {"other_changes": found} if found else {}
+
+
 def _preview(before: flp_format.Project, edited: Path) -> dict | None:
     """The readable before/after of a dry run; None when it cannot be made (the comparison still stands)."""
     try:
@@ -201,24 +237,115 @@ def _preview(before: flp_format.Project, edited: Path) -> dict | None:
 
 # ------------------------------------------------------------------ comparison saved version vs edited file
 
-def edit_differences(saved: Path, edited: Path, report: dict, replace_playlist: bool, clip_count: int) -> dict:
+def _clip_key(item: flp_format.PlaylistItem) -> tuple:
+    return (item.pattern, item.channel, item.track, item.position, item.length, item.start_offset, item.end_offset)
+
+
+def _foreign_clip_bytes(saved: flp_format.Project, edited: flp_format.Project, replace_playlist: bool) -> bool:
+    """True when an added clip differs, in a byte no decoded field covers, from one made of the saved version's own
+    clip record (the same choice of record as flp/build.py)."""
+    items = saved.playlist()
+    record = next((i.template for i in items if i.pattern is not None), next((i.template for i in items), None))
+    added = Counter(i.template for i in edited.playlist())
+    if not replace_playlist:
+        added -= Counter(i.template for i in items)
+    for raw in added:
+        item = flp_format.PlaylistItem.decode(raw)
+        if record is None or item.pattern is None or dataclasses.replace(item, template=record).encode() != raw:
+            return True
+    return False
+
+
+def _requested_content(saved: flp_format.Project, request: dict) -> dict:
+    """What the request alone says the edited file must hold, computed from the saved version (not from the builder's
+    plan or report): every pattern's notes, the added clips and the automation lane."""
+    num, den = flp_build._project_meter(saved)
+    beat_ticks, bar_ticks = saved.ppq * 4 // den, saved.ppq * num * 4 // den
+    indexes = resolve_channels(request, saved, None)
+    notes = {number: sorted(n.encode().hex() for n in rows) for number, rows in saved.patterns().items()}
+    top = max(notes, default=0)
+    numbers = {}
+    for item in request["patterns"]:
+        number = item.get("replace_pattern")
+        if number is None:
+            number = top = top + 1
+        numbers[item["id"]] = number
+        notes[number] = sorted(flp_format.Note(
+            round(n["start_beats"] * beat_ticks), round(n["length_beats"] * beat_ticks), int(n["key"]),
+            indexes[item["id"]], velocity=round(n.get("velocity", 100) * 128 / 127)).encode().hex()
+            for n in item["notes"])
+    clips: Counter = Counter()
+    for clip in request["clips"]:
+        pattern = numbers[clip["pattern"]] if isinstance(clip["pattern"], str) else clip["pattern"]
+        position = int((clip["bar_start"] - 1) * bar_ticks)
+        length = int(round(clip["bars"] * bar_ticks))
+        clips[(pattern, None, int(clip["track"]) - 1, position, length, 0, length)] += 1
+    lane = None
+    if request.get("automation"):
+        spec = request["automation_lane"]
+        lane = {"pattern": top + 1, "track": spec["track"], "length_ticks": int(spec["bars"]) * bar_ticks}
+        notes[lane["pattern"]] = []
+        clips[(lane["pattern"], None, lane["track"] - 1, 0, lane["length_ticks"], 0, lane["length_ticks"])] += 1
+    return {"numbers": numbers, "notes": notes, "clips": clips, "lane": lane}
+
+def edit_differences(saved: Path, edited: Path, report: dict, replace_playlist: bool, clip_count: int,
+                     request: dict | None = None, root: Path | None = None) -> dict:
     """Compare the saved version with the edited file (``flp_verify.compare_projects``) and judge it against the
-    request: only the requested patterns' notes and the requested clips may differ. ``ok`` is False when anything
-    else does (channels, plugin states, tempo, meter, playlist tracks, other patterns, existing clips)."""
+    request: the requested patterns must hold exactly the requested notes, the added clips must be exactly the
+    requested ones, and nothing else may differ. ``report`` is used only without ``request``. ``ok`` is False when anything
+    else does (channels, plugin states, tempo, meter, playlist tracks, other patterns, existing clips). With levels,
+    samples, instruments or automation in ``request``, the edited file is compared with ``edit_extras.baseline``
+    (the saved version with exactly those changes) by the same rule."""
+    lane = None if request is not None else report.get("automation_lane")
+    lane_problem = wanted = None
     try:
-        cmp = flp_verify.compare_projects(str(saved), str(edited))
-        saved_clips = len(flp_format.Project.parse(saved.read_bytes()).playlist())
-        edited_clips = len(flp_format.Project.parse(edited.read_bytes()).playlist())
+        saved_project = flp_format.Project.parse(saved.read_bytes())
+        edited_project = flp_format.Project.parse(edited.read_bytes())
+        saved_clips, edited_clips = len(saved_project.playlist()), len(edited_project.playlist())
+        if request is not None:
+            wanted = _requested_content(saved_project, request)
+            lane = wanted["lane"]
+            edited_notes = {number: sorted(n.encode().hex() for n in rows)
+                            for number, rows in edited_project.patterns().items()}
+            added_keys = Counter(map(_clip_key, edited_project.playlist()))
+            if not replace_playlist:
+                added_keys -= Counter(map(_clip_key, saved_project.playlist()))
+            foreign = _foreign_clip_bytes(saved_project, edited_project, replace_playlist)
+        if request is not None and edit_extras.has_extras(request):
+            expected = edit_extras.baseline(saved_project, request, lane["pattern"] if lane else None, root)
+            with tempfile.TemporaryDirectory(prefix="fl-edit-base-") as tmp:
+                base = Path(tmp) / "baseline.flp"
+                base.write_bytes(expected.serialize())
+                cmp = flp_verify.compare_projects(str(base), str(edited))
+            cmp["expected_file"]["sha256"] = _sha(saved)
+        else:
+            cmp = flp_verify.compare_projects(str(saved), str(edited))
+        if lane:
+            lane_problem = edit_extras.lane_clip_problem(edited_project, lane)
+            clip_count += 1
+    except (edit_extras.ExtraError, _Invalid) as exc:
+        return {"ok": False, "unexpected": [f"comparison not possible: {exc}"]}
     except (OSError, ValueError, TypeError, RuntimeError, KeyError, IndexError, flp_format.FlpError) as exc:
         return {"ok": False, "unexpected": [f"comparison not possible: {type(exc).__name__}: {exc}"]}
-    touched = {str(info["pattern"]) for info in report["new_patterns"].values()}
-    unexpected: list[str] = []
+    numbers = (wanted["numbers"].values() if wanted
+               else (info["pattern"] for info in report["new_patterns"].values()))
+    touched = {str(number) for number in numbers}
+    unexpected: list[str] = [lane_problem] if lane_problem else []
     free = {"pattern_notes", "clips", "playlist_record_preservation"}   # these may differ, judged below
     unexpected += [f"{field} differs" for field, same in cmp["checks"].items() if field not in free and not same]
     diff = cmp["differences"]
     extra_patterns = sorted(set(diff["changed_patterns"]) - touched, key=int)
     if extra_patterns:
         unexpected.append(f"patterns not in the request changed: {extra_patterns}")
+    if wanted:
+        wrong = sorted(number for number in set(wanted["notes"]) | set(edited_notes)
+                       if wanted["notes"].get(number) != edited_notes.get(number))
+        if wrong:
+            unexpected.append(f"notes differ from the request in patterns: {wrong}")
+        if added_keys != wanted["clips"]:
+            unexpected.append("the added playlist clips are not the requested ones (pattern, track, start, length)")
+        if foreign:
+            unexpected.append("an added playlist clip carries settings the request did not ask for")
     stray = [event for event in cmp["opaque_preservation"]["changed_event_ids"] if str(event) not in ALLOWED_EVENT_IDS]
     if stray:   # catches what the decoded checks do not see (mixer, automation, channel settings, markers...)
         unexpected.append(f"event ids outside the pattern notes changed: {stray}")
@@ -270,7 +397,7 @@ def edit_project(request: object, session_fingerprint: object, *, root: Path, wr
     stamp = lambda: (now or (lambda: datetime.now(timezone.utc)))().strftime("%Y%m%dT%H%M%SZ")  # noqa: E731
     root = Path(root).resolve()
     try:
-        request = validate_request(request)
+        request = copy.deepcopy(validate_request(request))   # the snapshot every later check is judged against
     except _Invalid as exc:
         return {"ok": False, "kind": "project_edit", "operation": OPERATION, "outcome": "refused", "code": exc.code,
                 "message": exc.message, **exc.extra}
@@ -282,7 +409,8 @@ def edit_project(request: object, session_fingerprint: object, *, root: Path, wr
                  "patterns": [{"id": p["id"], "channel_name": p["channel_name"], "notes": len(p["notes"]),
                                **({"replace_pattern": p["replace_pattern"]} if "replace_pattern" in p else {})}
                               for p in request["patterns"]],
-                 "clips": request["clips"]},
+                 "clips": request["clips"],
+                 **{key: request[key] for key in sorted(edit_extras.EXTRA_REQUEST_FIELDS) if key in request}},
         "guards": {"session_fingerprint": session_fingerprint}, "outcome": "refused", "verified": None,
         "latch_id": None, "steps": [], "files": {}, "unverified": list(UNVERIFIED)}
 
@@ -343,8 +471,8 @@ def edit_project(request: object, session_fingerprint: object, *, root: Path, wr
             indexes = resolve_channels(request, source_flp, None)
             with tempfile.TemporaryDirectory(prefix="fl-edit-dry-") as tmp:
                 out = Path(tmp) / f"{source.stem}-edit-dry.flp"
-                report = run_builder(make_plan(request, source_flp, indexes, source, _sha(source), out, False), root)
-                differences = edit_differences(source, out, report, replace, len(request["clips"]))
+                report = run_builder(make_plan(request, source_flp, indexes, source, _sha(source), out, False, root), root)
+                differences = edit_differences(source, out, report, replace, len(request["clips"]), request, root)
                 changes = _preview(source_flp, out)
         except _Invalid as exc:
             step("validate_and_build", "refused", code=exc.code)
@@ -359,7 +487,7 @@ def edit_project(request: object, session_fingerprint: object, *, root: Path, wr
                            f"part of it)",
             "would_open": "the edited file with fl_open_project (clean, idle project only; write mode is reset by "
                           "the load)", "new_patterns": report["new_patterns"], "changes": report["changes"],
-            "replace_playlist": replace}
+            "replace_playlist": replace, **_other_changes(report)}
         if not differences["ok"]:
             return finish("dry_run", "EDIT_DIFFERS_OUTSIDE_REQUEST", "the edit would change more than requested",
                           verified=None)
@@ -466,7 +594,7 @@ def _real_run(request: dict, session: str, source: Path, source_flp: flp_format.
         indexes = resolve_channels(request, source_flp, channels["result"].get("channels"))
         step("validate_request", "ok", live_channels=len(channels["result"].get("channels") or []))
         run_builder_dry = make_plan(request, source_flp, indexes, source, _sha(source),
-                                    source.with_name(source.stem + "-edit-validate.flp"), True)
+                                    source.with_name(source.stem + "-edit-validate.flp"), True, root)
         report = run_builder(run_builder_dry, root)   # dry_run: writes nothing
     except _Invalid as exc:
         step("validate_request", "refused", code=exc.code)
@@ -548,7 +676,7 @@ def _real_run(request: dict, session: str, source: Path, source_flp: flp_format.
         edited = saved.with_name(f"{saved.stem}-edit-{stamp()}-{attempt}.flp")
     try:
         indexes = resolve_channels(request, saved_flp, channels["result"].get("channels"))
-        report = run_builder(make_plan(request, saved_flp, indexes, saved, _sha(saved), edited, False), root)
+        report = run_builder(make_plan(request, saved_flp, indexes, saved, _sha(saved), edited, False, root), root)
     except _Invalid as exc:
         step("build_edited", "refused", code=exc.code)
         return stop(exc.code, exc.message, receipt["fl_state"], **exc.extra)
@@ -556,7 +684,7 @@ def _real_run(request: dict, session: str, source: Path, source_flp: flp_format.
     step("build_edited", "ok", file=edited.name, sha256=report["output_sha256"], changes=report["changes"])
 
     # ---- (c) offline comparison: nothing outside the request may differ
-    differences = edit_differences(saved, edited, report, replace, clip_count)
+    differences = edit_differences(saved, edited, report, replace, clip_count, request, root)
     receipt["comparison"] = differences
     step("compare_saved_vs_edited", "ok" if differences["ok"] else "failed", unexpected=differences["unexpected"])
     if not differences["ok"]:
@@ -591,6 +719,9 @@ def _real_run(request: dict, session: str, source: Path, source_flp: flp_format.
 
     # ---- (e) the final check on the new session
     new_session = opened.get("new_session_fingerprint")
+    if edit_extras.has_extras(request):
+        receipt["unverified"].append("levels, sample paths, instrument settings and automation are proven only in the "
+                                     "edited file, not read back from live FL (only channel names and count are)")
     final = _final_check(state, new_session, report, saved_flp)
     receipt["final_check"] = final
     verified = opened.get("verified")
@@ -664,11 +795,17 @@ def _final_check(state: Callable[..., dict], new_session: object, report: dict,
         result = answer.get("result") if isinstance(answer.get("result"), dict) else {}
         live_rows = {item.get("pattern"): item for item in (result.get("patterns") or []) if isinstance(item, dict)}
         numbers = sorted(info["pattern"] for info in report["new_patterns"].values())
-        top = max(numbers)
-        count = result.get("pattern_count")
-        row("pattern_count", f">= {top}", count, isinstance(count, int) and count >= top,
-            note="live count of patterns; every edited pattern number must exist")
-        ok = [out["rows"][-1]["ok"]]
+        ok = []
+        if numbers:
+            top = max(numbers)
+            count = result.get("pattern_count")
+            row("pattern_count", f">= {top}", count, isinstance(count, int) and count >= top,
+                note="live count of patterns; every edited pattern number must exist")
+            ok = [out["rows"][-1]["ok"]]
+        lane = report.get("automation_lane")
+        if lane:
+            row(f"automation lane pattern {lane['pattern']} present", True, lane["pattern"] in live_rows,
+                lane["pattern"] in live_rows, required=False, note="informational")
         for info in report["new_patterns"].values():
             number = info["pattern"]
             live_row = live_rows.get(number)
@@ -681,7 +818,7 @@ def _final_check(state: Callable[..., dict], new_session: object, report: dict,
                 row(f"pattern {number} length (beats)", expected, length, length == expected if isinstance(length, int)
                     else None, required=False, note="assumes FL's natural length (whole bars of the note span) and "
                     "length in beats; informational")
-        out["patterns_ok"] = all(ok)
+        out["patterns_ok"] = all(ok) if ok else None
     mode = state("connection")
     if mode.get("ok") and _session_of(mode) == new_session:
         flag = (mode.get("result") or {}).get("verified_writes_enabled")

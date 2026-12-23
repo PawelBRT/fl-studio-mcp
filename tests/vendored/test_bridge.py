@@ -558,6 +558,9 @@ def check_lean_writes(c):
               "pattern.clone", "pattern.move", "channel.swing", "project.save",
               # 16.11.2026: the main swing of the Channel Rack
               "general.main_shuffle_set",
+              # effect slot on/off and mix level, one step parameter
+              "mixer.set_slot_enabled", "mixer.set_slot_mix", "sequencer.step_set",
+              "arrangement.jump_to_marker",
           })
     check("the write surface is exactly the published set",
           w.LEAN_WRITE_COMMANDS == published_writes,

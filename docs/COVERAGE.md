@@ -1,8 +1,8 @@
 # Coverage: what the server controls, how that was proven, and what cannot be controlled (15.11.2026)
 
-Final report of the "FL control" stage. Registry state: 22 tools, 122 operations: 117 with `native_test` evidence
-(86 checked on a live FL 26.1.7, build 5654, and 31 file and analysis tools really used on real
-workspace data), 1 with `synthetic_test` evidence (`audio.ab_pack`, tests only for now), 4 with `documented` evidence (they are not selectable: raw `channel.solo`, `automation.record_value`, `channels.rerollLoopStarterLoop` and `project.save`; for `project.save` the binding to the session (title of the window of the only FL plus the signature of the saved file) was proven live on 16.11.2026 on a working copy, but the operation is PERMANENTLY disabled (owner's decision 19.11.2026 after the second Codex review: the binding records which file the server opened, not which one FL has open; a manual "Save as" changes the target without a trace; save with `fl_save_version`)). The acceptance trial of 16.11.2026 through the write guard proved and made selectable `pattern.move` (one step; `verified` true where the rows differ, `null` for indistinguishable ones), `channel.swing`, `general.main_swing` and `channel.trigger_note` (`verified` stays `null` by design), and the reads `shuffle`, `shuffle_rec` and `channel_swing` have live evidence (the swing unit is not checked in the interface). `pattern.clone` and `arrangement.add_markers` passed a live trial on 15.11 and are selectable, but only partially verified; `creative.prepare_piano_roll` passed a trial on 15.11 and is selectable, but only for channels of the group displayed in the Channel Rack, the others are refused before any change. Selectable live writes: 48 of 52. Glossary: **live evidence** = a trial on a running FL through this server, with its date;
+Final report of the "FL control" stage. Registry state: 24 tools, 132 operations: 120 with `native_test` evidence
+(89 checked on a live FL 26.1.7, build 5654, and 31 file and analysis tools really used on real
+workspace data), 6 with `synthetic_test` evidence (`audio.ab_pack`, the reads `fl_state channel` and `fl_state playlist_track`, `project_render`, `flp notes` and `fl_apply`, tests only for now), 6 with `documented` evidence (they are not selectable: `transport.marker_jump` (tests only, not yet tried live), `mixer.slot_enabled` (live 23.12.2026: a disabled slot could not be re-enabled; for A/B set `mixer.slot_mix` to 0 and back), raw `channel.solo`, `automation.record_value`, `channels.rerollLoopStarterLoop` and `project.save`; for `project.save` the binding to the session (title of the window of the only FL plus the signature of the saved file) was proven live on 16.11.2026 on a working copy, but the operation is PERMANENTLY disabled (owner's decision 19.11.2026 after the second Codex review: the binding records which file the server opened, not which one FL has open; a manual "Save as" changes the target without a trace; save with `fl_save_version`)). The acceptance trial of 16.11.2026 through the write guard proved and made selectable `pattern.move` (one step; `verified` true where the rows differ, `null` for indistinguishable ones), `channel.swing`, `general.main_swing` and `channel.trigger_note` (`verified` stays `null` by design), and the reads `shuffle`, `shuffle_rec` and `channel_swing` have live evidence (the swing unit is not checked in the interface). `pattern.clone` and `arrangement.add_markers` passed a live trial on 15.11 and are selectable, but only partially verified; `creative.prepare_piano_roll` passed a trial on 15.11 and is selectable, but only for channels of the group displayed in the Channel Rack, the others are refused before any change. Selectable live writes: 50 of 55 (`mixer.slot_mix` and `sequencer.step_set` proven 23.12.2026). Glossary: **live evidence** = a trial on a running FL through this server, with its date;
 **evidence on real data** (file tools, no FL) = a call through the MCP tool functions on files from the
 workspace and a comparison with an independent computation or a pinned value (first run 15.11.2026, re-checked after fixes); this is not a listening test; **fakes** = only tests with a fake bridge or files; **cannot be done** = there is no route or
 the route has not been proven. A measurement (peaks, LUFS) and a metadata match are not a listening test.
@@ -11,8 +11,8 @@ the route has not been proven. A measurement (peaks, LUFS) and a metadata match 
 
 | Area | Route | State | Evidence |
 |---|---|---|---|
-| Reading FL state (`fl_state`, 25 scopes) | MIDI | live: 25 of 25 (`api_inventory` and `markers` read live 15.11; `channel_swing`, `shuffle` and `shuffle_rec` live 16.11, swing unit not checked in the interface) | live check 13.11.2026, 14.11.2026 |
-| Writing mixer, channels, plug-ins (parameter, preset), patterns, step sequencer, transport, tempo, time signature, undo/redo | MIDI | live: 48 of 52 write operations (including `arrangement.add_markers` and `pattern.clone`, only partially verified, and `creative.prepare_piano_roll` only for channels of the displayed group), with session fingerprint, read before and after | live check 13.11.2026, 14.11.2026 (trials 2, 3, 4, correction after review) |
+| Reading FL state (`fl_state`, 28 scopes) | MIDI | live: 26 of 28 (`channel` and `playlist_track` not yet) (`api_inventory` and `markers` read live 15.11; `channel_swing`, `shuffle` and `shuffle_rec` live 16.11, swing unit not checked in the interface) | live check 13.11.2026, 14.11.2026 |
+| Writing mixer, channels, plug-ins (parameter, preset), patterns, step sequencer, transport, tempo, time signature, undo/redo | MIDI | live: 50 of 56 write operations (including `arrangement.add_markers` and `pattern.clone`, only partially verified, and `creative.prepare_piano_roll` only for channels of the displayed group), with session fingerprint, read before and after | live check 13.11.2026, 14.11.2026 (trials 2, 3, 4, correction after review) |
 | Solo without losing mutes (`channel.solo_safe`) | MIDI (composite) | live | live check 14.11.2026 (trial 4) |
 | Saving a new project version (`fl_save_version`) | MIDI | live; file content compared with `flp verify`, the plug-in state difference not separated | live check 14.11.2026 (trial 2) |
 | Opening a saved FLP in a running FL (`fl_open_project`) | file + starting `FL64.exe` | live; `verified` always `null` (FL does not give the project path, there is only a content signature) | live check 14.11.2026 (trial 4 and correction after review) |
@@ -60,10 +60,13 @@ Generated: `python scripts/gen_coverage.py` (`--write` refreshes the block below
 | `mixer_track` | `fl_state` | native_test | 2026-11-13 | yes |  |
 | `peaks` | `fl_state` | native_test | 2026-11-13 | yes |  |
 | `channels` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `channel` | `fl_state` | synthetic_test |  | yes |  |
 | `patterns` | `fl_state` | native_test | 2026-11-13 | yes |  |
 | `empty_pattern` | `fl_state` | native_test | 2026-11-13 | yes |  |
 | `playlist` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `playlist_track` | `fl_state` | synthetic_test |  | yes |  |
 | `sequencer` | `fl_state` | native_test | 2026-11-13 | yes |  |
+| `sequencer_step` | `fl_state` | native_test | 2026-12-23 | yes |  |
 | `plugin_params` | `fl_state` | native_test | 2026-11-14 | yes |  |
 | `plugin_scan` | `fl_state` | native_test | 2026-11-14 | yes |  |
 | `preset_count` | `fl_state` | native_test | 2026-11-14 | yes |  |
@@ -129,6 +132,10 @@ Generated: `python scripts/gen_coverage.py` (`--write` refreshes the block below
 | `general.main_swing` | `fl_set` | native_test | 2026-11-16 | yes |  |
 | `project.save` | `fl_save_project` | documented |  | no | permanently non-selectable (decision 2026-11-19 after the second Codex review): the binding records the file the server opened, not the file FL has open; a manual Save as inside the same session changes the target without a trace and FPT_Save would overwrite it; FL exposes no project path. Live runs on scratch copies show the guards working for the cases they cover. Use fl_save_version. |
 | `creative.prepare_piano_roll` | `fl_patterns` | native_test | 2026-11-19 | yes |  |
+| `mixer.slot_enabled` | `fl_set` | documented |  | no | live trial 2026-12-23 on a scratch copy: on a disabled slot, enabled=true was accepted but the read stayed false (verified false, latched); not selectable. For A/B set the slot mix to 0 and back (mixer.slot_mix) |
+| `mixer.slot_mix` | `fl_set` | native_test | 2026-12-23 | yes |  |
+| `sequencer.step_set` | `fl_patterns` | native_test | 2026-12-23 | yes |  |
+| `transport.marker_jump` | `fl_transport` | documented |  | no | not yet tried on a running FL: whether jumpToMarker moves the playhead and what it selects is unproven |
 | `gopher.status` | `gopher_ask` | native_test | 2026-11-14 | yes |  |
 | `gopher.ask` | `gopher_ask` | native_test | 2026-11-14 | yes |  |
 | `gopher.reply` | `gopher_ask` | native_test | 2026-11-14 | yes |  |
@@ -143,6 +150,7 @@ Generated: `python scripts/gen_coverage.py` (`--write` refreshes the block below
 | `audio.masking` | `audio_analyze` | native_test | 2026-11-15 | yes |  |
 | `audio.tempo_key` | `audio_analyze` | native_test | 2026-11-15 | yes |  |
 | `flp.inspect` | `flp` | native_test | 2026-11-15 | yes |  |
+| `flp.notes` | `flp` | synthetic_test |  | yes |  |
 | `flp.verify` | `flp` | native_test | 2026-11-15 | yes |  |
 | `flp.build` | `flp` | native_test | 2026-11-15 | yes |  |
 | `flp.scan_template` | `flp` | native_test | 2026-11-15 | yes |  |
@@ -151,8 +159,10 @@ Generated: `python scripts/gen_coverage.py` (`--write` refreshes the block below
 | `plan.preflight` | `plan_check` | native_test | 2026-11-15 | yes |  |
 | `plan.harmony` | `plan_check` | native_test | 2026-11-15 | yes |  |
 | `plan.structure` | `plan_check` | native_test | 2026-11-15 | yes |  |
+| `project.render` | `project_render` | synthetic_test |  | yes |  |
 | `open` | `fl_open_project` | native_test | 2026-11-14 | yes |  |
 | `edit_notes` | `fl_edit_project` | native_test | 2026-11-15 | yes |  |
+| `apply` | `fl_apply` | synthetic_test |  | yes |  |
 | `channel.solo_safe` | `fl_set` | native_test | 2026-11-14 | yes |  |
 | `automation.record` | `fl_set` | native_test | 2026-11-15 | yes |  |
 | `bank.list` | `sound_bank` | native_test | 2026-11-15 | yes |  |

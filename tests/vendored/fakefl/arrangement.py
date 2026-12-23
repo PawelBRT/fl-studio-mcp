@@ -7,6 +7,17 @@ def selectionStart(): return _state.SELECTION_START
 def selectionEnd(): return _state.SELECTION_END
 
 
+def jumpToMarker(delta, select):
+    times = [time for time, _name in _state.ARRANGEMENT_MARKERS]
+    if not times:
+        return
+    here = _state.SONG_POS_TICKS
+    if delta > 0:
+        _state.SONG_POS_TICKS = next((t for t in times if t > here), times[0])
+    else:
+        _state.SONG_POS_TICKS = next((t for t in reversed(times) if t < here), times[-1])
+
+
 def getMarkerName(index):
     if 0 <= index < len(_state.ARRANGEMENT_MARKERS):
         return _state.ARRANGEMENT_MARKERS[index][1]

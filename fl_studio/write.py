@@ -181,6 +181,12 @@ def _plugin_target_problem(args: dict) -> str | None:
     return None
 
 
+# sequencer.step_set: accepted value range per parameter (bridge STEP_PARAMS; a test keeps them equal). Checked here
+# because a range refusal by the script would count as an unknown outcome and latch writes.
+STEP_PARAM_RANGES = {"pitch": (0, 127), "velocity": (0, 127), "release": (0, 127), "fine_pitch": (0, 240),
+                     "pan": (0, 127), "mod_x": (0, 255), "mod_y": (0, 255)}
+
+
 def _args_problem(operation: registry.Operation, args: object) -> tuple[str, str, str] | None:
     """(code, path, message) for the first problem with the operation's own arguments, or None."""
     if not isinstance(args, dict):
@@ -198,6 +204,10 @@ def _args_problem(operation: registry.Operation, args: object) -> tuple[str, str
         problem = _plugin_target_problem(args)
         if problem:
             return "INVALID_ARGUMENT", "args", problem
+    if operation.rules.get("cross") == "step_param":
+        low, high = STEP_PARAM_RANGES[args["param"]]
+        if not low <= args["value"] <= high:
+            return "INVALID_ARGUMENT", "args.value", f"{args['param']} must be within {low}..{high}"
     return None
 
 
@@ -243,6 +253,8 @@ def _guard_problem(operation: registry.Operation, args: dict, session: object,
 def _resolve(data: Any, path: str, args: dict) -> Any:
     """Walk ``a.b[key=@arg].c`` through a read result; ``_MISSING`` when something is absent."""
     for segment in path.split("."):
+        if segment.startswith("@"):   # the key is the value of an argument
+            segment = str(args.get(segment[1:]))
         match = _SEGMENT.fullmatch(segment)
         if match is None or not isinstance(data, dict) or match.group(1) not in data:
             return _MISSING
@@ -275,6 +287,8 @@ def _expected(check: dict, args: dict, before: dict | None, baseline: Any = None
         return check["const"]
     if "from_baseline" in check:  # the field the independent read showed BEFORE the send, plus what was added
         base = _resolve(baseline, check["from_baseline"], args) if isinstance(baseline, dict) else _MISSING
+        if check["kind"] == "text":   # an identity that must be unchanged
+            return base if isinstance(base, str) else _MISSING
         if base is _MISSING or not _num(base):
             return _MISSING
         grown = len(args.get(check["add_len_of_arg"], [])) if "add_len_of_arg" in check else 0
@@ -322,6 +336,36 @@ def _compare(check: dict, actual: Any, expected: Any, args: dict) -> bool:
     return False
 
 
+def _unsigned_colours(op: registry.Operation, before: Any) -> Any:
+    """``before`` with colours FL reports as signed 32-bit ints (``fl_state``) as the unsigned value the script
+    requires: the same bits. Without this a value copied from a read is rejected by the script, which counts as an
+    unknown outcome and latches writes."""
+    if not isinstance(before, dict):
+        return before
+    spec = op.rules.get("before_checks") or {}
+    colours = {key for key, check in (spec.get("keys") or {}).items() if check.get("kind") == "color24"}
+
+    def unsigned(value: Any) -> Any:
+        return value & 0xFFFFFFFF if type(value) is int and -(1 << 31) <= value < 0 else value
+
+    out = {}
+    for key, value in before.items():
+        if key in colours:
+            value = unsigned(value)
+        elif isinstance(value, dict) and "color_rgba" in value:
+            value = dict(value, color_rgba=unsigned(value["color_rgba"]))
+        out[key] = value
+    return out
+
+
+def _read_made(answer: dict, command: str, read_args: dict) -> dict:
+    """``read`` and ``args`` for a receipt: the command actually sent, plus the refused one after a fallback."""
+    made = answer.get("read_fallback") if isinstance(answer, dict) else None
+    if not made:
+        return {"read": command, "args": read_args}
+    return {"read": made["command"], "args": made["args"], "fallback_from": made["refused"]}
+
+
 def _row_key(row: Any) -> tuple | None:
     """Name, colour and length of one patterns.list row: what tells two patterns apart without an id."""
     return (row.get("name"), row.get("color"), row.get("length")) if isinstance(row, dict) else None
@@ -341,14 +385,26 @@ def _plain_row_keys(rows: list) -> list:
 
 
 def _structural_check(check: dict, data: Any, args: dict, baseline: Any) -> dict | None:
-    """The two checks that compare a whole list with the baseline read (kinds ``markers_added`` and
-    ``pattern_moved``); None for every other kind."""
+    """The checks that compare with the baseline read (kinds ``markers_added``, ``pattern_moved`` and ``moved``);
+    None for every other kind."""
     kind = check["kind"]
-    if kind not in ("markers_added", "pattern_moved"):
+    if kind not in ("markers_added", "pattern_moved", "moved"):
         return None
     row: dict[str, Any] = {"path": check["path"], "kind": kind, "ok": False}
     if not isinstance(baseline, dict) or not isinstance(data, dict):
         row["note"] = "no baseline read was taken before the send"
+        return row
+    if kind == "moved":   # a number that must differ from the baseline; unchanged proves nothing either way
+        after, base = data.get(check["path"]), baseline.get(check["path"])
+        if not (_num(after) and _num(base)):
+            row["note"] = "the field is missing from a read"
+            return row
+        if data.get("playing") is not False or data.get("recording") is not False:
+            # a running (or unknown) transport moves the playhead by itself: proves nothing either way
+            row.update(ok=False, indeterminate=True, note="the transport is running or its state is unknown")
+            return row
+        row.update(expected={"differs_from": base}, actual=after, ok=after != base,
+                   indeterminate=after == base)
         return row
     if kind == "markers_added":
         after, base = data.get("names"), baseline.get("names")
@@ -433,6 +489,8 @@ def before_mismatches(spec: dict, data: Any, args: dict, before: dict | None) ->
     rows = []
     for key, check in spec["keys"].items():
         expected = args.get(key, _MISSING) if check.get("from") == "arg" else (before or {}).get(key, _MISSING)
+        if "const" in check:   # a state the handler needs whatever the caller sent (read only when a key applies)
+            expected = check["const"]
         if expected is not _MISSING and "map" in check:
             expected = check["map"].get(expected, _MISSING)
         if expected is _MISSING:
@@ -713,7 +771,7 @@ class GuardedWriter:
             return False, {"code": "POSTREAD_FAILED" if code == "READ_FAILED" else f"POSTREAD_{code}",
                            "note": message}
         checks = run_checks(rule, answer["result"], args, before, baseline)
-        details: dict[str, Any] = {"read": rule["read"]["command"], "args": read_args, "checks": checks}
+        details: dict[str, Any] = {**_read_made(answer, rule["read"]["command"], read_args), "checks": checks}
         skipped = ([name for name in rule.get("unchecked", []) if name in args] + list(rule.get("unchecked_always", []))
                    + [item["partial"] for item in checks if item.get("partial")])
         if skipped:
@@ -730,10 +788,20 @@ class GuardedWriter:
         """One read whose envelope must come from the guarded session and an accepted bridge source.
 
         Returns (answer, None) or (None, (code, message)); never evidence from another session, even when the
-        client re-handshook after an error."""
+        client re-handshook after an error.
+
+        ``channels.get`` / ``playlist.get`` refused as an unknown command (older installed script) is read as
+        ``channels.list`` / ``playlist.list``; no other failure falls back."""
         try:
             answer = self._bridge.read(command, read_args)
         except midi.BridgeError as exc:
+            listing = {"channels.get": "channels.list", "playlist.get": "playlist.list"}.get(command)
+            if (listing and exc.code == "BRIDGE_REJECTED"
+                    and midi.unknown_command_refusal(exc.message, command)):
+                answer, bad = self._bound_read(listing, {}, session)
+                if answer is not None:   # the receipt must name the read that was really made
+                    answer = dict(answer, read_fallback={"command": listing, "args": {}, "refused": command})
+                return answer, bad
             return None, ("READ_FAILED", f"{exc.code}: {exc.message}")
         live = answer.get("session") if isinstance(answer, dict) else None
         live = live if isinstance(live, dict) else {}
@@ -764,7 +832,7 @@ class GuardedWriter:
             code, message = bad
             return (code, message) if code != "READ_FAILED" else ("PREREAD_FAILED", message)
         rows = before_mismatches(spec, answer["result"], args, before)
-        receipt["before_check"] = {"read": rule["read"]["command"], "checks": rows}
+        receipt["before_check"] = {**_read_made(answer, rule["read"]["command"], read_args), "checks": rows}
         unreadable = [row["key"] for row in rows if not row["readable"] and not row["ok"]]
         if unreadable:
             return "PREREAD_FAILED", f"the pre-check read does not report the field for: {', '.join(unreadable)}"
@@ -869,6 +937,7 @@ class GuardedWriter:
             code = "EVIDENCE_TOO_LOW" if any(item.startswith("evidence:") for item in exc.unmet) else "NO_ROUTE"
             return refuse(code, str(exc), unmet=exc.unmet)
         receipt["evidence"] = route.evidence
+        before = _unsigned_colours(op, before)
         problem = _args_problem(op, args) or _guard_problem(op, args, session, before)
         if problem:
             return refuse(problem[0], f"{problem[1]}: {problem[2]}", path=problem[1])

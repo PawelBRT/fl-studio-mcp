@@ -90,10 +90,13 @@ def measure_wav(path: str | Path, bpm: float, bars: int, beats_per_bar: float = 
     data = path.read_bytes()  # one read: the hash and the samples describe the same bytes
     samples, rate = _read_wav(np, data, path)
     mono = samples.mean(axis=1)
-    bar_len = int(round(rate * 60 * beats_per_bar / bpm))
-    rows = [_bar_row(np, i + 1, mono[i * bar_len:(i + 1) * bar_len], rate, samples[i * bar_len:(i + 1) * bar_len])
-            for i in range(int(np.ceil(len(mono) / bar_len)))]
-    tail_mono = mono[bars * bar_len:]
+    frames_per_bar = rate * 60 * beats_per_bar / bpm      # not rounded: each boundary is rounded on its own
+    edges = [0]
+    while edges[-1] < len(mono):
+        edges.append(int(round(len(edges) * frames_per_bar)))
+    rows = [_bar_row(np, i + 1, mono[start:end], rate, samples[start:end])
+            for i, (start, end) in enumerate(zip(edges, edges[1:]))]
+    tail_mono = mono[int(round(bars * frames_per_bar)):]
     tail_rms = _db(np, float(np.sqrt((tail_mono ** 2).mean()))) if len(tail_mono) else None
     tail = {"seconds": round(len(tail_mono) / rate, 3), "rms_db": tail_rms,
             "silent": tail_rms is not None and tail_rms < SILENT_BAR_DB}

@@ -386,6 +386,8 @@ class GopherPanel:
     def _unresolved(self) -> dict | None:
         """The request that still blocks a new send or chat: this process's unknown send or the recorded state."""
         state = self._recorded()
+        if state and state.get("decision_unknown"):
+            return {"request_id": state.get("request_id"), "status": "unknown"}
         if state and state.get("status") in BLOCKING:
             return {"request_id": state.get("request_id"), "status": state.get("status")}
         if self._unknown_request:
@@ -523,6 +525,12 @@ class GopherPanel:
                                 "note": "No state file existed; the in-process unknown marker was cleared."}
                     return _failure("NO_REQUEST", "No Gopher request on record.")
                 if state.get("request_id") != request_id:
+                    # an interrupted send that never reached the state file: only the memory of it blocks
+                    if self._unknown_request == request_id and state.get("status") not in BLOCKING:
+                        self._unknown_request = None
+                        return {"ok": True, "resolved": request_id, "previous_status": "unknown",
+                                "note": "The script never recorded this request; the in-process unknown marker was "
+                                        "cleared."}
                     return _failure("REQUEST_MISMATCH", "request_id does not match the recorded request.",
                                     recorded_request_id=state.get("request_id"), status=state.get("status"))
                 record = {"archived_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "reason": "resolved_by_assistant",
@@ -556,6 +564,30 @@ class GopherPanel:
         """Press the deny button for the recorded request: same matching rules, no policy switch, never latches."""
         return self._decide("deny", request_id, expected_prompt, timeout_s)
 
+    def _mark_decision(self, request_id: str, pressing: bool) -> bool:
+        """Set or remove the ``decision_unknown`` mark on the recorded request.
+
+        It is set before a button is pressed and removed only after a confirmed outcome, so a crash, a restart or
+        another process cannot press again; a later read changes ``status`` but not this mark. Only ``resolve``
+        (which removes the record) clears it after an unknown outcome. False when the mark could not be written
+        or, when setting it, is already there."""
+        try:
+            with _process_lock, cross_process_lock(self.paths, time.monotonic() + LOCK_WAIT_S):
+                state = self._recorded()
+                if state is None or state.get("request_id") != request_id or (pressing and state.get("decision_unknown")):
+                    return False
+                state = dict(state)
+                if pressing:
+                    state["decision_unknown"] = True
+                else:
+                    state.pop("decision_unknown", None)
+                temp = self.paths.state.with_suffix(".tmp")
+                temp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+                os.replace(temp, self.paths.state)
+                return True
+        except (Busy, OSError, ValueError):
+            return False
+
     def _decide(self, action: str, request_id: object, expected_prompt: object, timeout_s: object) -> dict:
         if not isinstance(request_id, str) or not request_id:
             return _failure("INVALID_ARGUMENT", "request_id must be a non-empty string")
@@ -588,11 +620,19 @@ class GopherPanel:
         if recorded.get("request_id") != request_id:
             return _failure("REQUEST_MISMATCH", "request_id does not match the recorded request.",
                             recorded_request_id=recorded.get("request_id"), outcome="not_executed")
+        if self._unknown_request == request_id or recorded.get("decision_unknown"):
+            return _failure("UNRESOLVED_REQUEST", "the outcome of this request is unknown; a button is never pressed "
+                            "again. Check the project with fl_state and use resolve.", request_id=request_id,
+                            outcome="not_executed")
         wait = max(0, min(timeout_s, 35))
+        if not self._mark_decision(request_id, True):
+            return _failure("BUSY", "the request record could not be marked before pressing; nothing was pressed",
+                            status="busy", outcome="not_executed")
         try:
             result = self._runner(action, "", wait, request_id=request_id, deadline=time.monotonic() + CALL_BUDGET_S,
                                   expected_prompt=prompt)
         except Busy as exc:
+            self._mark_decision(request_id, False)
             return _failure("BUSY", str(exc), status="busy", outcome="not_executed")
         except (OutOfTime, RuntimeError, OSError, ValueError) as exc:  # the button may have been pressed
             result = {"ok": False, "status": "unknown", "outcome": "unknown", "code": "UNKNOWN",
@@ -606,7 +646,9 @@ class GopherPanel:
                 latch = self._on_unknown(dict(result, operation="gopher.approve"),
                                          f"gopher approval {request_id} has an unknown outcome")
                 result["latch_id"] = latch.get("latch_id") if isinstance(latch, dict) else None
-        elif result.get("ok"):
+        else:
+            self._mark_decision(request_id, False)   # pressed and confirmed, or surely not pressed
+        if result.get("ok"):
             result["note"] = NEXT_STEPS.get(result.get("status"), NEXT_STEPS["unknown"])
         result.update(request_id=request_id, untrusted_reply=True)
         self._audit(action, request_id=request_id, prompt=prompt, ok=result.get("ok"), button=result.get("button"),

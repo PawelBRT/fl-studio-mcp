@@ -23,9 +23,12 @@ the live project) are enforced by the bridge, which returns them as `BRIDGE_REJE
 | `mixer_track` | `mixer.track` | **`track`** int 0..125 | one track: slots, EQ, routing, peaks |
 | `peaks` | `mixer.peaks` | `only_used` bool, `max_tracks` int 1..126 | a peak frame (L/R, volume, mute), `partial`, session fingerprint |
 | `channels` | `channels.list` | `global_count` bool (true only) | `channel_count` and a list of channels with global indexes |
+| `channel` | `channels.get` | **`index`** int >=0 (global) | the same row for one channel (`partial: true`; an empty list outside the rack); needs the current bridge script |
 | `patterns` | `patterns.list` | none | `current_pattern`, `pattern_count`, list of patterns |
 | `empty_pattern` | `patterns.find_empty` | `start` int 1..999 (default 1) | `empty_pattern` (the first default one) and a check that the current pattern did not change |
 | `playlist` | `playlist.list` | none | `track_count` and playlist tracks |
+| `playlist_track` | `playlist.get` | **`index`** int >=1 | the same row for one playlist track (`partial: true`; an empty list outside the playlist); needs the current bridge script |
+| `sequencer_step` | `sequencer.step_get` | **`pattern`** int >=1, **`channel`** int >=0, **`index_scope`**="global", **`step_index`** int >=0 | grid bit, parameters and digest of one step of the current pattern (fork read) |
 | `sequencer` | `sequencer.get` | **`pattern`** int >=1, **`channel`** int >=0, **`index_scope`**="global" | step grid of the channel in the current pattern (the bridge does not switch the pattern) |
 | `plugin_params` | `plugin.params` | plug-in target + `limit` 1..512 (128), `offset` >=0, `filter` str, `skip_padding` bool | a page of parameters: index, name, value, text; `param_count`, `padding_skipped` |
 | `plugin_scan` | `plugin.scan_params` | plug-in target + `start`, `end` >=0, `max_indices` 1..8192, `max_results` >=1 | the whole real parameter map in one call, `truncated`/`truncated_by` |
@@ -37,7 +40,7 @@ the live project) are enforced by the bridge, which returns them as `BRIDGE_REJE
 | `shuffle` | `channels.main_shuffle` | none | normalized main shuffle (two equal reads) |
 | `api_candidates` | `api.candidates` | none | presence of a few FL API names (never calls them) |
 | `api_inventory` | `api.inventory` | **`module`** one of: arrangement, channels, device, general, midi, mixer, patterns, playlist, plugins, transport, ui; `offset` >=0, `limit` 1..500 (200) | sorted public names of the module: `name`, `callable`, `value` for int constants; `total`, `next_offset`. Names only, nothing is called. A large page comes back as a `truncated` view (lower `limit`) |
-| `markers` | `arrangement.markers` | none | `count`, `names` (FL index order, up to the first empty name, limit 512), `times_available: false` (no time getter) |
+| `markers` | `arrangement.markers` | none | `count`, `names` (FL index order, up to the first empty name, limit 512), `times_available: false` (no time getter), `has_markers`, `song_pos_ticks`, `selection_start` / `selection_end` (raw), `playing`, `recording` |
 | `shuffle_rec` | `general.main_shuffle_rec` | none | `raw_value`, `from_midi_max`, `shuffle_normalized` from `processRECEvent(REC_MainShuffle, 0, REC_GetValue)` (two equal reads); `semantics_verified: false` (unit not checked against "Main Swing" in the UI) |
 
 The last three scopes exist only in the bridge script after the fork (15.11.2026), evidence `synthetic_test`. When FL runs with an old

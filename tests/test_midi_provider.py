@@ -88,7 +88,7 @@ class TestAllowlist(unittest.TestCase):
     def test_registry_commands_are_all_allowed(self):
         commands = {op.command for op in registry.operations() if op.name.startswith("fl.state.")}
         self.assertEqual(commands, set(midi.READ_COMMANDS))
-        self.assertEqual(len(commands), 25)
+        self.assertEqual(len(commands), 28)
 
     def test_client_replays_only_listed_reads(self):
         replayed = bridge_constant_client()
@@ -213,7 +213,7 @@ class TestWriteAllowlist(unittest.TestCase):
         lean, control = bridge_constant("LEAN_WRITE_COMMANDS"), bridge_constant("SESSION_CONTROL_COMMANDS")
         navigation = bridge_constant("NAVIGATION_COMMANDS")
         self.assertEqual(midi.WRITE_COMMANDS, lean | control | navigation)   # navigation: sent only with write mode ON
-        self.assertEqual((len(lean), len(control), len(navigation)), (50, 1, 1))
+        self.assertEqual((len(lean), len(control), len(navigation)), (54, 1, 1))
         self.assertTrue({"pattern.clone", "pattern.move", "channel.swing", "project.save",
                          "general.main_shuffle_set"} <= lean)   # fork phase 2 and 16.11.2026
         self.assertEqual(midi.WRITE_COMMANDS & bridge_constant("READ_ONLY_COMMANDS"), set())
@@ -478,7 +478,7 @@ class TestFlState(unittest.TestCase):
 
     def test_every_scope_dispatches_its_command(self):
         operations = self.state_operations()
-        self.assertEqual(len(operations), 25)
+        self.assertEqual(len(operations), 28)
         for operation in operations:
             with self.subTest(scope=operation.name):
                 bridge, client = make_bridge()
@@ -496,8 +496,8 @@ class TestFlState(unittest.TestCase):
         expected = {
             "connection": "ping", "project": "project.info", "history": "project.history",
             "selection": "arrangement.selection", "mixer": "mixer.list", "mixer_track": "mixer.track",
-            "peaks": "mixer.peaks", "channels": "channels.list", "patterns": "patterns.list",
-            "empty_pattern": "patterns.find_empty", "playlist": "playlist.list", "sequencer": "sequencer.get",
+            "peaks": "mixer.peaks", "channels": "channels.list", "channel": "channels.get", "patterns": "patterns.list",
+            "empty_pattern": "patterns.find_empty", "playlist": "playlist.list", "playlist_track": "playlist.get", "sequencer": "sequencer.get", "sequencer_step": "sequencer.step_get",
             "plugin_params": "plugin.params", "plugin_scan": "plugin.scan_params",
             "preset_count": "plugin.preset_count", "presets": "plugin.presets",
             "current_preset": "plugin.current_preset", "pad_map": "plugin.pad_map",
@@ -518,7 +518,7 @@ class TestFlState(unittest.TestCase):
         out = tools.fl_state("transport", bridge=make_bridge()[0], predicates=LIVE)
         self.assertEqual(out["code"], "UNKNOWN_SCOPE")
         self.assertIn("mixer", out["scopes"])
-        self.assertEqual(len(out["scopes"]), 25)
+        self.assertEqual(len(out["scopes"]), 28)
         self.assertEqual(tools.fl_state(None, bridge=make_bridge()[0], predicates=LIVE)["code"], "UNKNOWN_SCOPE")
 
     def test_argument_validation(self):

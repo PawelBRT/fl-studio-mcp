@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "contracts_source_sha256": "6038340d7982d7c8cd9b127dd828d915f3f5dfa0c6749199ec0c773039df0a22",
+ "contracts_source_sha256": "d1bcb0eb2ed0dbcf3c85360fd0a1a926fe0b9f4611fc64a9c3de7c44ad96d2ab",
  "description": "Machine-usable write rules derived by hand from fl_studio/data/bridge_write_contracts.json and the bridge source it was extracted from. Keyed by bridge command. Fields: tool (the MCP tool that serves it), evidence (registry level), expected_before (null = the command does not accept one; otherwise allowed keys with a type each, keys that must be present, any_of groups of which one must be present, require_non_empty), args_override / args_drop / args_any_of / args_note (edits to the arg spec derived from the catalogue), cross (named cross-field rule), verify (independent read and comparison rules, or null with verify_null_reason). A check: path into the read result ('a.b[key=@arg].c'), kind (number | exact | bool | text | color24 | present | exclusive_true | step_updates), arg (the operation argument holding the requested value), tol or tol_arg+tol_default, optional (skip when the arg was not given). Every tolerance cites the catalogue or the bridge source line in verify.cite; none is invented. before_checks (optional): {cite, keys}: expected_before keys (or, with from=arg, an argument) that map with certainty onto a field of the independent read named in verify.read; each entry is a check (path, kind, tol/tol_arg/map) evaluated by write._before_mismatches against a fresh read BEFORE anything is sent; a mismatch is the local refusal STALE_EXPECTATION. Operations without the section skip the pre-check. proof (optional): {cite, requires: [row]}: the bridge result must carry these execution-proof keys; row kinds int_equals (value), int_in (values), true, null (absent or null), identity_matches (mixer identity equal to the expected_before key named in expected), equals_expected (equal to the expected_before key named in expected). A missing key is PROOF_MISSING, a contradicting one PROOF_MISMATCH; both make the outcome unknown. Phase-2 additions: verify.baseline (the verify read is also taken once before the send and handed to the checks; kinds count via from_baseline + add_len_of_arg, markers_added, pattern_moved), verify.unchecked_always (always listed as not independently checked) and the check kind singleton_list. Fork additions of 16.11.2026: an operation entry may carry short (the operation's short name when it should differ from the one derived from the command, e.g. general.main_swing for general.main_shuffle_set) and a check may carry scale (the expected value is round(arg * scale), for exact checks of native raw units); a structural check row may carry indeterminate (the read cannot prove the change: the verdict is null, never true).",
  "excluded": {},
  "operations": {
@@ -980,8 +980,12 @@
    },
    "verify": {
     "read": {
-     "command": "channels.list",
-     "args": {}
+     "command": "channels.get",
+     "args": {
+      "index": {
+       "arg": "channel"
+      }
+     }
     },
     "checks": [
      {
@@ -1059,8 +1063,12 @@
    },
    "verify": {
     "read": {
-     "command": "channels.list",
-     "args": {}
+     "command": "channels.get",
+     "args": {
+      "index": {
+       "arg": "channel"
+      }
+     }
     },
     "checks": [
      {
@@ -1107,8 +1115,12 @@
    },
    "verify": {
     "read": {
-     "command": "channels.list",
-     "args": {}
+     "command": "channels.get",
+     "args": {
+      "index": {
+       "arg": "channel"
+      }
+     }
     },
     "checks": [
      {
@@ -1159,8 +1171,12 @@
    },
    "verify": {
     "read": {
-     "command": "channels.list",
-     "args": {}
+     "command": "channels.get",
+     "args": {
+      "index": {
+       "arg": "channel"
+      }
+     }
     },
     "checks": [
      {
@@ -1259,8 +1275,12 @@
    },
    "verify": {
     "read": {
-     "command": "channels.list",
-     "args": {}
+     "command": "channels.get",
+     "args": {
+      "index": {
+       "arg": "channel"
+      }
+     }
     },
     "checks": [
      {
@@ -1461,8 +1481,12 @@
    },
    "verify": {
     "read": {
-     "command": "playlist.list",
-     "args": {}
+     "command": "playlist.get",
+     "args": {
+      "index": {
+       "arg": "track"
+      }
+     }
     },
     "checks": [
      {
@@ -1514,8 +1538,12 @@
    },
    "verify": {
     "read": {
-     "command": "playlist.list",
-     "args": {}
+     "command": "playlist.get",
+     "args": {
+      "index": {
+       "arg": "track"
+      }
+     }
     },
     "checks": [
      {
@@ -2994,6 +3022,304 @@
    },
    "args_note": "navigation: moves the current pattern and channel selection and opens the Piano Roll; the writer still needs write mode ON (stricter than the bridge); the opening toggles in some builds; the REC event comes from channels.getRecEventId(channel, True) (explicit global index since 2026-11-19)",
    "evidence_reason": "proved live on FL 26.1.7 on 15.11.2026 (scratch copy, control test, not a listening test; ): for channels 0, 1 and 4 the selected channel equals the requested one, the pattern is selected and the Piano Roll is visible; limitation: only channels in the channel group the Channel Rack displays work (selectOneChannel selects nothing outside the group), the others (5, 6, 13, 14 of the test project) are refused with CHANNEL_NOT_IN_DISPLAYED_GROUP before any change; re-proven 2026-11-19 after the getRecEventId(channel, True) change (channel 4)"
+  },
+  "mixer.set_slot_enabled": {
+   "tool": "fl_set",
+   "evidence": "documented",
+   "evidence_reason": "live trial 2026-12-23 on a scratch copy: on a disabled slot, enabled=true was accepted but the read stayed false (verified false, latched); not selectable. For A/B set the slot mix to 0 and back (mixer.slot_mix)",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "bool"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     },
+     "target_fingerprint": {
+      "type": "str",
+      "regex": "[0-9a-f]{64}"
+     }
+    },
+    "required": [
+     "value",
+     "mixer_target",
+     "target_fingerprint"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "plugins[slot=@slot].enabled",
+      "kind": "bool",
+      "arg": "enabled"
+     },
+     {
+      "path": "plugins[slot=@slot].target_fingerprint",
+      "kind": "text",
+      "from_expected_before": "target_fingerprint"
+     }
+    ],
+    "unchecked": [],
+    "cite": "mixer.track plugins[] row of the slot; tolerance 1e-4 = MIXER_READBACK_TOLERANCE"
+   },
+   "before_checks": {
+    "cite": "same mixer.track slot row the verify rule reads",
+    "keys": {
+     "value": {
+      "path": "plugins[slot=@slot].enabled",
+      "kind": "bool"
+     },
+     "target_fingerprint": {
+      "path": "plugins[slot=@slot].target_fingerprint",
+      "kind": "text"
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "mixer.set_slot_mix": {
+   "tool": "fl_set",
+   "evidence": "synthetic_test",
+   "expected_before": {
+    "keys": {
+     "value": {
+      "type": "number"
+     },
+     "mixer_target": {
+      "type": "mixer_identity"
+     },
+     "target_fingerprint": {
+      "type": "str",
+      "regex": "[0-9a-f]{64}"
+     }
+    },
+    "required": [
+     "value",
+     "mixer_target",
+     "target_fingerprint"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "mixer.track",
+     "args": {
+      "track": {
+       "arg": "track"
+      }
+     }
+    },
+    "checks": [
+     {
+      "path": "plugins[slot=@slot].mix_level",
+      "kind": "number",
+      "arg": "value",
+      "tol": 0.0001
+     },
+     {
+      "path": "plugins[slot=@slot].target_fingerprint",
+      "kind": "text",
+      "from_expected_before": "target_fingerprint"
+     }
+    ],
+    "unchecked": [],
+    "cite": "mixer.track plugins[] row of the slot; tolerance 1e-4 = MIXER_READBACK_TOLERANCE"
+   },
+   "before_checks": {
+    "cite": "same mixer.track slot row the verify rule reads",
+    "keys": {
+     "value": {
+      "path": "plugins[slot=@slot].mix_level",
+      "kind": "number",
+      "tol": 0.0001
+     },
+     "target_fingerprint": {
+      "path": "plugins[slot=@slot].target_fingerprint",
+      "kind": "text"
+     }
+    }
+   },
+   "proof": {
+    "cite": "mirrors fl_studio_mcp/mixer_identity.proof_metadata and studio_mcp/write_policy.mixer_proof_matches; result keys and values as recorded live: an earlier audit record and live-trial3-20261114.json, volume_db in live-write-20261113.json (mixer_plan_guard_version 2, mixer_plan_precondition_applied true, mixer_target_at_start equal to expected_before.mixer_target, mixer_destination_at_start null or equal to expected_before.mixer_destination_target); bridge: _mixer_operation result.update (L3318)",
+    "requires": [
+     {
+      "key": "mixer_plan_guard_version",
+      "kind": "int_equals",
+      "value": 2
+     },
+     {
+      "key": "mixer_plan_precondition_applied",
+      "kind": "true"
+     },
+     {
+      "key": "mixer_target_at_start",
+      "kind": "identity_matches",
+      "expected": "mixer_target"
+     },
+     {
+      "key": "mixer_destination_at_start",
+      "kind": "null"
+     }
+    ]
+   }
+  },
+  "sequencer.step_set": {
+   "tool": "fl_patterns",
+   "evidence": "synthetic_test",
+   "expected_before": null,
+   "cross": "step_param",
+   "verify": {
+    "read": {
+     "command": "sequencer.step_get",
+     "args": {
+      "pattern": {
+       "arg": "pattern"
+      },
+      "channel": {
+       "arg": "channel"
+      },
+      "index_scope": {
+       "const": "global"
+      },
+      "step_index": {
+       "arg": "step_index"
+      }
+     }
+    },
+    "baseline": true,
+    "checks": [
+     {
+      "path": "channel_fingerprint",
+      "kind": "text",
+      "from_baseline": "channel_fingerprint"
+     },
+     {
+      "path": "params.@param",
+      "kind": "exact",
+      "arg": "value"
+     },
+     {
+      "path": "enabled",
+      "kind": "bool",
+      "const": true
+     }
+    ],
+    "unchecked": [],
+    "cite": "sequencer.step_get params and grid bit of the step; channel_fingerprint equals the one read before the send (the same channel is still at the index)"
+   },
+   "args_override": {
+    "expected_digest": {
+     "type": "str",
+     "required": true,
+     "min_len": 1
+    }
+   },
+   "before_checks": {
+    "cite": "sequencer.step_get digest is what sequencer.step_set compares; the step must be on",
+    "keys": {
+     "expected_digest": {
+      "from": "arg",
+      "path": "digest",
+      "kind": "text"
+     },
+     "enabled": {
+      "path": "enabled",
+      "kind": "bool",
+      "const": true
+     }
+    }
+   }
+  },
+  "arrangement.jump_to_marker": {
+   "tool": "fl_transport",
+   "evidence": "documented",
+   "expected_before": {
+    "keys": {
+     "song_pos_ticks": {
+      "type": "int"
+     }
+    },
+    "required": [
+     "song_pos_ticks"
+    ],
+    "any_of": []
+   },
+   "verify": {
+    "read": {
+     "command": "arrangement.markers",
+     "args": {}
+    },
+    "baseline": true,
+    "checks": [
+     {
+      "path": "song_pos_ticks",
+      "kind": "moved"
+     }
+    ],
+    "unchecked": [],
+    "unchecked_always": [
+     "delta",
+     "select"
+    ],
+    "cite": "arrangement.markers song_pos_ticks (transport.getSongPos(SONGLENGTH_ABSTICKS)) read once before and once after: the playhead must differ. FL has no marker-time getter, so the marker reached and the selection are not checked"
+   },
+   "before_checks": {
+    "cite": "the same arrangement.markers read; the handler needs stopped transport, recording off and at least one marker",
+    "keys": {
+     "song_pos_ticks": {
+      "path": "song_pos_ticks",
+      "kind": "exact"
+     },
+     "playing": {
+      "path": "playing",
+      "kind": "bool",
+      "const": false
+     },
+     "recording": {
+      "path": "recording",
+      "kind": "bool",
+      "const": false
+     },
+     "has_markers": {
+      "path": "has_markers",
+      "kind": "bool",
+      "const": true
+     }
+    }
+   },
+   "evidence_reason": "not yet tried on a running FL: whether jumpToMarker moves the playhead and what it selects is unproven",
+   "short": "transport.marker_jump"
   }
  }
 }

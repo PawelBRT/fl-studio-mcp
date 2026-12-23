@@ -5,23 +5,27 @@ Every function returns a JSON-serialisable dict. Failures are structured results
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
+import sqlite3
 import threading
 import time
+import wave
 from datetime import datetime, timezone
 from pathlib import Path, PureWindowsPath
 from typing import Any, Callable
+from xml.etree import ElementTree
 
-from . import (argspec, session_binding, audio_prep, capability_view, composite, edit_loop, diagnose, knowledge, limits, open_project,
+from . import (argspec, batch, session_binding, audio_prep, capability_view, composite, edit_loop, diagnose, redact, knowledge, limits, open_project,
                project_save, registry, sample_paths, write, write_rules)
 from .bank import audition as bank_audition, store as bank_store
 from .file_tools import audio_analyze, plan_check  # noqa: F401  (tools served by fl_studio.server)
-from .file_tools import flp as _flp
-from .flp import verify as flp_verify
+from .file_tools import flp as _flp, resolve_in_workspace
+from .flp import build as flp_build, format as flp_format, verify as flp_verify
 from .music import measure, pipeline, plan as music_plan
-from .providers import gopher, launcher, loopcloud, midi, render
+from .providers import analysis, gopher, launcher, loopcloud, midi, render
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
 SLUG_MAX = 40
@@ -91,6 +95,10 @@ def music_validate(plan: dict) -> dict:
 def _new_run_dir(root: Path, title: object, now: datetime) -> Path:
     """Create projects/_runs/<slug>-<UTC yyyymmddTHHMMSS>; a clash gets a numeric suffix."""
     base = root / "projects" / "_runs" / f"{slugify(title)}-{now.strftime('%Y%m%dT%H%M%S')}"
+    workspace = root.resolve()
+    for folder in (base.parent.parent, base.parent):   # before mkdir: a junction must not lead outside
+        if not folder.resolve().is_relative_to(workspace):
+            raise ValueError("projects/_runs resolves outside the workspace root")
     base.parent.mkdir(parents=True, exist_ok=True)
     for attempt in range(1, 100):
         run_dir = base if attempt == 1 else base.with_name(f"{base.name}-{attempt}")
@@ -124,9 +132,114 @@ def music_run(plan: dict, stems: bool = False, *, root: Path | None = None,
         record = pipeline.run(run_dir / "plan.json", run_dir, stems=stems, renderer=renderer,
                               fl_running=fl_running, root=root, analyser=analyser)
     except (TypeError, ValueError, OSError) as exc:
-        return _error("RUN_ERROR", f"{type(exc).__name__}: {exc}")
+        return _error("RUN_ERROR", redact.paths(f"{type(exc).__name__}: {exc}", root))
     return {"ok": record.get("status") == "ok", "status": record.get("status"),
             "run_dir": str(run_dir), "record": record}
+
+
+def _playlist_bars(project: flp_format.Project, ticks_per_bar: float) -> int | None:
+    """Bars up to the end of the last playlist clip; None when the playlist is empty or cannot be read."""
+    try:
+        end = max((clip.position + clip.length for clip in project.playlist()), default=0)
+    except flp_format.FlpError:
+        return None
+    return math.ceil(end / ticks_per_bar) if end else None
+
+
+def project_render(path: str, bpm: float | None = None, bars: int | None = None, reference: str | None = None,
+                   max_chars: int = limits.DEFAULT_MAX_CHARS, *, root: Path | None = None,
+                   renderer: pipeline.Renderer | None = None, fl_running: Callable[[], bool] | None = None,
+                   predicates: registry.Predicates | None = None, now: Callable[[], datetime] | None = None,
+                   analyser: pipeline.Analyser | None = None, backend: Any | None = None) -> dict:
+    """Render a saved FLP (FL closed, one attempt) into a new projects/_runs/ directory and measure the WAV."""
+    given = {"path": path, "bpm": bpm, "bars": bars, "reference": reference}
+    spec = registry.find_operation("project.render").args
+    violation = argspec.validate_args({k: v for k, v in given.items() if v is not None}, spec)
+    if violation:
+        return _error("INVALID_ARGUMENT", f"{violation[0]}: {violation[1]}")
+    if limits.check_max_chars(max_chars):
+        return _error("INVALID_ARGUMENT", limits.check_max_chars(max_chars))
+    root = (Path(root) if root else WORKSPACE_ROOT).resolve()
+    source = resolve_in_workspace(path, root, suffix=".flp")
+    if isinstance(source, dict):
+        return source
+    if reference is not None:
+        reference_path = resolve_in_workspace(reference, root, suffix=".wav")
+        if isinstance(reference_path, dict):
+            return reference_path
+        if backend is None and not analysis.backend_importable():
+            return _error("NO_ROUTE", "comparing needs the analysis backend", unmet=["analysis_backend_importable"])
+    try:
+        registry.select_route("project.render", predicates=predicates)
+    except registry.NoRoute as exc:
+        return _error("NO_ROUTE", str(exc), unmet=exc.unmet)
+    fl_running = fl_running or render.fl_is_running
+    if fl_running():
+        return _error("FL_RUNNING", "FL Studio is running; nothing was rendered")
+    try:
+        data = source.read_bytes()
+        project = flp_format.Project.parse(data)
+        numerator, denominator = flp_build._project_meter(project)
+    except (OSError, ValueError) as exc:
+        return _error("FLP_UNSUPPORTED", redact.paths(f"{type(exc).__name__}: {exc}", root))
+    tempo = bpm if bpm is not None else project.tempo
+    if not tempo:
+        return _error("INVALID_ARGUMENT", "the project states no tempo: give bpm")
+    beats_per_bar = numerator * 4 / denominator
+    bars_from = "argument"
+    if bars is None:
+        bars, bars_from = _playlist_bars(project, project.ppq * beats_per_bar), "playlist"
+    try:
+        run_dir = _new_run_dir(root, source.stem, (now or (lambda: datetime.now(timezone.utc)))())
+        record: dict = {"started_at": pipeline._now(), "project": source.relative_to(root).as_posix(),
+                        "project_sha256": hashlib.sha256(data).hexdigest(),
+                        "evidence_level": "native_render_closed_fl" if renderer is None else "synthetic",
+                        "bpm": tempo, "time_signature": [numerator, denominator], "render": {},
+                        "measurements": {}, "checks": []}
+        info, failure = pipeline._render(renderer or render.native_render, source, run_dir, record["project_sha256"])
+        if failure:
+            failure["message"] = redact.paths(failure["message"], root)
+            record = pipeline._fail_run(record, run_dir, failure)
+        else:
+            record["render"]["mix"] = pipeline._render_record(info)
+            wav = Path(info["wav"])
+            if bars is None:   # no readable arrangement: count the whole bars of the rendered audio
+                bars_from = "wav_duration"
+                try:
+                    with wave.open(str(wav), "rb") as handle:
+                        seconds = handle.getnframes() / handle.getframerate()
+                except (wave.Error, OSError, EOFError):   # float WAV: the stdlib cannot read it
+                    import soundfile
+                    seconds = soundfile.info(str(wav)).duration
+                bars = max(1, int(seconds / (beats_per_bar * 60 / tempo)))
+            record.update(bars=bars, bars_from=bars_from)
+            measured, problem = pipeline._measure(wav, tempo, bars, beats_per_bar)
+            if problem:
+                record["checks"].append(pipeline._check("MEASURE_FAILED", False, redact.paths(problem, root)))
+            else:
+                pipeline._add_analysis(measured, wav, analyser)
+                record["measurements"]["mix"] = measured
+                measured_bars = {row["bar"] for row in measured["bars"] if row["bar"] <= bars}
+                record["checks"] += [
+                    pipeline._check("DURATION", measured["duration_s"] >= measured["expected_music_s"],
+                                    f"{measured['duration_s']} s rendered, {measured['expected_music_s']} s expected"),
+                    pipeline._check("NOT_SILENT", bool(measured_bars - set(measured["silent_bars"])),
+                                    f"{len(measured['silent_bars'])} of {bars} bars silent"),
+                    pipeline._check("NO_CLIPPING", measured["clipped_samples"] == 0,
+                                    f"{measured['clipped_samples']} clipped samples")]
+            if reference is not None:
+                try:
+                    record["comparison"] = analysis.compare(str(reference_path), str(wav), backend=backend)
+                except Exception as exc:  # noqa: BLE001 - the render stands; the failure is recorded
+                    record["comparison_error"] = redact.paths(f"{type(exc).__name__}: {exc}", root)
+            failed = any(not check["passed"] for check in record["checks"]) or "comparison_error" in record
+            record = pipeline._finish(record, run_dir, "needs_attention" if failed else "ok")
+    except (RuntimeError, TypeError, ValueError, OSError, ImportError) as exc:
+        return _error("RUN_ERROR", redact.paths(f"{type(exc).__name__}: {exc}", root))
+    result = {"ok": record["status"] == "ok", "status": record["status"],
+              "run_dir": run_dir.relative_to(root).as_posix(), "record": record,
+              "note": "measurements of the render, not an audition"}
+    return limits.limit(result, max_chars, "the full record is in run.json inside run_dir", field="record")
 
 
 def music_measure(path: str, bpm: float, bars: int, *, root: Path | None = None) -> dict:
@@ -238,7 +351,7 @@ def fl_state(scope: str, args: dict | None = None, max_chars: int | None = limit
     operations = _state_operations()
     operation = operations.get(scope) if isinstance(scope, str) else None
     if operation is None:
-        return _error("UNKNOWN_SCOPE", f"unknown scope {scope!r}", scopes=sorted(operations))
+        return _error("UNKNOWN_SCOPE", f"unknown scope {str(scope)[:80]!r}", scopes=sorted(operations))
     args = {} if args is None else args
     violation = _validate_args(args, operation.args)
     if violation:
@@ -258,7 +371,7 @@ def fl_state(scope: str, args: dict | None = None, max_chars: int | None = limit
                           "installed copy of device_UniversalBridge.py. Install the current script and restart FL "
                           "(or reload the script); see docs/BRIDGE-INSTALL.md. Nothing was changed in FL.",
                           outcome="refused")
-        return failure(exc.code, exc.message, outcome=exc.outcome)
+        return failure(exc.code, redact.paths(exc.message), outcome=exc.outcome)
     reply = {"ok": True, "scope": scope, "result": answer["result"], "session": answer["session"],
              "route": {"provider": route.provider, "evidence": route.evidence}}
     if max_chars is None:  # internal callers (signature checks) need the whole result, never a view
@@ -295,7 +408,7 @@ def samples_find(query: dict, *, catalogue: loopcloud.Catalogue | None = None,
     operations = {op.command: op for op in registry.operations() if op.name.startswith(_SAMPLES_PREFIX)}
     operation = operations.get(action) if isinstance(action, str) else None
     if operation is None:
-        return _error("UNKNOWN_ACTION", f"unknown action {action!r}", actions=sorted(operations))
+        return _error("UNKNOWN_ACTION", f"unknown action {str(action)[:80]!r}", actions=sorted(operations))
     args = {key: value for key, value in query.items() if key not in ("action", "max_chars")}
     max_chars = query.get("max_chars", limits.DEFAULT_MAX_CHARS)
     reason = limits.check_max_chars(max_chars)
@@ -323,8 +436,8 @@ def samples_find(query: dict, *, catalogue: loopcloud.Catalogue | None = None,
             result = source.stats()
     except ValueError as exc:
         return _error("INVALID_ARGUMENT", str(exc))
-    except (RuntimeError, OSError, TimeoutError) as exc:
-        return _error("CATALOGUE_ERROR", f"{type(exc).__name__}: {exc}")
+    except (RuntimeError, OSError, TimeoutError, sqlite3.Error, ElementTree.ParseError) as exc:
+        return _error("CATALOGUE_ERROR", redact.paths(f"{type(exc).__name__}: {exc}"))
     reply = {"ok": True, "action": action, "result": result,
              "route": {"provider": route.provider, "evidence": route.evidence}}
     return limits.limit(reply, max_chars, "more results exist than fit in max_chars: lower limit, add filters "
@@ -371,7 +484,7 @@ def audio_prepare(request: dict, *, root: Path | None = None, now: Callable[[], 
         return _error("INVALID_ARGUMENT", "request must be an object")
     action = request.get("action")
     if action not in ("prepare", "slice", "normalize", "ab_pack"):
-        return _error("UNKNOWN_ACTION", f"unknown action {action!r}", actions=["prepare", "slice", "normalize", "ab_pack"])
+        return _error("UNKNOWN_ACTION", f"unknown action {str(action)[:80]!r}", actions=["prepare", "slice", "normalize", "ab_pack"])
     operation = next(op for op in registry.operations() if op.name == f"audio.{action}")
     args = {key: value for key, value in request.items() if key != "action"}
     violation = _validate_args(args, operation.args)
@@ -418,7 +531,7 @@ def audio_prepare(request: dict, *, root: Path | None = None, now: Callable[[], 
     except (ValueError, TypeError) as exc:
         return _error("AUDIO_PREPARE_REJECTED", str(exc))
     except (RuntimeError, OSError) as exc:
-        return _error("AUDIO_PREPARE_FAILED", f"{type(exc).__name__}: {exc}")
+        return _error("AUDIO_PREPARE_FAILED", redact.paths(f"{type(exc).__name__}: {exc}", root))
     return {"ok": True, "action": action, "result": result}
 
 
@@ -485,7 +598,7 @@ def fl_open_project(path: str, session_fingerprint: str | None = None, allow_sta
                     sleep: Callable[[float], None] | None = None, clock: Callable[[], float] | None = None,
                     fl_running: Callable[[], bool] | None = None, find_exe: Callable[[], Path | None] | None = None,
                     predicates: registry.Predicates | None = None, poll_interval_s: float = 2.0,
-                    poll_timeout_s: float = 60.0) -> dict:
+                    poll_timeout_s: float = 180.0) -> dict:
     """Open a saved FLP (inside the workspace) in FL by starting FL's executable with the file.
 
     While FL runs it needs the observed ``session_fingerprint`` and refuses (PROJECT_DIRTY, TRANSPORT_BUSY,
@@ -513,7 +626,7 @@ def fl_edit_project(request: dict, session_fingerprint: str, *, root: Path | Non
                     clock: Callable[[], float] | None = None, wall: Callable[[], float] | None = None,
                     now: Callable[[], datetime] | None = None, fl_running: Callable[[], bool] | None = None,
                     find_exe: Callable[[], Path | None] | None = None, predicates: registry.Predicates | None = None,
-                    poll_interval_s: float = 2.0, poll_timeout_s: float = 60.0, save_timeout_s: float = 30.0,
+                    poll_interval_s: float = 2.0, poll_timeout_s: float = 180.0, save_timeout_s: float = 30.0,
                     save_poll_s: float = 0.5) -> dict:
     """Notes and playlist clips in the OPEN project (fl_studio.edit_loop, docs/EDIT-LOOP.md): save a new version,
     edit the saved file offline, open the edited file. ``request``: project_flp (the file open in FL), patterns
@@ -556,6 +669,13 @@ def fl_transport(operation: str, args: dict, session_fingerprint: str, expected_
                  writer: write.GuardedWriter | None = None) -> dict:
     """Transport, tempo, time signature and undo/redo. Returns the receipt."""
     return _tool_receipt("fl_transport", operation, args, session_fingerprint, expected_before, writer)
+
+
+def fl_apply(steps: list, session_fingerprint: str, allow_unverifiable: bool = False, *,
+             writer: write.GuardedWriter | None = None) -> dict:
+    """Up to 32 writes of fl_set / fl_patterns / fl_transport, one at a time, stopped at the first doubt
+    (fl_studio.batch)."""
+    return batch.apply(steps, session_fingerprint, allow_unverifiable, writer or _get_default_writer())
 
 
 def fl_write_mode(enabled: bool, session_fingerprint: str, *, writer: write.GuardedWriter | None = None) -> dict:
@@ -695,7 +815,7 @@ def gopher_ask(request: dict, *, panel: gopher.GopherPanel | None = None,
     action = request.get("action")
     operation = operations.get(action) if isinstance(action, str) else None
     if operation is None:
-        return _error("UNKNOWN_ACTION", f"unknown action {action!r}", actions=sorted(operations))
+        return _error("UNKNOWN_ACTION", f"unknown action {str(action)[:80]!r}", actions=sorted(operations))
     args = {key: value for key, value in request.items() if key not in ("action", "max_chars")}
     max_chars = request.get("max_chars", limits.DEFAULT_MAX_CHARS)
     reason = limits.check_max_chars(max_chars)
@@ -761,7 +881,7 @@ def sound_bank(request: dict, *, root: Path | None = None, predicates: registry.
     operations = {op.command: op for op in registry.operations() if op.name.startswith(_BANK_PREFIX)}
     operation = operations.get(action) if isinstance(action, str) else None
     if operation is None:
-        return _error("UNKNOWN_ACTION", f"unknown action {action!r}", actions=sorted(operations))
+        return _error("UNKNOWN_ACTION", f"unknown action {str(action)[:80]!r}", actions=sorted(operations))
     args = {key: value for key, value in request.items() if key not in ("action", "max_chars")}
     max_chars = request.get("max_chars", limits.DEFAULT_MAX_CHARS)
     reason = limits.check_max_chars(max_chars)

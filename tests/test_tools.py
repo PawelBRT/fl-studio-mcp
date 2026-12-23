@@ -54,7 +54,7 @@ class TestSimpleTools(ToolCase):
         self.assertTrue(result["ok"])
         by_tool = {entry["tool"]: entry for entry in result["tools"]}
         self.assertIn("music.run", by_tool["music_run"]["operations"])
-        self.assertEqual(len(by_tool["fl_state"]["operations"]), 25)
+        self.assertEqual(len(by_tool["fl_state"]["operations"]), 28)
         self.assertEqual(by_tool["fl_state"]["usable_now"], 0)  # ALL_OK: FL closed
         self.assertEqual(result["write_latch"], {"present": False})
         rows = {row["name"]: row for row in tools.capabilities(tool="fl_state", predicates=ALL_OK)["operations"]}
@@ -173,7 +173,8 @@ class TestServer(unittest.TestCase):
         self.assertEqual(names, {"capabilities", "music_validate", "music_run", "music_measure", "kb", "fl_state",
                          "samples_find", "audio_prepare", "fl_write_mode", "fl_set", "fl_patterns", "fl_transport",
                          "fl_save_version", "fl_write_ack", "gopher_ask", "flp", "plan_check", "audio_analyze",
-                         "fl_open_project", "fl_edit_project", "sound_bank", "fl_save_project"})
+                         "fl_open_project", "fl_edit_project", "sound_bank", "fl_save_project", "project_render",
+                         "fl_apply"})
 
     def test_new_file_tools_annotations(self):
         listed = {tool.name: tool for tool in asyncio.run(server.build_server().list_tools())}

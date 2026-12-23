@@ -228,6 +228,17 @@ class TestOtherActions(PanelCase):
         self.assertEqual((archived["request_id"], archived["note"]), ("r9", "project unchanged"))
         self.assertEqual(panel.resolve("r9", True)["code"], "NO_REQUEST")
 
+    def test_an_interrupted_send_the_script_never_recorded_can_be_resolved_beside_an_older_record(self):
+        self.write_state("completed", "old")
+        panel = self.panel(FakeRunner(send={"ok": False, "status": "unknown", "error": "FL is not running"}))
+        request_id = panel.ask("q", mode="action", confirm_user_requested_change=True)["request_id"]
+        self.assertEqual(panel.ask("q")["code"], "UNRESOLVED_REQUEST")
+        self.assertEqual(panel.resolve("somebody else", True)["code"], "REQUEST_MISMATCH")
+        self.assertTrue(panel.resolve(request_id, True)["ok"])
+        self.assertTrue(self.paths.state.exists())   # the older record is left alone
+        self.runner.replies["send"] = {"ok": True, "status": "pending"}
+        self.assertTrue(panel.ask("q")["ok"])
+
     def test_resolve_argument_errors(self):
         panel = self.panel()
         self.assertEqual(panel.resolve("", True)["code"], "INVALID_ARGUMENT")
@@ -455,10 +466,34 @@ class TestApprove(PanelCase):
         result = panel.deny("r1", "Some prompt that is not on the allowlist")
         self.assertTrue(result["ok"], result)
         self.assertEqual((self.runner.actions(), result["button"]), (["deny"], "Deny"))
+        self.assertEqual(panel.deny("other", PROMPT)["code"], "REQUEST_MISMATCH")
         unknown = self.decide(FakeRunner(deny={"ok": False, "status": "unknown", "outcome": "unknown"}), policy=False)
         self.assertEqual(unknown.deny("r1", PROMPT)["outcome"], "unknown")
         self.assertEqual((self.latched, self.logged), ([], []))
-        self.assertEqual(panel.deny("other", PROMPT)["code"], "REQUEST_MISMATCH")
+
+    def test_a_button_is_never_pressed_again_after_an_unknown_outcome(self):
+        lost = {"ok": False, "status": "unknown", "outcome": "unknown"}
+        for action in ("deny", "approve"):
+            with self.subTest(action=action):
+                panel = self.decide(FakeRunner(**{action: lost}))
+                runner = self.runner
+                self.assertEqual(getattr(panel, action)("r1", PROMPT)["outcome"], "unknown")
+                for second in ("deny", "approve"):
+                    self.assertEqual(getattr(panel, second)("r1", PROMPT)["outcome"], "not_executed")
+                    self.assertEqual(getattr(self.panel(runner), second)("r1", PROMPT)["outcome"], "not_executed")
+                self.assertEqual(runner.actions(), [action])
+
+    def test_a_later_read_and_a_new_process_do_not_allow_a_second_press(self):
+        lost = {"ok": False, "status": "unknown", "outcome": "unknown"}
+        panel = self.decide(FakeRunner(deny=lost))
+        self.assertEqual(panel.deny("r1", PROMPT)["outcome"], "unknown")
+        state = json.loads(self.paths.state.read_text(encoding="utf-8"))
+        self.paths.state.write_text(json.dumps(dict(state, status="awaiting_approval")), encoding="utf-8")  # as a read does
+        fresh = self.panel(FakeRunner(deny=lost))
+        self.assertEqual(fresh.deny("r1", PROMPT)["code"], "UNRESOLVED_REQUEST")
+        self.assertEqual(fresh.ask("q")["code"], "UNRESOLVED_REQUEST")
+        self.assertEqual(self.runner.calls, [])
+        self.assertTrue(fresh.resolve("r1", True)["ok"])
 
     def test_awaiting_approval_results_carry_the_hint(self):
         waiting = {"ok": True, "status": "awaiting_approval", "approval_texts": [PROMPT], "request_id": "r1"}

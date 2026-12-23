@@ -140,7 +140,7 @@ class TestFlp(WorkspaceCase):
 
     def test_unknown_action_and_non_object(self):
         unknown = self.flp({"action": "delete"})
-        self.assertEqual((unknown["code"], unknown["actions"]), ("UNKNOWN_ACTION", ["build", "inspect", "list_donor_channels", "save_template", "scan_template", "verify"]))
+        self.assertEqual((unknown["code"], unknown["actions"]), ("UNKNOWN_ACTION", ["build", "inspect", "list_donor_channels", "notes", "save_template", "scan_template", "verify"]))
         self.assertEqual(file_tools.flp("x", root=self.root)["code"], "INVALID_ARGUMENT")
         self.assertEqual(self.flp({"action": "inspect", "path": "a.flp", "extra": 1})["code"], "INVALID_ARGUMENT")
 

@@ -27,11 +27,12 @@ INSTRUCTIONS = (
     "samples_find searches the local Loopcloud catalogue (metadata only, read-only). audio_prepare writes new "
     "WAV files only under projects/_prepared/ and never overwrites. "
     "Errors come back as {ok: false, code, message}. "
-    "Live writes (fl_set, fl_patterns, fl_transport, fl_save_version, fl_save_project) change the user's open project, so use "
+    "Live writes (fl_set, fl_patterns, fl_transport, fl_apply, fl_save_version, fl_save_project) change the user's open project, so use "
     "them only for a change the user asked for. Read the state first with fl_state and pass what you observed: "
     "session_fingerprint always, expected_before wherever the operation takes one, plus the identity values it "
     "lists (see capabilities(operation=...): args and guards). Write mode is a separate switch (fl_write_mode); it is never "
-    "turned on implicitly and every project load resets it. One write per call, never retried. The receipt says "
+    "turned on implicitly and every project load resets it. One write per call (fl_apply: up to 32 in order, stopped "
+    "at the first doubt), never retried. The receipt says "
     "outcome refused (nothing changed), applied or unknown, and verified true / false / null (null = no "
     "independent read exists; verified_complete false = only partially verified: the unchecked arguments are listed). "
     "Reads before the send catch a stale expected_before (STALE_EXPECTATION, nothing sent). Only one mutation runs at "
@@ -44,7 +45,8 @@ INSTRUCTIONS = (
     "flp inspects, verifies and builds FLPs inside the workspace (build is a dry run unless dry_run is false); "
     "plan_check and audio_analyze are measurements, not an audition. "
     "fl_open_project opens an FLP in FL (refuses on unsaved changes or a busy transport; a load resets write mode). "
-    "fl_edit_project edits notes and playlist clips of the OPEN project: save a new version, edit that file offline, "
+    "fl_edit_project edits notes, playlist clips, levels, sampler samples, donor instruments and mixer volume "
+    "automation of the OPEN project: save a new version, edit that file offline, "
     "open the edited file (dry_run is the default; a real run needs write mode ON, project_flp = the file open in FL, "
     "and leaves two files; the load resets write mode and undo history). "
     "fl_set plugin.param_option picks a plug-in parameter option by search (numeric param; expected_before needs "
@@ -80,7 +82,7 @@ def build_server() -> MCPServer:
     @mcp.tool(name="fl_state", annotations=READ_ONLY.model_copy(update={"title": "Read live FL Studio state"}))
     async def fl_state(scope: str, args: dict | None = None, max_chars: int = 20000) -> dict:
         """Read-only FL state. scope: connection, project, history, selection, mixer, mixer_track, peaks,
-        channels, patterns, empty_pattern, playlist, sequencer, plugin_params, plugin_scan, preset_count,
+        channels, patterns, empty_pattern, playlist, sequencer, sequencer_step, plugin_params, plugin_scan, preset_count,
         presets, current_preset, pad_map, piano_roll_target, shuffle, api_candidates. args per docs/FL-STATE.md.
         A result larger than max_chars (default 20000, 1000..200000) comes back as a view with truncated=true,
         list lengths, the first items and a hint how to narrow it; it is never cut silently. A failed scope=connection
@@ -97,7 +99,8 @@ def build_server() -> MCPServer:
     @mcp.tool(name="fl_set", annotations=WRITES_LIVE.model_copy(update={"title": "Write mixer, channel or plug-in state"}))
     async def fl_set(operation: str, args: dict, session_fingerprint: str, expected_before: dict | None = None) -> dict:
         """Mixer (volume, volume_db, pan, mute, solo, arm, color, stereo_separation, name, eq, send, send_level,
-        select_track), channel (mix, solo, pitch, identity, select, route_to_mixer, swing,
+        select_track, slot_enabled, slot_mix: one effect slot; slot_enabled is
+        not selectable, for A/B set slot_mix to 0 and back), channel (mix, solo, pitch, identity, select, route_to_mixer, swing,
         trigger_note), general.main_swing (Channel Rack main swing, 0..1) and plug-in (param,
         param_display, param_option, select_preset) writes; automation.record (records automation of one mixer
         control while FL plays) and plugin.param_option (numeric param; expected_before needs display_text,
@@ -110,7 +113,8 @@ def build_server() -> MCPServer:
     @mcp.tool(name="fl_patterns", annotations=WRITES_LIVE.model_copy(update={"title": "Write pattern, playlist or step state"}))
     async def fl_patterns(operation: str, args: dict, session_fingerprint: str, expected_before: dict | None = None) -> dict:
         """Pattern (select, identity, length, clone, move), playlist (identity, state), step-sequencer (sequencer.set,
-        needs expected_digest from fl_state sequencer) writes and creative.prepare_piano_roll (open the Piano Roll
+        needs expected_digest from fl_state sequencer; sequencer.step_set sets one parameter of a step that is on,
+        with the expected_digest of fl_state sequencer_step) writes and creative.prepare_piano_roll (open the Piano Roll
         for a channel and pattern; navigation, write mode still ON). Same call shape and receipt as fl_set.
         pattern.clone takes expected_before {pattern_count, name of the source pattern} and makes one
         clonePattern(source) call (FL inserts the clone after the source and may move the selection to it; never fully verified: clone content is not checked);
@@ -122,10 +126,23 @@ def build_server() -> MCPServer:
 
     @mcp.tool(name="fl_transport", annotations=WRITES_LIVE.model_copy(update={"title": "Write transport, tempo or undo"}))
     async def fl_transport(operation: str, args: dict, session_fingerprint: str, expected_before: dict | None = None) -> dict:
-        """Transport (playing, stop, song_position, loop_mode, tempo, recording, metronome, precount), project
+        """Transport (playing, stop, song_position, loop_mode, tempo, recording, metronome, precount; marker_jump {delta
+        -1|1, select}: previous or next playlist marker, not yet tried live, so refused), project
         time_signature_numerator and project.undo / project.redo. Same call shape and receipt as fl_set."""
         return await anyio.to_thread.run_sync(
             lambda: tools.fl_transport(operation, args, session_fingerprint, expected_before))
+
+    @mcp.tool(name="fl_apply", annotations=WRITES_LIVE.model_copy(update={"title": "Apply a short list of writes"}))
+    async def fl_apply(steps: list, session_fingerprint: str, allow_unverifiable: bool = False) -> dict:
+        """1..32 steps {operation, args, expected_before?}: writes of fl_set, fl_patterns and fl_transport (short
+        names, same arguments and guards; no composites, write mode or project open/edit/save). The whole list is
+        validated first; a bad step refuses the batch with nothing sent. Then one guarded write at a time, never
+        retried. It stops at the first step that is not applied and fully verified; allow_unverifiable=true also
+        passes applied steps with verified null or only partially verified. Nothing is filled in: expected_before
+        of a later step must describe the state after the earlier ones. Returns a short receipt per step (full ones
+        in the write log) and not_sent. Not atomic: applied steps stay applied."""
+        return await anyio.to_thread.run_sync(
+            lambda: tools.fl_apply(steps, session_fingerprint, allow_unverifiable))
 
     @mcp.tool(name="fl_save_version", annotations=WRITES_LIVE.model_copy(update={"title": "Save a new project version"}))
     async def fl_save_version(session_fingerprint: str, reference_flp: str | None = None,
@@ -154,7 +171,7 @@ def build_server() -> MCPServer:
         """Open a saved .flp (inside the workspace) by starting FL's executable with the file; no desktop input.
         While FL runs it needs the session_fingerprint you observed and refuses unless the live project has no
         unsaved changes and the transport is idle (FL would otherwise show a save dialog). FL not running needs
-        allow_start=true. Waits up to 60 s for the load, then compares a content signature (tempo, ppq, channel
+        allow_start=true. Waits up to 180 s for the load, then compares a content signature (tempo, ppq, channel
         names and count, ...) with the file. FL exposes no project path, so verified is never true: null with
         identity_proof none and signature_match, or false on a mismatch. A load that is not observed, or any error
         after the launch, latches all writes. A load resets write mode."""
@@ -165,10 +182,15 @@ def build_server() -> MCPServer:
         """Notes and playlist clips in the OPEN project without the Piano Roll (docs/EDIT-LOOP.md). request:
         project_flp (workspace path of the FLP currently open in FL), patterns [{id, channel_name (exact live
         name), notes [{start_beats, length_beats, key, velocity}], replace_pattern?, name?}], clips [{pattern (an
-        id above or an existing number), track, bar_start, bars}], replace_playlist (default false), dry_run
+        id above or an existing number), track, bar_start, bars}], channel_levels? [{channel_name, level (0.1..4
+        times the current volume)}], mixer_levels? [{insert, expected_insert_name, level}], channel_samples?
+        [{channel_name, sample}], instruments? [{name, donor_flp, donor_channel, expected_donor_channel_name,
+        donor_sha256?, mixer_insert?}], automation? [{insert, expected_insert_name, points [{bar, value 0..0.8}],
+        curve? step|linear}] with automation_lane {bars, track (empty, unnamed), name?} (patterns and clips may be
+        left out when only these change), replace_playlist (default false), dry_run
         (default TRUE: validates, builds in a temp dir, compares, returns the plan; touches nothing). A real run:
         saves a new version (needs write mode ON), builds <saved>-edit-<time>.flp from it, checks that only the
-        requested patterns/clips differ, opens it with fl_open_project and checks the result. Refuses when the
+        requested changes differ, opens it with fl_open_project and checks the result. Refuses when the
         live project does not match project_flp (PROJECT_FILE_MISMATCH). Two files remain; write mode is OFF
         afterwards; unknown outcomes latch writes."""
         return await anyio.to_thread.run_sync(lambda: tools.fl_edit_project(request, session_fingerprint))
@@ -189,6 +211,15 @@ def build_server() -> MCPServer:
     async def music_run(plan: dict, stems: bool = False) -> dict:
         """Build an FLP from the plan, render it with FL closed and measure the WAV in a new run directory."""
         return await anyio.to_thread.run_sync(lambda: tools.music_run(plan, stems))
+
+    @mcp.tool(name="project_render", annotations=WRITES_FILES.model_copy(update={"title": "Render and measure a saved project"}))
+    async def project_render(path: str, bpm: float | None = None, bars: int | None = None,
+                             reference: str | None = None, max_chars: int = 20000) -> dict:
+        """Render a saved .flp of the workspace to WAV with FL CLOSED (one attempt, never retried) into a new
+        projects/_runs/ directory and measure it: per-bar levels, clipping, LUFS and true peak when the analysis
+        backend is there, and a comparison with a reference WAV of the workspace. bpm defaults to the project's
+        tempo, bars to the end of the playlist. No stems. Measurements are not an audition."""
+        return await anyio.to_thread.run_sync(lambda: tools.project_render(path, bpm, bars, reference, max_chars))
 
     @mcp.tool(name="music_measure", annotations=READ_ONLY.model_copy(update={"title": "Measure a WAV file"}))
     async def music_measure(path: str, bpm: float, bars: int) -> dict:
@@ -244,7 +275,9 @@ def build_server() -> MCPServer:
         expected_sha256, actual_sha256, require_opaque_equal, ignore_elapsed_time), build (plan = arrangement plan,
         dry_run default true; writes a new FLP only with dry_run false, never overwrites), scan_template (flp;
         read-only draft descriptor and report), list_donor_channels (flp; read-only generator channels that can be
-        cloned), save_template (flp, id; writes templates/<id>.template.json under templates/, never overwrites)."""
+        cloned), save_template (flp, id; writes templates/<id>.template.json under templates/, never overwrites), notes
+        (path, pattern, channel, from_beat, to_beat, key_min, key_max, offset, limit; read-only notes in the units
+        build and fl_edit_project take)."""
         return await anyio.to_thread.run_sync(tools.flp, request)
 
     @mcp.tool(name="plan_check", annotations=READ_ONLY.model_copy(update={"title": "Check a production plan"}))

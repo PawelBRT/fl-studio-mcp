@@ -24,7 +24,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Callable
 
-from . import file_tools, session_binding
+from . import file_tools, redact, session_binding
 from .write import MutationBusy
 from .flp import format as flp_format
 
@@ -155,7 +155,7 @@ def open_project(path: object, session_fingerprint: object, allow_start: object,
                  writer: Any, state: Callable[..., dict], runner: Callable[[list[str]], Any],
                  find_exe: Callable[[], Path | None], fl_running: Callable[[], bool],
                  sleep: Callable[[float], None] | None = None, clock: Callable[[], float] | None = None,
-                 poll_interval_s: float = 2.0, poll_timeout_s: float = 60.0) -> dict:
+                 poll_interval_s: float = 2.0, poll_timeout_s: float = 180.0) -> dict:
     """Open ``path`` in FL. Always returns a receipt (also logged): outcome refused / applied / unknown."""
     sleep, clock = sleep or time.sleep, clock or time.monotonic
     receipt: dict[str, Any] = {
@@ -307,7 +307,9 @@ def open_project(path: object, session_fingerprint: object, allow_start: object,
         last_error: dict | None = None
         loaded = None
         while True:
-            sleep(poll_interval_s)
+            sleep(max(0.0, min(poll_interval_s, deadline - clock())))
+            if last_error is not None and clock() >= deadline:
+                break   # no new observation after the limit; one already running may end later
             loaded, error = loaded_set(old_fp)
             if loaded is not None:
                 break
@@ -320,7 +322,7 @@ def open_project(path: object, session_fingerprint: object, allow_start: object,
                                    f"project was not possible within {poll_timeout_s:g} s; FL may be showing a "
                                    f"dialog or still loading",
                            last_error=last_error and {"code": last_error.get("code"),
-                                                      "message": last_error.get("message")})
+                                                      "message": redact.paths(last_error.get("message"))})
             return finish()
         fingerprint, project, channels, playlist = loaded
         result = compare_loaded(project, channels, flp, target.stem, playlist)

@@ -36,8 +36,20 @@ bound to `session_fingerprint`. Code: `fl_studio/edit_loop.py`; tests: `tests/te
   contradiction (signature, missing live patterns); unknown and applied+false set the latch.
 - **Dry run** (default): offline only, does not touch FL, does not take the lock, logs nothing; builds from `project_flp` into
   a temporary directory (live, unsaved changes are not in this plan).
-- Builder limits that carry straight through: at least one clip in the request; an existing `source.pattern` must be
+- Builder limits that carry straight through: at least one clip when patterns are given; an existing `source.pattern` must be
   used in the template's playlist; notes and clips in whole ticks; pattern names are not saved (`name` is a label).
+
+## Changes other than notes and clips (`fl_studio/edit_extras.py`)
+
+Levels, sampler samples, donor instruments and mixer volume automation go through the same loop. The difference check
+builds a baseline: the saved version with exactly the requested changes, derived from the request and applied with the
+narrow `flp.format` setters (existing channel and insert values are read back and must differ only as requested). The
+edited file is then compared with that baseline by the rule for notes and clips; the automation lane must have exactly
+its one clip. Tested on the template and donor fixtures and by dry runs on FL-saved 26.1.7 copies. Not tried live: that
+FL loads each of these edits as intended (donor clones and a note-less automation pattern have no live proof).
+
+Not offered: tempo automation, automation of anything but mixer insert volume, master level or automation, merging with
+existing automation, copying a donor's mixer effects, audio clip channels.
 
 ## Limitations (tell the user)
 

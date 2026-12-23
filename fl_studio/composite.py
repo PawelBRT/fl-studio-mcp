@@ -198,12 +198,18 @@ def _solo_off(channel: int, session: str, writer: Any, bridge: Any, path: Path, 
         return _refused("NO_SOLO_MEMORY", "no solo was remembered for this session (it was not started with "
                         "channel.solo_safe, or the project was reloaded); nothing was changed")
     stored = entry["states"]
+    if entry.get("channel") != channel:
+        return _refused("SOLO_CHANNEL_MISMATCH", f"the remembered solo is of channel {entry.get('channel')}, not "
+                        f"{channel}; nothing was sent")
     rows, _ = _read_channels(bridge, session)
     target = _row(rows, channel)
     if target is None or not isinstance(target.get("channel_fingerprint"), str):
         return _refused("CHANNEL_NOT_FOUND", f"channel {channel} is not in the channel rack")
     known, now = entry.get("fingerprints"), _fingerprints(rows)
-    if isinstance(known, dict) and known != now:   # the states are stored by index: a moved channel would get another's
+    if not isinstance(known, dict):
+        return _refused("NO_SOLO_MEMORY", "the remembered solo has no channel identities, so the stored mute states "
+                        "cannot be matched safely; nothing was sent")
+    if known != now:   # the states are stored by index: a moved channel would get another's
         return _refused("CHANNELS_CHANGED", "channels were added, removed, moved or changed since the solo; the stored "
                         "mute states no longer match by position. Nothing was sent: put the channel rack back (undo) "
                         "and repeat, or set the mute states by hand",
@@ -219,11 +225,16 @@ def _solo_off(channel: int, session: str, writer: Any, bridge: Any, path: Path, 
     restored: list[int] = []
     try:
         rows, _fp = _read_channels(bridge, session)
+        if _fingerprints(rows) != known:
+            return _fail_after_change(writer, steps, "CHANNELS_CHANGED", "the channel rack changed during the restore")
         for row in sorted(rows, key=lambda r: r.get("index", -1)):
             index, want = row.get("index"), stored.get(str(row.get("index")))
             if want is None or bool(row.get("muted")) == want["muted"]:
                 continue
             fresh_rows, _fp = _read_channels(bridge, session)  # the guard comes from a fresh read
+            if _fingerprints(fresh_rows) != known:   # a moved channel would get another channel's mute state
+                return _fail_after_change(writer, steps, "CHANNELS_CHANGED",
+                                          "the channel rack changed during the restore", restored_channels=restored)
             fresh = _row(fresh_rows, index)
             if fresh is None or not isinstance(fresh.get("channel_fingerprint"), str):
                 return _fail_after_change(writer, steps, "RESTORE_FAILED", f"channel {index} vanished while restoring")
@@ -241,6 +252,9 @@ def _solo_off(channel: int, session: str, writer: Any, bridge: Any, path: Path, 
         return _fail_after_change(writer, steps, "RESTORE_READ_FAILED",
                                   "the un-solo was applied but the state could not be read to restore or verify it",
                                   cause=failure.result.get("code"))
+    if _fingerprints(final_rows) != known:
+        return _fail_after_change(writer, steps, "CHANNELS_CHANGED", "the channel rack changed during the restore",
+                                  restored_channels=restored)
     final = _states(final_rows)
     differing = sorted(key for key in set(stored) | set(final) if final.get(key) != stored.get(key))
     if differing:

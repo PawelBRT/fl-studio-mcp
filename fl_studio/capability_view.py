@@ -11,7 +11,7 @@ from typing import Any
 
 from . import registry
 
-OVERVIEW_MAX = 13_500  # was 12_000 before the three bridge-fork read scopes, 12_500 before phase 2 (15.11.2026)
+OVERVIEW_MAX = 14_000  # was 13_500 before project_render and flp notes, 12_000 before the three bridge-fork read scopes, 12_500 before phase 2 (15.11.2026)
 TOOL_VIEW_MAX = 15_000
 HOW_TO = ("call capabilities(tool=...) for the operation list with evidence, "
           "capabilities(operation=...) for arguments and guards")

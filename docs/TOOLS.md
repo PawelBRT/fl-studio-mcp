@@ -12,20 +12,22 @@ Evidence: `documented` = documentation or code only (the operation is not select
 | `music_validate` | MusicPlan validation | no |
 | `music_run` | plan, FLP, render, measurement (FL closed) | `projects/_runs/` |
 | `music_measure` | measure a WAV file | no |
+| `project_render` | render a saved FLP of the workspace (FL closed) and measure it, optionally against a reference | `projects/_runs/` |
 | `kb` | knowledge base | no |
 | `samples_find` | Loopcloud catalogue (read-only) | no |
 | `audio_prepare` | slicing, preparing and normalizing samples | `projects/_prepared/` |
 | `fl_write_mode` | bridge write mode switch (separate, never on by default) | bridge state |
 | `fl_set` | live writes to mixer, channels and plug-ins (30 operations, including the composite `channel.solo_safe` and `automation.record`, plus `channel.swing` and `general.main_swing` (main Channel Rack swing), both selectable since 16.11.2026) | open FL project |
 | `fl_patterns` | writes to patterns, playlist and step sequencer (7) and, since script phase 2, `pattern.clone`, `pattern.move` (one step, selectable since 16.11.2026) and navigation `creative.prepare_piano_roll` (3; `prepare_piano_roll` only for channels of the displayed group) | open FL project |
-| `fl_transport` | transport, tempo, time signature, undo/redo (11) | open FL project |
+| `fl_transport` | transport, tempo, time signature, undo/redo, marker jump (12) | open FL project |
+| `fl_apply` | up to 32 writes of `fl_set` / `fl_patterns` / `fl_transport` in one call, stopped at the first doubt | open FL project |
 | `fl_save_version` | save a new version of the project | new FLP file |
 | `fl_save_project` | ordinary save of the open project: OVERWRITES the project file (`project.save`, `documented`: PERMANENTLY DISABLED, always refused through MCP as `EVIDENCE_TOO_LOW`, owner decision 19.11.2026; to save, use `fl_save_version`, which never overwrites); only at the user's explicit request, never on the owner's project to remove an unexpected state (AGENTS.md rule 1) | project FLP file |
 | `fl_open_project` | open a saved FLP in FL by starting `FL64.exe "<file>"` (no desktop input) | open FL project |
 | `fl_edit_project` | notes and playlist clips in the open project: save a version, edit the file, reopen (`docs/EDIT-LOOP.md`) | two new FLP files, open FL project |
 | `fl_write_ack` | release the write block (latch) after a doubtful result | `state/` |
 | `gopher_ask` | Gopher panel through the accessibility tree (status, question/action, reply, new chat, closing, opening the panel) | Gopher chat; in action mode the FL project |
-| `flp` | inspect / verify / build / scan_template / list_donor_channels / save_template of FLP files inside the workspace | new FLP file only on `build` with `dry_run: false`; `save_template` writes a new descriptor in `templates/` |
+| `flp` | inspect / notes / verify / build / scan_template / list_donor_channels / save_template of FLP files inside the workspace | new FLP file only on `build` with `dry_run: false`; `save_template` writes a new descriptor in `templates/` |
 | `plan_check` | resource preflight, harmony review, bar structure | no |
 | `audio_analyze` | WAV measurements: bars, loudness, comparison, masking, tempo and key | no |
 | `sound_bank` | sound bank: list, read, audition (FL closed), owner verdicts, choice for a role (`docs/SOUND-BANK.md`) | `sounds/bank.json`, `projects/_bank/` |
@@ -73,7 +75,7 @@ waiting time. After a write has been sent there are no retries. Two operations d
 
 `scope` (required) and `args` (depend on the scope, unknown keys are rejected).
 Scopes: connection, project, history, selection, mixer, mixer_track, peaks, channels,
-patterns, empty_pattern, playlist, sequencer, plugin_params, plugin_scan, preset_count,
+patterns, empty_pattern, playlist, playlist_track, sequencer, plugin_params, plugin_scan, preset_count,
 presets, current_preset, pad_map, piano_roll_target, shuffle, api_candidates, api_inventory, markers, shuffle_rec.
 Requires a running FL with the Universal Bridge script. The last three scopes require the new script (fork, `docs/BRIDGE-INSTALL.md`);
 with an old copy they return `BRIDGE_SCRIPT_OUTDATED`. Details: `docs/FL-STATE.md`.
@@ -97,6 +99,22 @@ renderer. Creates `projects/_runs/<title>-<UTC>/` with `plan.json`, `run.json` a
 
 ```json
 {"plan": {"template": "techno-basic", "title": "Demo", "bpm": 130}, "stems": false}
+```
+
+## project_render
+
+`path` (`.flp` inside the workspace), optional `bpm` (default: the project's tempo), `bars` (default: up to the end of
+the last playlist clip, else the whole bars of the rendered audio; `bars_from` says which), `reference` (WAV inside the
+workspace), `max_chars`. Requires FL closed (`FL_RUNNING` or `NO_ROUTE` otherwise). One render attempt, never retried;
+the source is not changed; a new `projects/_runs/<name>-<UTC>/` holds `run.json` and the WAV.
+
+`record.measurements.mix` is the `music_measure` measurement plus `analysis` (LUFS, true peak, range) when the backend is
+available; `record.comparison` is the `audio_analyze` `compare` result (`comparison_error` if it fails). Statuses: `ok`,
+`needs_attention` (silent, clipped, measurement or comparison failed), `render_failed`, `render_unknown` (check by hand).
+No stems: FL's command-line export writes one mix. The measurement assumes a constant tempo.
+
+```json
+{"path": "projects/demo/song.flp", "reference": "projects/demo/reference.wav"}
 ```
 
 ## music_measure
@@ -382,6 +400,30 @@ events 223 and 216), `project_now_contains`, `restore` (the value is NOT
 restored: a write outside recording changes the live value, not the saved events). Evidence: `synthetic_test`
 until the supervisor's live trial.
 
+## fl_apply
+
+`steps` (1-32 items `{operation, args, expected_before?}`), `session_fingerprint`, `allow_unverifiable` (default false).
+Operations are the short names of `fl_set`, `fl_patterns` and `fl_transport`, with the same arguments and guards.
+Composites (`channel.solo_safe`, `automation.record`), write mode and project open / edit / save cannot be batched.
+
+The whole list is checked first (names, selectable, argument and guard shapes); one bad step refuses the batch
+(`{ok: false, code, step}`, nothing sent). Then each step is one ordinary guarded write (own line in the write log,
+same latch), sent once, while the mutation lock is held for the whole list. It stops at the first step that is not
+`applied` with `verified: true`; `allow_unverifiable: true` also passes applied steps with `verified: null` or partially
+verified ones (`not_checked`). Nothing is filled in: a later step that touches the same value needs an
+`expected_before` describing the state after the earlier steps. Not atomic: applied steps stay applied.
+
+Result: `ok` (every step accepted), `total`, `applied`, `stopped` (`{index, reason}` or null; reason `refused`,
+`unknown`, `verified_false`, `unverifiable`, `log_error`), `steps` (`index`, `operation`, `outcome`, `verified`, and when
+present `code`, `message`, `latch_id`, `not_checked`), `not_sent` (steps never attempted). A step with outcome
+`refused` changed nothing.
+
+```json
+{"session_fingerprint": "<32 hex>", "steps": [
+  {"operation": "mixer.volume", "args": {"track": 3, "value": 0.5},
+   "expected_before": {"value": 0.8, "mixer_target": {"track_index": 3, "name": "Kick", "color_rgba": 255}}}]}
+```
+
 ## fl_open_project
 
 `path` (required, `.flp` with a `FLhd` header inside the workspace), `session_fingerprint`
@@ -395,7 +437,7 @@ recording), `SESSION_CHANGED`, `GUARD_MISSING`, `WRITES_LATCHED`, `PROJECT_STATE
 a write, another open, ack or solo is in progress; nothing started). Before starting (inside the lock) it reads `project` twice,
 each read bound to the session from the call, and requires `unsaved_changes == 0`, no playing or recording and
 `safe_to_edit == true` (`NOT_SAFE_TO_EDIT`, `PROJECT_STATE_UNKNOWN`); a race with a manual change in FL is still possible. After
-starting it polls `fl_state connection` every 2 s up to 60 s until the session fingerprint changes; then it reads `project`,
+starting it polls `fl_state connection` every 2 s up to 180 s until the session fingerprint changes; then it reads `project`,
 `channels` (and `playlist` when the file names tracks) and a closing `connection`, all from the same fingerprint
 (otherwise it keeps waiting, `SESSION_INCONSISTENT`). FL offers no way to read the path of the loaded project
 (`project.info` gives only title, tempo, ppq and counters), so the result is NEVER `verified: true`:
@@ -421,6 +463,22 @@ replace_pattern? (existing number), name? (report label only, not saved)}]`, `cl
 (default false: existing clips stay), `dry_run` (default TRUE). Notes and clips are validated by the builder
 (`flp.build`, schema 1.3; whole ticks). An unknown channel name: `CHANNEL_NOT_FOUND` with the list of names.
 
+Further changes (all optional; with any of them `patterns` and `clips` may be left out):
+
+| Field | Entries |
+|---|---|
+| `channel_levels` | `{channel_name, level}`: generator channel, `level` 0.1-4.0 multiplies the current volume |
+| `mixer_levels` | `{insert, expected_insert_name, level}`: same multiplier; never the master |
+| `channel_samples` | `{channel_name, sample}`: sampler channel; WAV inside the workspace or the FL factory data |
+| `instruments` | `{name, donor_flp, donor_channel, expected_donor_channel_name, donor_sha256?, mixer_insert?}`: new channel cloned from a donor FLP; `patterns` may play it by `name`; insert effects are not copied |
+| `automation` | `{insert, expected_insert_name, points [{bar, value 0-0.8}], curve? step/linear}`: mixer insert volume |
+| `automation_lane` | `{bars, track, name?}`: required with `automation`; `track` must have no name and no clips |
+
+Levels and samples apply to the saved version (the live values at that moment), so repeating a call multiplies again.
+Refused: `LANE_TRACK_IN_USE`, `AUTOMATION_EXISTS` (the insert already has automation data; nothing is merged), one insert
+both levelled and automated, a new instrument name that already exists, and the builder's codes. A dry run lists these
+changes in `plan.other_changes`. They are not read back from live FL.
+
 `dry_run: true`: offline only (does not touch FL, does not log): validation against `project_flp`, build into a temporary
 directory, comparison, plan (`plan.would_save/would_build/would_open`). A real run (`dry_run: false`), inside one
 mutation lock: refusals before the save `WRITE_MODE_OFF` (never enabled implicitly), `WRITES_LATCHED`, `GUARD_MISSING`,
@@ -430,7 +488,7 @@ mutation lock: refusals before the save `WRITE_MODE_OFF` (never enabled implicit
 one new, stable `<stem>_<n>.flp`, not older than the call; otherwise `unknown` + latch:
 `SAVED_FILE_NOT_FOUND`, `AMBIGUOUS_SAVED_FILES`, `SAVED_FILE_NOT_NEW`, `SAVED_FILE_UNEXPECTED_NAME`); (b) build of
 `<saved>-edit-<UTC>.flp` from THAT version; (c) comparison of the saved version with the edited one (`EDIT_DIFFERS_OUTSIDE_REQUEST`:
-nothing may differ outside the requested patterns and clips, including events other than `65`/`224`); (d)
+nothing may differ outside the requested patterns and clips, including events other than `65`/`224`; with levels, samples, instruments or automation the comparison is against the saved version with exactly those changes applied); (d)
 `PROJECT_DIRTY_AFTER_SAVE` or `fl_open_project` (`OPEN_REFUSED`, `LOAD_NOT_OBSERVED` with a latch,
 `LOADED_PROJECT_DIFFERS`); (e) final check (`final_check`: number and length of patterns, write mode after load;
 requested patterns missing live: `LIVE_PATTERNS_MISSING`, `verified: false`, latch).
@@ -523,6 +581,7 @@ The parser is a guard: an unsupported layout gives `FLP_UNSUPPORTED`.
 | `action` | Fields |
 |---|---|
 | `inspect` | path; result: version, tempo, PPQ, channels (index, name, type, sample, mixer_insert), patterns with note counts, playlist clips (total and per track) |
+| `notes` | path; filters pattern, channel, from_beat, to_beat (by note start, end exclusive), key_min, key_max; offset, limit (default 200, max 5000; follow `next_offset`); read-only. `groups` = (pattern, channel, channel_name, notes `{start_beats, length_beats, key, velocity 1-127}`), the note shape of `build` `new_patterns` and `fl_edit_project` (beats of the time-signature denominator). A note with `writable_back: false` (key 128-131 or velocity 0; counted in `notes_not_writable_back`) keeps the file values and cannot be built: do not replace its pattern without deciding what to do with it. Writing back: `replace_pattern` replaces the pattern's whole score, all channels (see `patterns[].channels`), and resets pan, slide and other note properties (`notes_with_other_properties` counts notes on this page that have them); velocity may differ by one file step. If `max_chars` cut the reply (`truncated`), lower `limit` or raise `max_chars` before writing back |
 | `verify` | expected_flp, actual_flp, expected_sha256, actual_sha256, require_opaque_equal, ignore_elapsed_time (like the broker's `project_verify`); `verified` at the top level, full comparison in `result`. Compares the saved semantics, not the render or musical quality. Always, even without `require_opaque_equal`, it also checks the decoded `channel_levels` (channel volume, raw 0-12800), `mixer_levels` (insert volume) and `channel_samples` (sampler sample paths); a difference gives `mismatch` and a readable list `differences.level_changes` (channel/insert, name, before, after). `require_opaque_equal` still watches the rest at byte level |
 | `build` | plan (arrangement plan 1.3; an `automation` field without `pattern` requires `automation_lane: {bars, track?, name?}`, `docs/MUSIC-PLAN-1.0.md`; `template_flp` and `output_flp` inside the workspace), dry_run (default true; `status: validated`); `dry_run: false` writes a NEW file (`status: built`), never overwrites (`OUTPUT_EXISTS`) |
 | `scan_template` | flp; read-only: a draft MusicPlan template descriptor (`descriptor`) and a report (`report`: channels, patterns, roles with the reason `why`, `blockers`, `usable`); writes nothing |

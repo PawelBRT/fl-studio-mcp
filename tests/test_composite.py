@@ -25,6 +25,8 @@ class Rack:
         self.rows = [{"index": i, "name": f"ch{i}", "muted": int(i in muted), "solo": 0,
                       "channel_fingerprint": f"{i:02x}" * 32} for i in range(count)]
         client.reads["channels.list"] = lambda args: {"channel_count": len(self.rows), "channels": [dict(r) for r in self.rows]}
+        client.reads["channels.get"] = lambda args: dict(
+            client.reads["channels.list"]({}), channels=[dict(r) for r in self.rows if r["index"] == args["index"]])
         client.writes["channel.set_solo"] = self.set_solo
         client.writes["channel.set_mix"] = self.set_mix
         self.on_solo = None
@@ -101,6 +103,23 @@ class TestSoloSafe(SoloCase):
         self.assertEqual((off["outcome"], off["code"], off["changed_channels"]), ("refused", "CHANNELS_CHANGED", ["3"]))
         self.assertEqual(len(self.client.sent("channel.set_solo")), 1)
         self.assertIn(SESSION, self.memory_entries())
+
+    def test_off_for_another_channel_sends_nothing(self):
+        self.assertTrue(self.solo(2, True)["ok"])
+        off = self.solo(3, False)
+        self.assertEqual((off["outcome"], off["code"]), ("refused", "SOLO_CHANNEL_MISMATCH"))
+        self.assertEqual(len(self.client.sent("channel.set_solo")), 1)
+
+    def test_a_rack_reordered_during_the_restore_stops_before_the_next_write_and_latches(self):
+        self.assertTrue(self.solo(2, True)["ok"])
+        def reorder(args):
+            if not args["soloed"]:
+                self.rack.row(3)["channel_fingerprint"] = "ff" * 32
+        self.rack.on_solo = reorder
+        off = self.solo(2, False)
+        self.assertEqual((off["outcome"], off["code"]), ("unknown", "CHANNELS_CHANGED"))
+        self.assertEqual(self.client.sent("channel.set_mix"), [])
+        self.assertIsNotNone(self.writer.latch())
 
     def test_a_second_doubt_keeps_the_first_latch(self):
         first = self.writer.latch_now({"operation": "first"}, "first doubt")
@@ -299,7 +318,7 @@ class TestEvidenceFloorStaysInternal(WriterCase):
 
     def test_no_mcp_tool_can_pass_them(self):
         for function in (tools.fl_set, tools.fl_patterns, tools.fl_transport, tools.fl_save_version,
-                         tools.fl_write_mode, tools.fl_open_project, tools.fl_edit_project):
+                         tools.fl_write_mode, tools.fl_open_project, tools.fl_edit_project, tools.fl_apply):
             names = set(inspect.signature(function).parameters)
             self.assertFalse(names & {"min_evidence", "allow_documented_for"}, function.__name__)
         for tool in asyncio.run(server.build_server().list_tools()):

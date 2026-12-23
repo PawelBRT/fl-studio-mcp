@@ -713,7 +713,10 @@ def build(plan: dict, base_dir: Path | None = None,
     mixer_report = _apply_mixer_levels(project, plan)
 
     tracks = plan["tracks"]
-    if not isinstance(tracks, list) or not tracks:
+    # a plan that only changes levels, samples, instruments or automation needs no clips and no tracks
+    clipless = not replace and plan.get("clips") == [] and not pat_defs and any(
+        plan.get(key) for key in ("channel_levels", "mixer_levels", "channel_samples", "donor_channels", "automation"))
+    if not isinstance(tracks, list) or (not tracks and not clipless):
         raise PlanError("INVALID_VALUE", "tracks must be a non-empty list")
     declared = set()
     for t in tracks:
@@ -742,7 +745,7 @@ def build(plan: dict, base_dir: Path | None = None,
         except FlpError as exc:
             raise PlanError("UNSUPPORTED_TEMPLATE", f"automation lane track {lane['track']}: {exc}") from exc
     clips = plan["clips"]
-    if not isinstance(clips, list) or not clips:
+    if not isinstance(clips, list) or (not clips and not clipless):
         raise PlanError("INVALID_VALUE", "clips must be a non-empty list")
     counter = max((i.counter for i in items), default=0)
     templates = {"pattern": next((i.template for i in items if i.pattern is not None),
@@ -762,6 +765,8 @@ def build(plan: dict, base_dir: Path | None = None,
             raise PlanError("UNDECLARED_TRACK", f"track {track} is not in tracks[]", cid)
         bar_start = _number(c.get("bar_start"), "bar_start", cid, 1, True)
         bars = _number(c.get("bars"), "bars", cid, 1, plan['schema_version'] != '1.3')
+        if (bar_start - 1) > 0xFFFFFFFF / ticks_per_bar or bars > 0xFFFFFFFF / ticks_per_bar:   # before int()/round()
+            raise PlanError('INVALID_VALUE', 'clip position and length must fit the 32-bit tick range of the file', cid)
         if abs(bars * ticks_per_bar - round(bars * ticks_per_bar)) > 1e-6:
             raise PlanError('INVALID_VALUE', 'clip bars must resolve to whole ticks', cid)
         src = c.get("source")
@@ -865,7 +870,8 @@ def build(plan: dict, base_dir: Path | None = None,
     if dry_run:
         return report
     kept = [] if replace else items
-    project.set_playlist(kept + new_items)
+    if new_items or replace:   # otherwise the playlist event stays as it is
+        project.set_playlist(kept + new_items)
     out = project.serialize()
     again = Project.parse(out)
     reparsed = again.playlist()

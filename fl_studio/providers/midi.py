@@ -31,8 +31,8 @@ from typing import Any, Callable
 # Subset of the bridge's READ_ONLY_COMMANDS (checked against the bridge source in tests).
 READ_COMMANDS = frozenset({
     "ping", "project.info", "project.history", "arrangement.selection", "mixer.list", "mixer.track",
-    "mixer.peaks", "channels.list", "patterns.list", "patterns.find_empty", "playlist.list",
-    "sequencer.get", "plugin.params", "plugin.scan_params", "plugin.preset_count", "plugin.presets",
+    "mixer.peaks", "channels.list", "channels.get", "patterns.list", "patterns.find_empty", "playlist.list", "playlist.get",
+    "sequencer.get", "sequencer.step_get", "plugin.params", "plugin.scan_params", "plugin.preset_count", "plugin.presets",
     "plugin.current_preset", "plugin.pad_map", "creative.piano_roll_target", "channels.main_shuffle",
     "api.candidates",
     # added by the maintained fork of the bridge script (docs/VENDORED.md); EXTENSION_READ_COMMANDS below
@@ -42,11 +42,12 @@ READ_COMMANDS = frozenset({
 # Reads that exist only in the forked bridge script. A bridge still running the older (upstream-identical)
 # installed copy refuses them at its dispatch gate; tools.fl_state turns that into BRIDGE_SCRIPT_OUTDATED.
 EXTENSION_READ_COMMANDS = frozenset({"api.inventory", "arrangement.markers", "general.main_shuffle_rec",
-                                     "channel.swing_get"})
+                                     "channel.swing_get", "channels.get", "playlist.get",
+                                     "sequencer.step_get"})
 
-# The 52 non-read bridge commands this package can send: the bridge's LEAN_WRITE_COMMANDS (50: the 45 of the
+# The 56 non-read bridge commands this package can send: the bridge's LEAN_WRITE_COMMANDS (54: the 45 of the
 # upstream script plus pattern.clone, pattern.move, channel.swing and project.save of fork phase 2 and
-# general.main_shuffle_set of 16.11.2026), plus
+# general.main_shuffle_set of 16.11.2026, mixer.set_slot_enabled, mixer.set_slot_mix, sequencer.step_set, arrangement.jump_to_marker), plus
 # SESSION_CONTROL_COMMANDS (session.set_write_mode) and NAVIGATION_COMMANDS (creative.prepare_piano_roll, which the
 # writer sends only with write mode ON, stricter than the bridge's own gate). Checked against the bridge source
 # with ast in tests.
@@ -63,7 +64,8 @@ WRITE_COMMANDS = frozenset({
     'project.set_time_signature_numerator', 'project.undo', 'sequencer.set',
     'session.set_write_mode', 'transport.set_loop_mode', 'transport.set_metronome',
     'pattern.clone', 'pattern.move', 'channel.swing', 'project.save', 'creative.prepare_piano_roll',
-    'general.main_shuffle_set',
+    'general.main_shuffle_set', 'mixer.set_slot_enabled', 'mixer.set_slot_mix', 'sequencer.step_set',
+    'arrangement.jump_to_marker',
     'transport.set_playing', 'transport.set_precount', 'transport.set_recording',
     'transport.set_song_position', 'transport.set_tempo', 'transport.stop',
 })
