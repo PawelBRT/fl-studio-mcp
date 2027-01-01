@@ -129,9 +129,13 @@ def presets(request: dict, **kwargs: Any) -> dict:
             return _error("INVALID_ARGUMENT", reason, path="max_chars")
         request = {key: value for key, value in request.items() if key != "max_chars"}
     result = _presets(request, **kwargs)
-    return limits.limit(result, max_chars, "the presets result is larger than max_chars: narrow with query/plugin/"
-                        "kind/format/limit or raise max_chars (up to 200000)",
-                        keep=("ok", "action", "code", "message"))
+    reply = limits.limit(result, max_chars, "the presets result is larger than max_chars: narrow with query/plugin/"
+                         "kind/format/limit or raise max_chars (up to 200000)",
+                         keep=("ok", "action", "code", "message"))
+    page = reply.get("result")
+    if reply.get("truncated") and isinstance(page, dict) and isinstance(page.get("presets"), dict) and "first" in page["presets"] and "offset" in page:
+        page["next_offset"] = page["offset"] + len(page["presets"]["first"])       # the rows cut off come on the next page
+    return reply
 
 
 def music_validate(plan: dict) -> dict:

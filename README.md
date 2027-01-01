@@ -232,7 +232,7 @@ use under its own licence; read its warnings before you install it.
 
 ## Made for the FL Studio community
 
-This project grows step by step. Some parts work well, others are still simple, and the knowledge bases by style (techno, house, remix) are first versions
+This project grows step by step. Some parts work well, others are still simple, and the knowledge bases (techno, house, remix, Serum 2, Splice, Loopcloud) are first versions
 with plenty of room to grow. Your experience can make them better:
 
 - Know a technique, a groove or a way of working that helps? Send it in your own words and it may become part of the knowledge base, with your name if you like.
@@ -247,9 +247,14 @@ It is a voluntary gift, not a purchase: it gives nothing in return (no support, 
 
 I build this in my own time and pay for the AI tools it is developed with myself, so that is where donations go first. They are welcome and never expected.
 
-**Another kind of support:** a licence for a plug-in or a tool, or a subscription, is welcome too. It lets me test this project with more of what
-musicians use and add support for it in the future.
-Write to me through [Ko-fi](https://ko-fi.com/pawelbrt) or [open an issue](https://github.com/PawelBRT/fl-studio-mcp/issues).
+**Sponsorship does not have to be money.** If you make or sell tools for musicians, these are very welcome too:
+
+- a free or test licence (NFR) for a plug-in that works in FL Studio, an instrument or an effect,
+- a licence for another music program or tool,
+- a membership or subscription, for example to a sample library or a course.
+
+They let me test this project with more of what musicians use and, where it is possible, add support for it. What I add and when stays my decision, and a
+sponsor is named here only if they want it. Write to me through [Ko-fi](https://ko-fi.com/pawelbrt) or [open an issue](https://github.com/PawelBRT/fl-studio-mcp/issues).
 
 ## Licence
 

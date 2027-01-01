@@ -44,15 +44,18 @@ def _tasklist_rows() -> list[list[str]]:
 
 
 def fl_is_running() -> bool:
-    """True when FL runs. Any doubt (refusal, error, unreadable list) counts as running."""
+    """True when FL runs. A list that cannot be read is read once more; then any doubt counts as running."""
     spr = _load_spr()
-    try:
-        if spr is not None:
-            spr._require_windows_fl_closed()  # raises when FL runs or the list cannot be verified
-            return False
-        return any(row[0].casefold() in FL_IMAGE_NAMES for row in _tasklist_rows())
-    except Exception:  # noqa: BLE001
-        return True
+    for _ in range(2):
+        try:
+            if spr is not None:
+                spr._require_windows_fl_closed()  # raises when FL runs or the list cannot be verified
+                return False
+            return any(row[0].casefold() in FL_IMAGE_NAMES for row in _tasklist_rows())
+        except Exception as exc:  # noqa: BLE001
+            if spr is not None and exc.__cause__ is None:       # FL was seen; an unreadable list has a cause
+                return True
+    return True
 
 
 def unknown_state(status: str | None, may_run: bool | None, exit_observed: bool | None) -> bool:

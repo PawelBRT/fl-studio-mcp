@@ -251,7 +251,7 @@ def _stem(plan: dict, template: dict, out_dir: Path, root: Path, renderer: Rende
     except arrangement_build.PlanError as exc:
         return _failure("BUILD_FAILED", f"build: {exc}")
     if fl_running():
-        return _failure("FL_RUNNING", "FL Studio is running; stem not rendered")
+        return _failure("FL_RUNNING", "FL Studio is running, or the list of programs could not be read; stem not rendered")
     render, failure = _render(renderer, out_dir / f"{name}.flp", out_dir, record["flp"][name]["sha256"])
     if failure:
         if failure["provenance"]:

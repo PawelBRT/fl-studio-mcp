@@ -95,7 +95,8 @@ RECIPES: dict[str, dict[str, Any]] = {
                'Use only ids and paths a tool returned in this chat. Every version is a new file.'],
      'steps': [{'tool': 'kb',
                 'args': {'action': 'open', 'query_or_id': '<the style of the wish: techno, house ...>'},
-                'check': 'The card of the style and what this user liked or rejected. Its ready groove (an entry) is the start: change at least three things. No base: '
+                'check': 'The card of the style and what this user liked or rejected. Its ready groove (an entry) is the start: change at least three things. Sounds from '
+                         'Serum 2, Splice or Loopcloud: open serum-2, splice or loopcloud too. No base of the style: '
                          'work from the general chapters, and offer guide("build_style_base") at the end.'},
                {'tool': 'presets',
                 'args': {'request': {'action': 'list', 'query': 'Basses', 'plugin': 'Harmless', 'kind': 'generator', 'limit': 20}},

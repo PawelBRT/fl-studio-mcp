@@ -14,7 +14,7 @@ Keep your own notes of listening verdicts next to your projects; none are includ
 
 | Task | File |
 |---|---|
-| One style or kind of work (techno, house, remix, and those the user makes): the short card first | `kb` action `bases`, then `open` |
+| One style or kind of work (techno, house, remix, and those the user makes) or source of sounds (serum-2, splice, loopcloud): the short card first | `kb` action `bases`, then `open` |
 | The user says it is muddy, thin, boring, out of time: what to check and repair first | `15-what-to-fix-first.md` |
 | Exact grooves of eight genres (drums, bass, chords, sounds) in the notation that `music_run` reads | `16-genre-starting-points.md` |
 | Techno: how it differs from eurodance and trance, subgenres, layers, groove, arrangement, tricks of working producers, checklist and list of mistakes | `14-techno-composition.md` |

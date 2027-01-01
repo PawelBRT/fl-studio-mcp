@@ -168,7 +168,7 @@ samples >= 0.999 in all channels. `bars` does not limit the list of bars (the ro
 
 ## kb
 
-`action`: `bases` (the bases by style or kind of work), `open` (one base: its card, what the user liked and rejected, the list of entries; `techno/T003` = one entry),
+`action`: `bases` (the bases by style, kind of work or source of sounds), `open` (one base: its card, what the user liked and rejected, the list of entries; `techno/T003` = one entry),
 `search` (a query; `base` = only that base and the general chapters) or `read` (a chapter path, with or without `knowledge/`), `query_or_id`. `search` ignores letter case
 and diacritics (in both query and text; `melodie` finds "mélodie"); `limit` = number of hits returned (default 8,
 max 50), the result gives `total_matches` and `returned`. `read` is paged (`offset`, `limit` in characters). An unknown

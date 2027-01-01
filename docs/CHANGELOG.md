@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.22.0 (2027-01-01)
+
+- First bases of knowledge for three sources of sounds: `serum-2`, `splice` and `loopcloud` (`kb open`). How to search, what to choose, which knob for which wish, what the licence of the samples allows.
+- Serum 2 presets whose name ends with a space can be read and loaded; they were listed but not found.
+- Serum 2 presets that hold a clip and can play without notes are marked `plays_by_itself` in `presets`.
+- The README says which kinds of sponsorship are welcome.
+- A list of running programs that Windows gives too slowly is read once more before a render is refused as `FL_RUNNING`.
+- When a long list of presets is cut to fit, `next_offset` now leads to the first preset that was left out.
+
 ## 0.21.1 (2027-01-01)
 
 - The bridge script says in its first lines that it comes from PostFader (Apache-2.0) and was changed here. Nothing else in it changed; the installed script keeps working.

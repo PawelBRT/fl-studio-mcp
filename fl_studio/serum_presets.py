@@ -212,6 +212,10 @@ def preset_info(path: Path) -> dict[str, Any]:
     return dict(info)
 
 
+# Heard in a render: an acid bass with a clip sounded through the whole song on a channel without one note.
+PLAYS = "holds a clip of its own that can sound while FL plays, even without notes; for a written part take another preset"
+
+
 def details(path: Path) -> dict[str, Any]:
     """{author, description, tags}; empty values when the file is not here, broken or of another form."""
     empty: dict[str, Any] = {"author": None, "description": None, "tags": []}
@@ -220,7 +224,7 @@ def details(path: Path) -> dict[str, Any]:
         return empty
     if info.get("on_this_disk") is False:
         return {**empty, "on_this_disk": False}
-    return {"author": info["author"], "description": info["description"], "tags": list(info["tags"])}
+    return {"author": info["author"], "description": info["description"], "tags": list(info["tags"]), **({"plays_by_itself": PLAYS} if "Clip" in info["tags"] else {})}
 
 
 def metadata(*, plugin: str = PLUGIN) -> dict[str, Any]:

@@ -347,7 +347,8 @@ def locate_preset(preset_id: str, *, roots: list[dict[str, Any]] | None = None,
     rel_display = raw_id
     matching_root = next((r for r in pool if r["source"] == first), None)
     if matching_root is not None and rest and "sounds" in matching_root:
-        name = rest if rest in matching_root["sounds"] else next((n for n in matching_root["sounds"] if n.casefold() == rest.casefold()), None)
+        name = rest if rest in matching_root["sounds"] else next(
+            (n for n in matching_root["sounds"] if n.strip().casefold() == rest.casefold()), None)     # factory names may end with a space
         if name is None:
             raise PresetScanError("FILE_NOT_FOUND", f"preset not found: {preset_id}")
         return matching_root["sounds"][name], first, name
