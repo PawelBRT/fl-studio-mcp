@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.flp binary
+*.wav binary
+
+# FL-side bridge script (maintained fork, docs/VENDORED.md): never convert line endings (the pinned hash is of the LF bytes).
+fl_studio/bridge/fl_script/device_UniversalBridge.py -text

@@ -1,0 +1,35 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# Your music and local state stay on your computer
+/projects/**
+!/projects/README.md
+/sounds/bank.json
+/templates/
+/state/
+*.flp
+!/fl_studio/data/mix_chains.flp
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.aiff
+
+# Logs, backups, databases, secrets
+*.log
+*.bak*
+*.sqlite*
+*.db
+.env*
+*token*
+*secret*
+*credential*
+
+# Your own notes (settings window)
+knowledge/my-notes/

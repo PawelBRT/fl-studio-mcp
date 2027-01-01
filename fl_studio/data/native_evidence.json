@@ -1,0 +1,877 @@
+{
+ "fl.write.mixer.volume_db": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.write.transport.tempo": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.write.channel.mix": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.write.session.write_mode": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.connection": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.project": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.history": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.selection": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.mixer": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.mixer_track": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.peaks": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.channels": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.patterns": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.empty_pattern": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.playlist": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.sequencer": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.piano_roll_target": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.state.api_candidates": {
+  "date": "2026-11-13",
+  "source": "real test"
+ },
+ "fl.write.channel.route_to_mixer": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.mixer.eq": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.mixer.mute": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.mixer.name": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.mixer.pan": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.mixer.send": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.mixer.send_level": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.mixer.stereo_separation": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.pattern.identity": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.pattern.length": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.pattern.select": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.plugin.param": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.plugin.select_preset": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.sequencer.set": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.transport.loop_mode": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.transport.metronome": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.transport.playing": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.transport.song_position": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.project.save_new_version": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.state.plugin_params": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.state.plugin_scan": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.state.preset_count": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.state.presets": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.state.current_preset": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.state.pad_map": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.channel.identity": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.channel.pitch": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.channel.select": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.mixer.volume": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.mixer.color": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.mixer.arm": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.mixer.solo": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.mixer.select_track": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.playlist.identity": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.playlist.state": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.plugin.param_display": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.transport.precount": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.transport.recording": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.transport.stop": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.project.time_signature_numerator": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.write.project.undo": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "fl.write.project.redo": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "audio.listen": {
+  "date": "2026-12-27",
+  "source": "real test"
+ },
+ "fl.project.open": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.composite.channel.solo_safe": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "fl.project.edit_notes": {
+  "date": "2026-11-15",
+  "source": "real test"
+ },
+ "fl.composite.master.loudness": {
+  "date": "2026-12-27",
+  "source": "real test"
+ },
+ "fl.composite.automation.record": {
+  "date": "2026-11-15",
+  "source": "real test"
+ },
+ "fl.write.plugin.param_option": {
+  "date": "2026-11-15",
+  "source": "real test"
+ },
+ "gopher.status": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "gopher.ask": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "gopher.reply": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "gopher.approve": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "gopher.open_panel": {
+  "date": "2026-11-14",
+  "source": "real test"
+ },
+ "gopher.deny": {
+  "date": "2026-11-15",
+  "source": "real test"
+ },
+ "gopher.new_chat": {
+  "date": "2026-11-15",
+  "source": "real test"
+ },
+ "gopher.resolve": {
+  "date": "2026-11-15",
+  "source": "real test"
+ },
+ "music.validate": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "music.measure": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "kb.search": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "kb.read": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "samples.find": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "samples.similar": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "samples.details": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "samples.tags": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "samples.stats": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "samples.packs": {
+  "date": "2026-12-31",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "audio.prepare": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "audio.slice": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "audio.normalize": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "audio.bars": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "audio.loudness": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "audio.compare": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "audio.masking": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "audio.tempo_key": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "flp.inspect": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "flp.verify": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "flp.build": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "flp.scan_template": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "flp.list_donor_channels": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "flp.save_template": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "plan.preflight": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "plan.harmony": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "plan.structure": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "bank.list": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "bank.get": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "bank.audition": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "bank.verdict": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "bank.pick": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "fl.write.arrangement.add_markers": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "fl.write.pattern.clone": {
+  "date": "2026-11-15",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "fl.state.markers": {
+  "date": "2026-11-15",
+  "source": "real test"
+ },
+ "fl.state.api_inventory": {
+  "date": "2026-11-15",
+  "source": "real test"
+ },
+ "fl.write.creative.prepare_piano_roll": {
+  "date": "2026-11-19",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "fl.write.channel.swing": {
+  "date": "2026-11-19",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "fl.write.general.main_swing": {
+  "date": "2026-11-16",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "fl.write.pattern.move": {
+  "date": "2026-11-19",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "fl.write.channel.trigger_note": {
+  "date": "2026-11-16",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "fl.state.shuffle": {
+  "date": "2026-11-16",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "fl.state.shuffle_rec": {
+  "date": "2026-11-16",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "fl.state.channel_swing": {
+  "date": "2026-11-16",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "fl.write.mixer.slot_mix": {
+  "date": "2026-12-23",
+  "source": "real test"
+ },
+ "fl.write.mixer.slot_enabled": {
+  "date": "2026-12-29",
+  "source": "real test",
+  "note": "checked on real data or on a running FL Studio 2026"
+ },
+ "fl.write.sequencer.step_set": {
+  "date": "2026-12-23",
+  "source": "real test"
+ },
+ "fl.state.sequencer_step": {
+  "date": "2026-12-23",
+  "source": "real test"
+ },
+ "fl.composite.notes.edit": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.composite.notes.record": {
+  "date": "2026-12-27",
+  "source": "real test"
+ },
+ "fl.write.transport.wait_for_input": {
+  "date": "2026-12-27",
+  "source": "real test"
+ },
+ "fl.composite.channel.listen": {
+  "date": "2026-12-27",
+  "source": "real test"
+ },
+ "fl.composite.master.tone": {
+  "date": "2026-12-27",
+  "source": "real test"
+ },
+ "fl.composite.song.check": {
+  "date": "2026-12-27",
+  "source": "real test"
+ },
+ "fl.write.mixer.eq_bandwidth": {
+  "date": "2026-12-28",
+  "source": "real test"
+ },
+ "fl.write.mixer.polarity": {
+  "date": "2026-12-28",
+  "source": "real test"
+ },
+ "fl.write.mixer.swap_channels": {
+  "date": "2026-12-28",
+  "source": "real test"
+ },
+ "fl.write.mixer.slots_enabled": {
+  "date": "2026-12-28",
+  "source": "real test"
+ },
+ "fl.write.channel.knob": {
+  "date": "2026-12-28",
+  "source": "real test"
+ },
+ "project.render": {
+  "date": "2026-12-28",
+  "source": "real test"
+ },
+ "fl.state.channel_knobs": {
+  "date": "2026-12-28",
+  "source": "real test"
+ },
+ "fl.state.channel": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "fl.state.playlist_track": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "fl.state.mixer_inputs": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "fl.write.transport.marker_jump": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "fl.write.ui.step_edit_mode": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "fl.batch.apply": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "audio.pitch": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "audio.straighten": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "audio.ab_pack": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "audio.to_wav": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "audio.beat_grid": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "audio.transcribe_mono": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "audio.transcribe_drums": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "audio.transcribe_chords": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "audio.stem_plan": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "flp.notes": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "midi.inspect": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "midi.read": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "midi.write": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "presets.list": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "presets.inspect": {
+  "date": "2026-12-29",
+  "source": "real test"
+ },
+ "fl.state.recording_file": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.state.channel_rec_params": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.project.time_signature_denominator": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.channel.rec_param": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.channel.quick_quantize": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.mixer.track_input": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.ui.zoom": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.ui.window": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.pattern.duplicate_data": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.playlist.mute_lock": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.playlist.select_tool": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.mixer.enabled": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.mixer.slot_color": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.channel.show_editor": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.ui.snap_mode": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.ui.hide_window": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.transport.playback_speed": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.state.channel_live": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.state.event_info": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.playlist.select_range": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.pattern.capture_played": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.channel.show_settings": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.ui.scroll_playlist": {
+  "date": "2026-12-30",
+  "source": "real test"
+ },
+ "fl.write.mixer.load_preset": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "fl.composite.plugin.add": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "fl.composite.sample.add": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "fl.composite.sidechain.add": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "flp.starter_template": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "midi.scores": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "midi.read_score": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "presets.similar": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "audio.pack": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "plan.chords": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "fl.composite.playlist.clips": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "fl.write.playlist.record_clip": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "fl.write.playlist.edit_clips": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "fl.write.mixer.focus_editor": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "fl.write.ui.snap_on_off": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "fl.write.channel.graph_editor": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "audio.serum_preset": {
+  "date": "2026-12-31",
+  "source": "real test"
+ },
+ "plan.reference": {
+  "date": "2027-01-01",
+  "source": "real test"
+ },
+ "bank.trial": {
+  "date": "2027-01-01",
+  "source": "real test"
+ },
+ "bank.answer": {
+  "date": "2027-01-01",
+  "source": "real test"
+ },
+ "bank.examples": {
+  "date": "2027-01-01",
+  "source": "real test"
+ },
+ "pads.list": {
+  "date": "2027-01-01",
+  "source": "real test"
+ },
+ "pads.make": {
+  "date": "2027-01-01",
+  "source": "real test"
+ },
+ "pads.make_setup": {
+  "date": "2027-01-01",
+  "source": "real test"
+ },
+ "pads.delete": {
+  "date": "2027-01-01",
+  "source": "real test"
+ },
+ "pads.press": {
+  "date": "2027-01-01",
+  "source": "real test"
+ },
+ "settings.list": {
+  "date": "2027-01-01",
+  "source": "real test"
+ },
+ "settings.set": {
+  "date": "2027-01-01",
+  "source": "real test"
+ }
+}

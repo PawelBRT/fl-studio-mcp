@@ -1,0 +1,6 @@
+{
+  "comment": "Permission prompts of Gopher that gopher_ask approve may accept (exact text after whitespace normalisation, case-insensitive). A prompt that is not listed is refused with UNKNOWN_PROMPT; add a new kind only after the owner has seen it.",
+  "allowed_prompts": [
+    "Allow review of project state?"
+  ]
+}
