@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from . import diagnose, redact, separate
+from . import diagnose, open_ear, redact, separate
 from .music import plan
 from .providers import launcher
 
@@ -74,6 +74,15 @@ def _stems(root: Path) -> tuple[bool, str, str]:
         "optional; the user installs it (docs/TOOLS.md, audio_prepare separate). Ask before any download"
 
 
+def _music_reading(root: Path) -> tuple[bool, str, str]:
+    readings = open_ear.available(root)
+    ready = [name for name, missing in readings.items() if not missing]
+    if ready:
+        return True, "ready: " + ", ".join(ready), ""
+    return False, "missing: " + ", ".join(dict.fromkeys(m for missing in readings.values() for m in missing)), \
+        "comes with the program; install what is missing (Visual C++ from Microsoft's own site), then start the application again. The older reading works meanwhile. Ask before any download"
+
+
 def examine(root: Path, *, connection: Callable[[], dict] | None = None, probes: dict | None = None) -> dict:
     """``{"ready", "missing", "checks", "next_step"}``. A check that cannot run has ``ok`` None and never raises."""
     given = probes or {}
@@ -82,6 +91,7 @@ def examine(root: Path, *, connection: Callable[[], dict] | None = None, probes:
         ("fl_installed", "rendering and " + LIVE, True, _fl_installed), ("ffmpeg", "MP3, tempo change, stems", False, _ffmpeg),
         ("template", "building a new track (music_run)", False, lambda: _templates(root)),
         ("stem_separation", "splitting a song into stems", False, lambda: _stems(root)),
+        ("music_reading", "finding bars and chords in a recording", False, lambda: _music_reading(root)),
     )
     rows: list[dict] = []
     for name, needed_for, required, probe in plan_of_checks:

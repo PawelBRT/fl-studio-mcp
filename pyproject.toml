@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fl-studio-mcp-suite"
-# Kept in sync with fl_studio/__init__.py (__version__ = "0.22.0").
-version = "0.22.0"
+# Kept in sync with fl_studio/__init__.py (__version__ = "0.23.0").
+version = "0.23.0"
 description = "Selekta MCP Studio FL Community: MCP server for FL Studio: FLP files, rendering, measurement and the knowledge base."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -22,6 +22,7 @@ dependencies = [
     "pyloudnorm",
     "pydantic>=2.12",
     "python-rtmidi",
+    "onnxruntime",
 ]
 
 [project.scripts]
@@ -42,7 +43,7 @@ packages = [
 ]
 
 [tool.setuptools.package-data]
-fl_studio = ["data/*.json", "data/*.flp", "data/*.ico", "bridge/fl_script/*.py", "providers/*.ps1", "bridge/LICENSE-POSTFADER", "bridge/NOTICE-POSTFADER"]
+fl_studio = ["data/*.json", "data/*.flp", "data/*.ico", "data/models/*", "bridge/fl_script/*.py", "providers/*.ps1", "bridge/LICENSE-POSTFADER", "bridge/NOTICE-POSTFADER"]
 
 [tool.ruff]
 line-length = 120

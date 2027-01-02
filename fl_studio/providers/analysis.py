@@ -9,6 +9,7 @@ Measurements describe a file; they are not an audition.
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -260,14 +261,15 @@ def transcribe_monophonic(path: str, *, tempo_bpm: float | None = None, fmin_hz:
 
 def beat_grid(path: str, *, expected_bpm: float | None = None, tempo_range: Any = None,
               beats_per_bar: int = 4, max_seconds: float | None = 180.0,
-              include_beats: bool = True, backend: Any | None = None) -> dict:
+              include_beats: bool = True, backend: Any | None = None, engine: str = "auto",
+              root: Path | None = None) -> dict:
     """Estimate tempo, beat phase, first downbeat (null when uncertain) and bar grid; writes nothing."""
     from fl_studio import audio_transcribe
     try:
         return _plain(audio_transcribe.estimate_beat_grid(
             path, expected_bpm=expected_bpm, tempo_range=tempo_range,
             beats_per_bar=beats_per_bar, max_seconds=max_seconds,
-            include_beats=include_beats, backend=_need(backend), fold_tempo_fn=fold_tempo))
+            include_beats=include_beats, backend=_need(backend), fold_tempo_fn=fold_tempo, engine=engine, root=root))
     except audio_transcribe.TranscriptionRefused as exc:
         raise AnalysisRefused(exc.code, exc.message, exc.details) from None
 
@@ -308,7 +310,7 @@ def transcribe_drums(path: str, *, role: str = "kit", bpm: float | None = None, 
 def transcribe_chords(path: str, *, bpm: float | None = None, first_downbeat_s: float | None = None,
                       step_beats: int = 4, beats_per_bar: int = 4, voicing_octave: int = 4,
                       max_seconds: float | None = 120.0, allow_full_mix: bool = False,
-                      backend: Any | None = None) -> dict:
+                      backend: Any | None = None, engine: str = "auto", root: Path | None = None) -> dict:
     """Estimate one chord label per bar or half-bar from windowed chroma; writes nothing."""
     from fl_studio import audio_transcribe
     try:
@@ -316,7 +318,7 @@ def transcribe_chords(path: str, *, bpm: float | None = None, first_downbeat_s: 
             path, bpm=bpm, first_downbeat_s=first_downbeat_s, step_beats=step_beats,
             beats_per_bar=beats_per_bar, voicing_octave=voicing_octave,
             max_seconds=max_seconds, allow_full_mix=allow_full_mix,
-            backend=_need(backend), fold_tempo_fn=fold_tempo))
+            backend=_need(backend), fold_tempo_fn=fold_tempo, engine=engine, root=root))
     except audio_transcribe.TranscriptionRefused as exc:
         raise AnalysisRefused(exc.code, exc.message, exc.details) from None
 
@@ -325,7 +327,7 @@ def stem_plan(stems: list, *, bpm: float | None = None, grid_path: str | None = 
               first_downbeat_s: float | None = None, quantize_grid_beats: float | None = 0.25,
               beats_per_bar: int = 4, include_uncertain: bool = False,
               project_flp: str | None = None, max_seconds: float | None = 90.0,
-              backend: Any | None = None) -> dict:
+              backend: Any | None = None, root: Path | None = None) -> dict:
     """Build a read-only multi-stem note plan ready for midi write and fl_edit_project (dry_run=true)."""
     from fl_studio import audio_transcribe
     try:
@@ -333,7 +335,7 @@ def stem_plan(stems: list, *, bpm: float | None = None, grid_path: str | None = 
             stems, bpm=bpm, grid_path=grid_path, first_downbeat_s=first_downbeat_s,
             quantize_grid_beats=quantize_grid_beats, beats_per_bar=beats_per_bar,
             include_uncertain=include_uncertain, project_flp=project_flp,
-            max_seconds=max_seconds, backend=_need(backend), fold_tempo_fn=fold_tempo))
+            max_seconds=max_seconds, backend=_need(backend), fold_tempo_fn=fold_tempo, root=root))
     except audio_transcribe.TranscriptionRefused as exc:
         raise AnalysisRefused(exc.code, exc.message, exc.details) from None
 

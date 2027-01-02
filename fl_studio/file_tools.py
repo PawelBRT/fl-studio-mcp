@@ -119,7 +119,7 @@ def audio_analyze(request: dict, *, root: Path | None = None, backend: Any | Non
             options["project_flp"] = str(found_flp)
         try:
             return {"ok": True, "action": action,
-                    "result": analysis.stem_plan(resolved_stems, backend=backend, **options),
+                    "result": analysis.stem_plan(resolved_stems, backend=backend, root=root, **options),
                     "note": "read-only note plan from audio files, not an audition"}
         except analysis.AnalysisRefused as exc:
             return _error(exc.code, exc.message, **exc.details)
@@ -142,10 +142,10 @@ def audio_analyze(request: dict, *, root: Path | None = None, backend: Any | Non
     call: Callable[[], dict] = {
         "loudness": lambda: analysis.analyze(files["path"], backend=backend, **options),
         "tempo_key": lambda: analysis.tempo_key(files["path"], backend=backend, **options),
-        "beat_grid": lambda: analysis.beat_grid(files["path"], backend=backend, **options),
+        "beat_grid": lambda: analysis.beat_grid(files["path"], backend=backend, root=root, **options),
         "transcribe_mono": lambda: analysis.transcribe_mono(files["path"], backend=backend, **options),
         "transcribe_drums": lambda: analysis.transcribe_drums(files["path"], backend=backend, **options),
-        "transcribe_chords": lambda: analysis.transcribe_chords(files["path"], backend=backend, **options),
+        "transcribe_chords": lambda: analysis.transcribe_chords(files["path"], backend=backend, root=root, **options),
         "compare": lambda: analysis.compare(files["reference"], files["candidate"], backend=backend, **options),
         "masking": lambda: analysis.masking(files["a"], files["b"], backend=backend, **options),
     }[action]

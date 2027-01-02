@@ -54,6 +54,7 @@ step-by-step recipes. `capabilities` then says what is usable right now, what bl
 |---|---|---|---|
 | This repository | everything | PolyForm Noncommercial 1.0.0 with a permission for music (`LICENSE`, `NOTICE`) | yes |
 | PostFader bridge code (vendored, modified) | the MIDI bridge | Apache-2.0 (`fl_studio/bridge/LICENSE-POSTFADER`, `NOTICE-POSTFADER`, `docs/VENDORED.md`) | yes |
+| Beat This! (small, as ONNX) and Basic Pitch models, unmodified by us | bars and chords in `audio_analyze` | MIT, Apache-2.0 (`fl_studio/data/models/LICENSE-*`, `NOTICE-BASIC-PITCH`) | yes |
 | Python 3.12+ and the packages in `requirements.txt` | the server | PSF, MIT, BSD, Apache-2.0; libsndfile inside `soundfile`: LGPL | in the Windows installer (list: `THIRD-PARTY.txt`); else installed by `pip` |
 | FL Studio 2026 | live control, rendering | commercial, Image-Line; your own licence | no |
 | A virtual MIDI port (e.g. loopMIDI) | the bridge | third-party freeware; read its own terms | no |

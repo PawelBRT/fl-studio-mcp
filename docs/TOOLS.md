@@ -969,6 +969,20 @@ by `fl_studio/providers/analysis.py`. Only safe parameters are exposed, the rest
 | `transcribe_chords` | path, optional `bpm`, `first_downbeat_s`, `step_beats` (2 or 4, default 4), `beats_per_bar` (1-16, default 4), `voicing_octave` (2-6, default 4), `max_seconds` (1-600, default 120), `allow_full_mix` (default false). One chord label per bar/half-bar from 12-bin chroma of 65-1000 Hz; a seventh is named only when it is stronger than the overtones of the triad (not full polyphonic transcription). A single note is not a chord (`reason: "one_note"`). Silent, weak or ambiguous windows return `chord: null`, `keys: []`, `uncertain: true` |
 | `stem_plan` | `stems` (1-16 objects `{id, kind: "mono"|"drums"|"chords", path, channel_name?, pattern_name?, role?, key?, track?, step_beats?, midi_channel?, fmin_hz?, fmax_hz?, minimum_note_seconds?, minimum_gap_s?, voicing_octave?, allow_full_mix?}`), optional `bpm`, `grid_path`, `first_downbeat_s`, `quantize_grid_beats`, `beats_per_bar`, `include_uncertain` (default false: uncertain notes are omitted and counted), `project_flp`, `max_seconds` (1-300, default 90). `id` must be unique (letters, digits, space, `_`, `-`); `track` is the playlist track of the clip (default: numbered from 1, so give empty tracks in a project that has clips); `key` puts all hits of a drum stem on one key (60 for one FL sampler, otherwise GM 36/38/42 sound transposed). Read-only aggregator returning sanitized `midi_write_request` dicts (no negative starts, no overlapping same-key notes at PPQ 480) and a combined `fl_edit_project_request` with `dry_run: true` |
 
+### Local models for beats and chords
+
+`beat_grid` and `transcribe_chords` use two small local models that come with the program: Beat This! hears beats and bar starts, Basic Pitch hears
+which pitches sound. Nothing is sent anywhere. `engine`: `auto` (default: the model when it can run), `basic` (without models), `model` (refuses with
+`EAR_MODEL_MISSING` or `EAR_MODEL_FAILED` when it cannot run). The files lie in `fl_studio/data/models`; a file is used only when its sha256 is the
+expected one. `FL_EAR_MODELS` names another folder. The models need the free Microsoft Visual C++ Redistributable (x64), which most computers already have;
+without it the older reading is used and the check list of the window names it.
+
+Licences, next to the files: Beat This! is MIT (code and weights), by the Institute of Computational Perception, JKU Linz; its authors say that part of
+the training recordings were copyrighted; the ONNX file was converted by a third party (huggingface.co/jenila-ai/beat-this-small0-onnx). Basic Pitch is
+Apache-2.0, by Spotify (github.com/spotify/basic-pitch). onnxruntime is MIT. These licences, not ours, hold for the models.
+
+The results are estimates. The tempo may be half or double, and a steady tempo is assumed.
+
 Measurement error codes: `INVALID_ARGUMENT`, `UNKNOWN_ACTION`, `PATH_OUTSIDE_WORKSPACE`, `FILE_NOT_FOUND`, `NO_ROUTE`,
 `MEASURE_FAILED` (`bars`), `ANALYSIS_FAILED`, `SAMPLE_RATE_MISMATCH`, `OVERLAP_TOO_SHORT` (`masking`),
 `FULL_MIX_DETECTED`, (`transcribe_mono`, `transcribe_drums`, `transcribe_chords`), `POLYPHONIC_AUDIO_DETECTED` (only `transcribe_mono`). Other file tools:

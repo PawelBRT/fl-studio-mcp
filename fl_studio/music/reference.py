@@ -131,7 +131,7 @@ def hear(path: Path, bpm: float | None = None) -> dict:
     from ..providers import analysis
     out: dict = {}
     if bpm is None:
-        bpm = analysis.beat_grid(str(path), include_beats=False).get("bpm")
+        bpm = analysis.beat_grid(str(path), include_beats=False, root=Path(__file__).resolve().parents[2]).get("bpm")
         if bpm:
             out["bpm"] = round(float(bpm), 1)
     loaded = audio.load(str(path), max_seconds=180)

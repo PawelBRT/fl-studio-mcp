@@ -9,10 +9,13 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
 from scipy import ndimage, signal
+
+from . import open_ear
 
 # Thresholds calibrated on synthetic signals (see the test suite),
 # not tuned on any specific song.
@@ -399,20 +402,188 @@ def estimate_beat_grid(
     include_beats: bool = True,
     backend: Any | None = None,
     fold_tempo_fn: Any = None,
+    engine: str = "auto",
+    root: Path | None = None,
 ) -> dict:
     """Estimate tempo, beat phase, downbeat and bar grid for one WAV file.
 
     Returns ``first_downbeat_s: null`` with a warning whenever the downbeat cannot be
     established reliably (never guesses). Beat phase and downbeat confidence are reported
-    separately. A beat is always a quarter note, matching ``midi``.
+    separately. A beat is always a quarter note, matching ``midi``. ``engine``: ``basic`` reads
+    the onsets, ``model`` the local beat model, ``auto`` the model when it is installed.
     """
     if type(beats_per_bar) is not int or not 1 <= beats_per_bar <= 16:
         raise ValueError("beats_per_bar must be an integer within 1..16")
     if max_seconds is not None and not (1.0 <= float(max_seconds) <= 600.0):
         raise ValueError("max_seconds must be within 1..600")
-    audio_mod = backend.audio
+    use_model = _use_model(engine, "beats", root)
+    loaded = backend.audio.load(path, max_seconds=max_seconds)
     ma = backend.music_analysis
-    loaded = audio_mod.load(path, max_seconds=max_seconds)
+    warning = None
+    if use_model:
+        try:
+            beats, downbeats = open_ear.hear_beats(loaded.samples, loaded.rate, root)
+        except Exception as exc:  # noqa: BLE001 - onnxruntime raises its own error types
+            warning = _model_failed(engine, "beat", exc)
+        else:
+            result = _model_beat_grid(loaded, ma, beats, downbeats, expected_bpm=expected_bpm, tempo_range=tempo_range,
+                                      beats_per_bar=beats_per_bar, include_beats=include_beats)
+            if result["bpm"] is not None or engine == "model":
+                return result
+            warning = _NO_STEADY_BEAT + " This result comes from the basic reading and is therefore uncertain."
+    result = _basic_beat_grid(loaded, ma, expected_bpm=expected_bpm, tempo_range=tempo_range, beats_per_bar=beats_per_bar,
+                              include_beats=include_beats, fold_tempo_fn=fold_tempo_fn)
+    result["engine"] = "basic"
+    if warning:
+        result["warnings"].append(warning)
+        if warning.startswith(_NO_STEADY_BEAT) and result["confidence"] in ("high", "medium"):
+            result["confidence"] = "low"
+            result["confidence_score"] = min(result["confidence_score"], 0.54)
+    return result
+
+
+def _use_model(engine: str, part: str, root: Path | None) -> bool:
+    if engine not in ("auto", "basic", "model"):
+        raise ValueError("engine must be 'auto', 'basic' or 'model'")
+    if engine == "basic":
+        return False
+    missing = open_ear.available(root)[part]
+    if missing and engine == "model":
+        raise TranscriptionRefused(
+            "EAR_MODEL_MISSING", "engine 'model' needs " + " and ".join(missing) + ". Nothing was downloaded: ask the user "
+            "before installing or downloading it, or use engine 'basic'.", missing=missing)
+    return not missing
+
+
+def _model_failed(engine: str, which: str, exc: Exception) -> str:
+    """Refuse for ``model``, otherwise the warning; only the error type is named, its message may hold a path."""
+    what = f"The local {which} model failed ({type(exc).__name__})"
+    if engine == "model":
+        raise TranscriptionRefused("EAR_MODEL_FAILED", what + "; use engine 'basic'.") from None
+    return what + "; this result comes from the basic reading."
+
+
+_NO_STEADY_BEAT = "The local beat model heard no steady beat."
+
+
+def _model_beat_grid(loaded: Any, ma: Any, beats: np.ndarray, downbeats: np.ndarray, *, expected_bpm: float | None,
+                     tempo_range: Any, beats_per_bar: int, include_beats: bool) -> dict:
+    """The beat_grid answer from the heard beats; ``bpm`` is None when they follow no steady tempo."""
+    if tempo_range:
+        low, high = float(tempo_range[0]), float(tempo_range[1])
+        if low <= 0 or high < 2 * low * 0.999:
+            raise ValueError("tempo_range must be [lo, hi] with 0 < lo and hi >= 2 * lo so an octave always fits")
+    duration_s = float(loaded.duration)
+    warnings: list[str] = []
+    result: dict[str, Any] = {
+        "path": loaded.path,
+        "sha256": ma._sha256(loaded.path),
+        "analyzed_duration_s": round(duration_s, 4),
+        "truncated": bool(loaded.meta.get("truncated", False)),
+        "bpm": None,
+        "tempo_bpm_raw": None,
+        "tempo_confidence": "unavailable",
+        "beats_per_bar": beats_per_bar,
+        "beat_unit": "quarter_note",
+        "first_beat_s": None,
+        "first_downbeat_s": None,
+        "beat_phase_score": 0.0,
+        "beat_phase_active_share": 0.0,
+        "beat_phase_confidence": "unavailable",
+        "downbeat_margin": 0.0,
+        "downbeat_confidence": "unavailable",
+        "confidence": "unavailable",
+        "confidence_score": 0.0,
+        "beat_count": 0,
+        "bar_count": 0,
+        "bars_s": [],
+        "tempo_detail": {},
+        "warnings": warnings,
+        "limitations": [
+            "Assumes a steady tempo across the analysed range; tempo drift or live rubato shifts grid positions.",
+            "Beats and bar starts are estimates of a local model; the tempo may be half or double.",
+            "A beat is a quarter note (same convention as midi); no FL project was read or modified.",
+        ],
+        "engine": "model",
+        "tempo_alternatives": [],
+        "model_detail": {"beats_heard": int(len(beats)), "downbeats_heard": int(len(downbeats))},
+    }
+    if include_beats:
+        result["beats_s"] = []
+    grid = open_ear.straight_grid(beats, downbeats, duration_s, beats_per_bar)
+    if grid is not None:
+        result["model_detail"].update(agreement=round(grid["agreement"], 4), bar_votes=round(grid["bar_votes"], 4),
+                                      bpm_heard=round(grid["bpm"], 3))
+    if grid is None or grid["agreement"] < 0.5:
+        warnings.append(_NO_STEADY_BEAT + " The beat grid is null.")
+        result["confidence"] = "low"
+        return result
+
+    raw = grid["bpm"]
+    factor = 1.0
+    if expected_bpm is not None:
+        factor = min((1.0, 0.5, 2.0), key=lambda k: abs(math.log(raw * k / float(expected_bpm))))
+    elif tempo_range:
+        while raw * factor < low and raw * factor * 2 <= high * 1.0001:
+            factor *= 2
+        while raw * factor > high and raw * factor / 2 >= low * 0.9999:
+            factor /= 2
+    for _ in range(int(round(abs(math.log2(factor))))):
+        grid = open_ear.change_octave(grid, downbeats, 2.0 if factor > 1 else 0.5, beats_per_bar)
+    bpm, period_s, first = grid["bpm"], grid["period_s"], grid["first_beat_s"]
+    if expected_bpm is not None and abs(bpm / float(expected_bpm) - 1) > 0.03:
+        warnings.append(f"expected_bpm={float(expected_bpm):g} differs from the heard tempo {bpm:.3f}; verify which one is right.")
+    result["tempo_alternatives"] = [round(value, 3) for value in (bpm / 2, bpm * 2) if 50.0 <= value <= 220.0]
+    if expected_bpm is None and not tempo_range and (bpm < 95 or bpm > 150):
+        warnings.append(f"The tempo the producer used may be half or double of {bpm:.3f} BPM; pass expected_bpm if known.")
+
+    agreement, votes = grid["agreement"], grid["bar_votes"]
+    phase_conf = "high" if agreement >= 0.9 else "medium" if agreement >= 0.7 else "low"
+    if phase_conf == "low":
+        warnings.append("The heard beats agree only loosely with a steady tempo; verify the grid before using it.")
+    downbeat_s = grid["first_downbeat_s"] if len(downbeats) >= 2 and votes >= 0.4 else None
+    db_conf = "low" if downbeat_s is None or votes < 0.5 else "high" if votes >= 0.7 else "medium"
+
+    origin = downbeat_s if downbeat_s is not None else first
+    beats_s = [round(origin + i * period_s, 4) for i in range(max(0, int(math.floor((duration_s - origin) / period_s)) + 1))]
+    if include_beats:
+        result["beats_s"] = beats_s
+    if downbeat_s is not None:
+        bar_s = period_s * beats_per_bar
+        n_bars = max(0, int(math.floor((duration_s - downbeat_s) / bar_s)) + 1)
+        result["bars_s"] = [round(downbeat_s + i * bar_s, 4) for i in range(n_bars)]
+        result["bar_count"] = n_bars
+    else:
+        warnings.append(
+            "Downbeat (bar 1) could not be separated reliably from other beats "
+            f"(bar votes {votes:.3f}); first_downbeat_s is null and bars_s is empty."
+        )
+    overall, score = _grid_confidence(phase_conf, phase_conf, db_conf, downbeat_s is not None)
+    result.update(
+        bpm=round(bpm, 3), tempo_bpm_raw=round(raw, 3), tempo_confidence=phase_conf, first_beat_s=round(first, 4),
+        first_downbeat_s=None if downbeat_s is None else round(downbeat_s, 4), beat_phase_score=round(agreement, 4),
+        beat_phase_active_share=round(min(1.0, len(beats) / max(1, len(beats_s))), 4), beat_phase_confidence=phase_conf,
+        downbeat_margin=round(votes, 4), downbeat_confidence=db_conf, confidence=overall, confidence_score=score,
+        beat_count=len(beats_s),
+        tempo_detail={"bpm": round(bpm, 3), "tempo_bpm": round(bpm, 3), "tempo_bpm_raw": round(raw, 3),
+                      "confidence": phase_conf, "source": "model"},
+    )
+    return result
+
+
+def _grid_confidence(tempo_conf: str, phase_conf: str, db_conf: str, has_downbeat: bool) -> tuple[Literal["high", "medium", "low"], float]:
+    tempo_wt = {"high": 1.0, "medium": 0.72, "ambiguous_octave": 0.55, "low": 0.35}.get(tempo_conf, 0.3)
+    phase_wt = {"high": 1.0, "medium": 0.70, "low": 0.25}.get(phase_conf, 0.25)
+    db_wt = {"high": 1.0, "medium": 0.72, "low": 0.35}.get(db_conf, 0.3)
+    score = round(max(0.0, min(1.0, 0.40 * tempo_wt + 0.35 * phase_wt + 0.25 * db_wt)), 4)
+    if not has_downbeat or tempo_conf in ("low", "ambiguous_octave"):
+        return ("medium" if score >= 0.58 else "low"), score
+    return ("high" if score >= 0.80 else "medium" if score >= 0.55 else "low"), score
+
+
+def _basic_beat_grid(loaded: Any, ma: Any, *, expected_bpm: float | None, tempo_range: Any, beats_per_bar: int,
+                     include_beats: bool, fold_tempo_fn: Any) -> dict:
+    """The beat_grid answer from the onsets of the recording."""
     raw_tempo = ma.estimate_tempo(loaded)
     raw_dict = raw_tempo.model_dump(mode="json") if hasattr(raw_tempo, "model_dump") else dict(raw_tempo)
     tempo = fold_tempo_fn(raw_dict, tempo_range, expected_bpm)
@@ -529,20 +700,7 @@ def estimate_beat_grid(
             f"(margin {db_margin:.3f}); first_downbeat_s is null and bars_s is empty."
         )
 
-    tempo_wt = {"high": 1.0, "medium": 0.72, "ambiguous_octave": 0.55, "low": 0.35}.get(tempo_conf, 0.3)
-    phase_wt = {"high": 1.0, "medium": 0.70, "low": 0.25}.get(phase_conf, 0.25)
-    db_wt = {"high": 1.0, "medium": 0.72, "low": 0.35}.get(db_conf, 0.3)
-    overall_score = round(max(0.0, min(1.0, 0.40 * tempo_wt + 0.35 * phase_wt + 0.25 * db_wt)), 4)
-    if downbeat_s is None or tempo_conf in ("low", "ambiguous_octave"):
-        overall: Literal["high", "medium", "low"] = "medium" if overall_score >= 0.58 else "low"
-    elif overall_score >= 0.80:
-        overall = "high"
-    elif overall_score >= 0.55:
-        overall = "medium"
-    else:
-        overall = "low"
-    base["confidence"] = overall
-    base["confidence_score"] = overall_score
+    base["confidence"], base["confidence_score"] = _grid_confidence(tempo_conf, phase_conf, db_conf, downbeat_s is not None)
     return base
 
 
@@ -2168,11 +2326,14 @@ def transcribe_chords(
     allow_full_mix: bool = False,
     backend: Any | None = None,
     fold_tempo_fn: Any = None,
+    engine: str = "auto",
+    root: Path | None = None,
 ) -> dict:
     """Estimate one chord label per bar or half-bar from windowed chroma (read-only).
 
     Silent, weak or ambiguous windows emit ``chord=None``, ``keys=[]`` and ``uncertain=True``
-    rather than guessing. Not full polyphonic note transcription.
+    rather than guessing. Not full polyphonic note transcription. ``engine`` as in ``estimate_beat_grid``:
+    with the model the chroma comes from the notes the local pitch model hears.
     """
     if bpm is not None and not (10.0 <= float(bpm) <= 522.0):
         raise ValueError("bpm must be within 10..522")
@@ -2186,6 +2347,7 @@ def transcribe_chords(
         raise ValueError("voicing_octave must be an integer within 2..6")
     if max_seconds is not None and not (1.0 <= float(max_seconds) <= 600.0):
         raise ValueError("max_seconds must be within 1..600")
+    use_model = _use_model(engine, "chords", root)
 
     audio_mod = backend.audio
     ma = backend.music_analysis
@@ -2245,7 +2407,21 @@ def transcribe_chords(
             "full_mix_check": screen,
             "warnings": warnings,
             "limitations": limitations,
+            "engine": "model" if use_model else "basic",
         }
+
+    activity = None
+    if use_model:
+        try:
+            activity = open_ear.pitch_activity(loaded.samples, loaded.rate, root)
+        except Exception as exc:  # noqa: BLE001 - onnxruntime raises its own error types
+            warnings.append(_model_failed(engine, "pitch", exc))
+        else:
+            limitations[:2] = [
+                "One chord label per bar or half-bar from the notes a local model heard, reduced to 12 pitch classes; "
+                "the notes themselves are not transcribed.",
+                "Notes below C2 (MIDI 36) do not count; the model can miss notes or hear some that were not played.",
+            ]
 
     spb = 60.0 / tempo_bpm_used
     win_dur_s = float(step_beats) * spb
@@ -2295,10 +2471,16 @@ def transcribe_chords(
                 "confidence": 0.0,
                 "uncertain": True,
                 "reason": "silent",
+                **({} if activity is None else {"pitch_names": []}),
             })
             continue
         seg = mono[int(round(s_s * rate)):min(len(mono), int(round(e_s * rate)))]
-        chroma = _peak_chroma(seg, rate)
+        if activity is None:
+            chroma, heard = _peak_chroma(seg, rate), {}
+        else:
+            chroma = open_ear.pitch_classes(*activity, s_s, e_s)
+            strongest = np.argsort(-chroma, kind="stable")
+            heard = {"pitch_names": [NOTE_NAMES[pc] for pc in strongest if chroma[pc] >= 0.25]}
         norm = float(np.linalg.norm(chroma))
         if norm <= 1e-12:
             null_count += 1
@@ -2309,7 +2491,7 @@ def transcribe_chords(
                 "length_beats": length_beats,
                 "chord": None, "root": None, "quality": None, "keys": [],
                 "similarity": 0.0, "margin": 0.0, "runner_up": None,
-                "confidence": 0.0, "uncertain": True, "reason": "no_chroma",
+                "confidence": 0.0, "uncertain": True, "reason": "no_chroma", **heard,
             })
             continue
         chroma /= norm
@@ -2337,6 +2519,7 @@ def transcribe_chords(
                 "confidence": round(max(0.0, min(1.0, best_sim * 0.5)), 4),
                 "uncertain": True,
                 "reason": "one_note" if one_note else "ambiguous_or_weak",
+                **heard,
             })
             continue
         b_name, b_qual, b_pcs = _CHORD_META[best_i]
@@ -2363,6 +2546,7 @@ def transcribe_chords(
             "runner_up": runner_label,
             "confidence": conf,
             "uncertain": False,
+            **heard,
         })
 
     if null_count > 0:
@@ -2387,6 +2571,7 @@ def transcribe_chords(
         "full_mix_check": screen,
         "warnings": warnings,
         "limitations": limitations,
+        "engine": "basic" if activity is None else "model",
     }
 
 
@@ -2481,6 +2666,7 @@ def build_stem_plan(
     max_seconds: float | None = DEFAULT_MAX_SECONDS_PLAN,
     backend: Any | None = None,
     fold_tempo_fn: Any = None,
+    root: Path | None = None,
 ) -> dict:
     """Build a read-only multi-stem note plan ready for ``midi write`` and ``fl_edit_project`` (dry_run=true)."""
     if not isinstance(stems, list) or not (1 <= len(stems) <= 16):
@@ -2518,7 +2704,7 @@ def build_stem_plan(
         grid_info = estimate_beat_grid(
             g_target, expected_bpm=bpm, beats_per_bar=beats_per_bar,
             max_seconds=max_seconds, include_beats=False,
-            backend=backend, fold_tempo_fn=fold_tempo_fn,
+            backend=backend, fold_tempo_fn=fold_tempo_fn, root=root,
         )
         if tempo_used is None and isinstance(grid_info.get("bpm"), (int, float)) and grid_info.get("tempo_confidence") in ("high", "medium"):
             tempo_used = float(grid_info["bpm"])
@@ -2581,7 +2767,7 @@ def build_stem_plan(
                     beats_per_bar=beats_per_bar,
                     voicing_octave=int(spec.get("voicing_octave", 4)),
                     max_seconds=max_seconds, allow_full_mix=allow_fm,
-                    backend=backend, fold_tempo_fn=fold_tempo_fn,
+                    backend=backend, fold_tempo_fn=fold_tempo_fn, root=root,
                 )
                 raw_notes = []
                 for ch in raw["chords"]:

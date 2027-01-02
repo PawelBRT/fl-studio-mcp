@@ -61,6 +61,8 @@ STEPS = {
     "UNKNOWN_SCOPE": "Use one of the scopes in this answer.",
     "FULL_MIX_DETECTED": "Split the song first with audio_prepare separate and give this action one stem.",
     "POLYPHONIC_AUDIO_DETECTED": "Split the song first with audio_prepare separate, or use transcribe_chords.",
+    "EAR_MODEL_MISSING": "Use engine basic, or ask the user to install what the message names (docs/TOOLS.md); download nothing unasked.",
+    "EAR_MODEL_FAILED": "Use engine basic; if the user wants the local models, they install the model files and onnxruntime again.",
     "LOAD_NOT_OBSERVED": _DO_NOT_REPEAT + "Ask the user what FL shows: it may wait in a dialog window or still be loading.",
     "TIMEOUT": _DO_NOT_REPEAT + "Read the state with fl_state to see whether it happened.",
 }

@@ -349,12 +349,12 @@ def build_server() -> MCPServer:
         """Measurements of WAV files inside the workspace (not an audition). request.action: bars (path, bpm,
         bars), loudness (path, include_pitch, max_seconds: LUFS, true peak, range, spectrum), compare (reference,
         candidate, max_seconds), masking (a = vocal/lead, b = instrumental, max_seconds), tempo_key (path,
-        max_seconds), beat_grid (path, expected_bpm?, tempo_range?, beats_per_bar?, max_seconds?, include_beats?:
+        max_seconds), beat_grid (path, expected_bpm?, tempo_range?, beats_per_bar?, max_seconds?, include_beats?, engine? auto|basic|model:
         quarter-note beat/bar grid, first_downbeat_s null when uncertain), transcribe_mono (path, role? auto|bass|lead,
         bpm?, first_downbeat_s?, quantize_grid_beats?, minimum_note_seconds?, fmin_hz?, fmax_hz?, max_seconds?,
         allow_full_mix?), transcribe_drums (path, role? kit|kick|snare_clap|hat, bpm?, first_downbeat_s?, quantize_grid_beats?, minimum_gap_s?,
         max_seconds?, allow_full_mix?), transcribe_chords (path, bpm?, first_downbeat_s?, step_beats? 2|4,
-        beats_per_bar?, voicing_octave?, max_seconds?, allow_full_mix?), stem_plan (stems [{id, kind mono|drums|chords,
+        beats_per_bar?, voicing_octave?, max_seconds?, allow_full_mix?, engine? auto|basic|model), stem_plan (stems [{id, kind mono|drums|chords,
         path, ...}], bpm?, grid_path?, first_downbeat_s?, include_uncertain?, project_flp?, max_seconds?: read-only
         plan ready for midi write and fl_edit_project dry_run=true). Needs the analysis backend except for bars."""
         return await anyio.to_thread.run_sync(tools.audio_analyze, request)

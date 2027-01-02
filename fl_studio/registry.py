@@ -520,7 +520,7 @@ _FILE_ANALYSIS_OPERATIONS = (
                     "tempo_range": {"type": "list", "min": 2, "max": 2},
                     "beats_per_bar": {"type": "int", "min": 1, "max": 16},
                     "max_seconds": {"type": "number", "min": 1, "max": 600},
-                    "include_beats": {"type": "bool"}}),
+                    "include_beats": {"type": "bool"}, "engine": {"type": "str", "enum": ["auto", "basic", "model"]}}),
     Operation("audio.transcribe_mono", "Transcribe one monophonic stem (bass/lead/auto) into notes with raw "
               "seconds, optional quantized quarter-note beats, per-note confidence and full-mix/polyphony screening.",
               "audio_analyze", _EARS, command="transcribe_mono",
@@ -552,7 +552,7 @@ _FILE_ANALYSIS_OPERATIONS = (
                     "beats_per_bar": {"type": "int", "min": 1, "max": 16},
                     "voicing_octave": {"type": "int", "min": 2, "max": 6},
                     "max_seconds": {"type": "number", "min": 1, "max": 600},
-                    "allow_full_mix": {"type": "bool"}}),
+                    "allow_full_mix": {"type": "bool"}, "engine": {"type": "str", "enum": ["auto", "basic", "model"]}}),
     Operation("audio.stem_plan", "Build a read-only multi-stem note plan ready for midi write (no overlaps, "
               "no negative starts, uncertain omitted by default) and fl_edit_project (dry_run=true).",
               "audio_analyze", _EARS, command="stem_plan",

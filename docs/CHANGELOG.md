@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.0 (2027-01-02)
+
+- `beat_grid` and `transcribe_chords` use two small local models that come with the program (Beat This!, Basic Pitch): bar starts are found far more often, and each bar lists the notes heard. Estimates, not facts. Licences: `docs/TOOLS.md`.
+
 ## 0.22.0 (2027-01-01)
 
 - First bases of knowledge for three sources of sounds: `serum-2`, `splice` and `loopcloud` (`kb open`). How to search, what to choose, which knob for which wish, what the licence of the samples allows.
